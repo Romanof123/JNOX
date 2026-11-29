@@ -602,6 +602,8 @@ def main():
                         help="grant a directed synchronous call right between native FIFO/RR processes")
     parser.add_argument("--policy-pubkey", type=Path, action=SinglePath,
                         help="opt into externally installed, Ed25519-signed IPC policy with this 32-byte raw public key")
+    parser.add_argument("--policy-audit", type=int, choices=(0, 1, 2), action=SinglePath, metavar="SLOT",
+                        help="authorize one slot to inspect the external IPC policy and denied call metadata")
     parser.add_argument("--policy-app-name", action="append", default=[], help="immutable identity for each ELF in slot order")
     parser.add_argument("--policy-generation-floor", type=unsigned_decimal, action=SinglePath,
                         help="immutable lowest accepted signed policy generation (default 1)")

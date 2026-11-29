@@ -32,11 +32,12 @@ def tool(*args):
     return run(sys.executable, TOOL, *args)
 
 
-def build(out, public):
+def build(out, public, *, audit=False):
     env = dict(os.environ, CARGO_BUILD_JOBS="1", CARGO_TARGET_DIR=str(out / "cargo"))
     inputs = {name: out / (name + ".elf") for name in APPS}
     for name, elf in inputs.items():
-        run("sh", "sdk/native-aarch64/build-rust.sh", "--features", name,
+        features = f"{name},audit" if audit else name
+        run("sh", "sdk/native-aarch64/build-rust.sh", "--features", features,
             "examples/native-deploy-policy/Cargo.toml", elf, env=env)
     base = [sys.executable, "tools/build_native_el0.py", "--board", "virt", "--policy", "fifo",
             "--elf", inputs["alpha"], "--priority", "8", "--peer-elf", inputs["beta"],
@@ -44,7 +45,8 @@ def build(out, public):
             "--ipc-route", "0:2", "--ipc-route", "1:2", "--console-write", "0",
             "--console-write", "1", "--console-write", "2"]
     package = out / "package"
-    run(*base, "--policy-app-name", "alpha", "--policy-app-name", "beta", "--policy-app-name", "echo",
+    observer = ["--policy-audit", "1"] if audit else []
+    run(*base, *observer, "--policy-app-name", "alpha", "--policy-app-name", "beta", "--policy-app-name", "echo",
         "--policy-pubkey", public, "--policy-generation-floor", str(FLOOR), "--out", package, env=env)
     meta = json.loads((package / "manifest.json").read_text())
     manifest = package / "policy-identities.json"
@@ -69,6 +71,10 @@ def build(out, public):
     if len(set(app_hashes.values())) != 3:
         raise ValueError("expected three distinguishable EL0 binaries")
     verify_frozen(frozen)
+    if audit:
+        if identity.get("audit_reader_slot") != 1 or identity["schema"] != 2:
+            raise ValueError("expected the operator grant on beta")
+        return kernel, None, manifest, frozen, app_hashes
     legacy = out / "legacy-package"
     run(*base, "--out", legacy, env=env)
     legacy_meta = json.loads((legacy / "manifest.json").read_text())
@@ -193,7 +199,8 @@ def policy_rows(uart):
     return [line for line in lines if line.startswith(("POLICY ", "JNOX IPC POLICY "))]
 
 
-def boot(qemu, kernel, frozen, installed, out, case, artifact, generation, grants, timeout, legacy=False):
+def boot(qemu, kernel, frozen, installed, out, case, artifact, generation, grants, timeout,
+         legacy=False, observations=None):
     verify_frozen(frozen)
     out.mkdir()
     if artifact is not None:
@@ -210,7 +217,7 @@ def boot(qemu, kernel, frozen, installed, out, case, artifact, generation, grant
            "-serial", "file:" + str(uart), "-kernel", kernel]
     if artifact is not None:
         cmd.extend(["-fw_cfg", f"name={FW_NAME},file=" + str(installed).replace(",", ",,")])
-    expected = Counter(expected_records(generation, grants, legacy))
+    expected = Counter(expected_records(generation, grants, legacy) if observations is None else observations)
     with (out / "qemu.stderr").open("wb") as stderr:
         proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=stderr)

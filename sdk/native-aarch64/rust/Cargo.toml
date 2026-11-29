@@ -7,6 +7,7 @@ edition = "2021"
 path = "src/lib.rs"
 [features]
 sync-ipc = []
+policy-audit = []
 mailbox = []
 notify = []
 waitset = []
