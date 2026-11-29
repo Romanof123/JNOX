@@ -1,0 +1,59 @@
+{
+  "public_source": "e8bd535d61a0ffc7738d6c409593d72bf017bb09",
+  "source_tree": "580c206261abda84b7e3f97c5472ec5ac45f4098",
+  "kernel_sha256": "157c5896bb591054c2bc83d6baec986f46dc7c57a0388ef1436aa434de42092b",
+  "probe_sha256": "0e66ea02cab9a918b7ccec1ce34cdc046282b46d681407ce71a8a73d028c571c",
+  "apps": {
+    "alpha": "d8ba9a081937de717c219c14af572c6be57057fd81cd99cc7449fc7c21a85ffe",
+    "beta": "2508ec2554092edfeb06f2a194f3425d4f3b2a66b78ba6e1c6aca2caef5f1e29",
+    "echo": "3b9a8f6b3cc7294968566de926a7610883a66c412bb8373f6c65aecf0fad8c34"
+  },
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "package_identity": "d26c8feb464e9d3d23a9849de607c3dd85663fa76b4bca0221fadfdd4cf6ee23",
+  "boots": [
+    {
+      "case": "allowed",
+      "uart_sha256": "6866d1184fa4f1b4f1a3bbfe47f469d46116c7c23e1169ace8a4300c62dc91e4",
+      "sidecar_sha256": "bc49b5bdb1789bbf06a7ce3ac962c5e2b1602c6420618b3c02ab56ea479155b1",
+      "validated_ring_reads": 16,
+      "evicted_sequence_checks": 10,
+      "denied_calls": 13,
+      "replies": 2,
+      "unauthorized_selector_checks": 8,
+      "lost_final": 5
+    },
+    {
+      "case": "revoked",
+      "uart_sha256": "207ae8569bf84f8a7a49f3dde5cf07d289eae8bb2f138fcf73db23a9bffaaaa2",
+      "sidecar_sha256": "ff1e2f57402621bbb2f446ea43a8bf99d2b4621ee6bc4d6cbe612c3a55cd2c51",
+      "validated_ring_reads": 16,
+      "evicted_sequence_checks": 10,
+      "denied_calls": 14,
+      "replies": 0,
+      "unauthorized_selector_checks": 8,
+      "lost_final": 6
+    },
+    {
+      "case": "missing",
+      "uart_sha256": "57488e638121907450c39b38d7db413f1ac4c1e0757855547fc18073d2a1d0be",
+      "sidecar_sha256": null,
+      "validated_ring_reads": 16,
+      "evicted_sequence_checks": 10,
+      "denied_calls": 14,
+      "replies": 0,
+      "unauthorized_selector_checks": 8,
+      "lost_final": 6
+    },
+    {
+      "case": "recovered",
+      "uart_sha256": "6866d1184fa4f1b4f1a3bbfe47f469d46116c7c23e1169ace8a4300c62dc91e4",
+      "sidecar_sha256": "bc49b5bdb1789bbf06a7ce3ac962c5e2b1602c6420618b3c02ab56ea479155b1",
+      "validated_ring_reads": 16,
+      "evicted_sequence_checks": 10,
+      "denied_calls": 13,
+      "replies": 2,
+      "unauthorized_selector_checks": 8,
+      "lost_final": 5
+    }
+  ]
+}

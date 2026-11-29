@@ -26,6 +26,8 @@ v1 파일은 정책 본문 64바이트와 Ed25519 서명 64바이트를 담는�
 
 ## Measured profile / 검증 결과
 
+An optional, package-authorized observer can inspect the policy the kernel installed and its bounded denied-call records. 패키지가 지정한 운영자는 적용 중인 정책과 최근 거부 기록을 조회할 수 있다. [Operator interface and accepted limits / 운영 인터페이스와 검증 범위](security-policy-audit.en-ko.md)
+
 On AArch64 QEMU virt the developer ran 13 boots with one policy-enabled kernel and three unchanged ELFs, plus a conventional static-routing boot. Independent verification ran another eight cold boots with a fresh key, an immutable floor of 17 and a distinct policy sequence. In both runs the service received exactly the permitted calls. The independent verifier observed generation 17 accepted after 29, a below-floor policy rejected, and a subsequent valid policy accepted. [Developer results](../verification/deploy-policy/evidence/development/README.en-ko.md) · [Independent results and replay](../verification/deploy-policy/evidence/independent/README.md)
 
 개발 검증 14회와 독립 검증 8회 부팅에서 서비스의 실제 요청 수신과 두 앱의 응답을 대조했다. OS·앱을 다시 빌드하지 않고 서명된 정책 파일을 바꾸는 부팅 경로를 검증했다. 실행 중인 앱의 권한을 회수하거나 실제 저장장치에서 이전 버전 복구를 차단하는 데에는 별도 근거가 필요하다.

@@ -29,6 +29,8 @@ After an ordinary synchronous call returns EACCES at kernel entry, record the ac
 
 ## Verification trace / 검증 추적
 
+The development campaign exercised slot 1 as operator; an independent campaign assigned slot 0, used a separate guest probe and booted four new guests. Both compared actual service delivery with the effective policy before and after log saturation. 개발 시험과 독립 시험에서 운영 권한을 서로 다른 앱에 부여하고 실제 기록·권한 거부·서비스 응답을 대조했다. [Development / 개발 검증](../verification/deploy-policy/evidence/audit-development/README.en-ko.md) · [Independent verification / 독립 검증](../verification/deploy-policy/evidence/audit-independent/README.md)
+
 Add `--policy-audit 1` to the signed three-slot build command to grant the beta application operator access. The packager binds that slot into the package identity manifest (schema 2). A package without a reader uses the original schema 1. In an AArch64 Rust application enable the `policy-audit` feature on `jnox-native`, call `policy_audit::status()` and `package_identity()`, then use `counters()` and `denial(sequence)` to inspect the retained window. A concurrent eviction may return ENOENT. Compare the identity, generation and edge masks with `tools/service_policy.py inspect` for the selected artifact. [Policy CLI / 정책 CLI](deploy-policy-cli.en-ko.md)
 
 운영 권한은 패키지 생성 시 `--policy-audit SLOT`으로 고정한다. 이 슬롯은 패키지 신원 해시에 포함된다. Rust SDK의 `policy-audit` 기능을 켠 뒤 상태·패키지 신원·보존 구간·개별 순번을 조회한다. 아래 명령은 두 발신자의 거부를 11회 발생시키고 두 개의 유효 정책과 두 제한 부팅에서 권한·손실·정상 호출 결과를 대조한다.
