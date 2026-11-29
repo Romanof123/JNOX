@@ -20,6 +20,23 @@
     "sample_sha256": "985f19128703afeee38d22797c0cae5f450cc290a6a5b9253dd908420e9032ff",
     "readback_sha256": "985f19128703afeee38d22797c0cae5f450cc290a6a5b9253dd908420e9032ff"
   },
+  "mount_identity_revision": {
+    "source": "cd0747a2ffb33b1325f0fe89a426aa4f29a21caa",
+    "kernel_sha256": "285fd3c90d86d21057acdb8e2e3e8e739383c83c8368ee99072b83f48337dc84",
+    "c_caller_sha256": "6c8dec78e27beb05a5aaee8c59ba5aae892924111d7a207041ee77d80cc5cbce",
+    "rust_caller_sha256": "9a9f4d87bb6838ce7d295d6b1b33b400b37928123e8a05e653b64aad1dfa008f",
+    "broker_sha256": "4e9e5eb98f6f0c4eb9ab9b9048c995f69c6a0cd9e4727a07110716ec4925b98e",
+    "c_runtime_sha256": "c8262782bfa5a24d6afe697d7eb268fd7fcccb672791b7f4df569983007b5279",
+    "rom_sha256": "5bbf347c968a99346f32deebfb0e18ec1104c510358eed0ef94ef7c3a2f8494f",
+    "two_cold_boots_exits_in_slot_order": [[91, 90, 90, 0], [91, 90, 90, 0]],
+    "each_readback_bytes": 143,
+    "each_readback_sha256": "985f19128703afeee38d22797c0cae5f450cc290a6a5b9253dd908420e9032ff",
+    "checked_st_dev": {"image_root": 2, "image_file": 2, "ram_mount": 1, "ram_file": 1},
+    "legacy_kernel_sha256": "2499a9ae1662a28ee9581bc5846e8315226c747750e7eddc03f0d12d94290ed3",
+    "legacy_exits_in_slot_order": [88, 88, 88, 0],
+    "both_default_sdk_pins_matched": true,
+    "canonical_image_and_eight_negative_controls_passed": true
+  },
   "regression": {
     "source": "da0516b269fe9dc52f4fb35ad6510d638be9cc58",
     "mode": "--tmpfs-roles",

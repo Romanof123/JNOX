@@ -1,5 +1,9 @@
 # Packaged root and RAM on AArch64 virt / 패키지 루트와 RAM 실측
 
+The final measured source `cd0747a2ffb33b1325f0fe89a426aa4f29a21caa` added mount identity to the earlier namespace guest. Two cold QEMU processes booted kernel SHA-256 `285fd3c90d86d21057acdb8e2e3e8e739383c83c8368ee99072b83f48337dc84`. Each returned 91/90/90/0 and the same 143-byte readback. C required matching stat/fstat device and inode on the two regular files and both mount roots. The image reported device 2 and RAM reported device 1. On each boot C exclusively created the RAM file. It was still named when the Rust reader exited at the end of the first boot. [Guest assertions](../../packaged-root.c)
+
+최종 소스의 같은 커널을 새 QEMU 프로세스에서 두 번 부팅했다. 각 부팅에서 C의 경로 조회와 열린 FD 조회가 루트 디렉터리·패키지 파일에는 장치 2, RAM 마운트 디렉터리·복사본에는 장치 1과 동일한 inode를 반환했다. 첫 부팅에서 남긴 RAM 파일 이름을 두 번째 부팅에서도 배타적으로 새로 만들었고, 원본 143바이트를 두 번 모두 대조했다.
+
 For CAP-007 Stage 1, one native C process copied a 143-byte file from `/sample.bin` to `/tmp/sample.bin`. A second, read-only Rust process compared both files and returned every RAM byte over its granted console. A third routed Rust process without mount rights was denied access to both paths. The host reconstructed the bytes and compared them with the original fixture. The source and readback SHA-256 were both `985f19128703afeee38d22797c0cae5f450cc290a6a5b9253dd908420e9032ff`. [Compact machine-readable observations](receipts.json) · [Reproduction and contract](../../packaged-root.en-ko.md)
 
 | Source and run | Kernel SHA-256 | Observed result |
@@ -11,6 +15,8 @@ For CAP-007 Stage 1, one native C process copied a 143-byte file from `/sample.b
 Source inspection after the first failure found the broker's native cross-mount error 18 missing from the Picolibc errno translator, whose default is EIO. The package-specific C overlay now maps 18 to EXDEV. The corrected guest exercised link and rename in both directions, rejected image mutation, opened both backends with O_NOFOLLOW, and checked image versus RAM block counts. All boots used a single Cortex-A72 CPU on QEMU virt, GICv2 and the native FIFO profile.
 
 Both default graphics SDK configurations rebuilt to their existing public pins. The ordinary #474 profile produced `b4a91dcb62111bc9852b54a29db4bc2c0be17eaa5c176ed7e90cc47c8bde9901`. Layering the sole SDK change from recovery #476 (`d071556438a5e774fd9b522e487ac989d4b9901f`, O_NOFOLLOW) onto the candidate SDK produced `e4cca1e65223b687464c214d46451eb8dcc7f30a581433fc3c374fb09a87b889`. This comparison built the two SDK archives. The namespace and existing four-role RAM workloads supplied the guest observations.
+
+The final mount-identity source repeated both archive comparisons, the canonical-image check, eight malformed-image controls, and the default RAM guest. The latter booted kernel SHA-256 `2499a9ae1662a28ee9581bc5846e8315226c747750e7eddc03f0d12d94290ed3` and returned 88/88/88/0.
 
 The #379 shell packager produced identical child names, file records and all 8,192 image bytes before and after the shared format change for the selected binary and empty entries. The actual broker build script accepted the canonical image and rejected eight inputs. These covered two invalid image lengths, the reserved `tmp` mount name, a slash in `tmp/child`, a parent component, a duplicate basename, an invalid extent offset and nonzero padding. No rejected case emitted an image snapshot.
 
