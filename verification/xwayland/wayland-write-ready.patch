@@ -1,0 +1,92 @@
+--- a/hw/xwayland/xwayland-screen.c
++++ b/hw/xwayland/xwayland-screen.c
+@@ -588,7 +588,7 @@
+ {
+     int ret;
+ 
+-    if (xwl_screen->wait_flush)
++    if (!xwl_screen->prepare_read)
+         return;
+ 
+     ret = wl_display_read_events(xwl_screen->display);
+@@ -602,15 +602,28 @@
+         xwl_give_up("failed to dispatch Wayland events: %s\n", strerror(errno));
+ }
+ 
+-static int
+-xwl_display_pollout (struct xwl_screen *xwl_screen, int timeout)
+-{
+-    struct pollfd poll_fd;
+-
+-    poll_fd.fd = wl_display_get_fd(xwl_screen->display);
+-    poll_fd.events = POLLOUT;
+-
+-    return xserver_poll(&poll_fd, 1, timeout);
++static void socket_handler(int fd, int ready, void *data);
++
++static void
++xwl_flush_with_writable_notify(struct xwl_screen *xwl_screen)
++{
++    int ret;
++    Bool pending;
++
++    do {
++        ret = wl_display_flush(xwl_screen->display);
++    } while (ret < 0 && errno == EINTR);
++    if (ret < 0 && errno != EAGAIN)
++        xwl_give_up("failed to write to Wayland fd: %s\n", strerror(errno));
++
++    pending = ret < 0;
++    if (pending == xwl_screen->wait_flush)
++        return;
++
++    if (!SetNotifyFd(xwl_screen->wayland_fd, socket_handler,
++                     X_NOTIFY_READ | (pending ? X_NOTIFY_WRITE : 0), xwl_screen))
++        xwl_give_up("failed to update Wayland fd notification mask\n");
++    xwl_screen->wait_flush = pending;
+ }
+ 
+ #ifdef XWL_HAS_LIBDECOR
+@@ -644,10 +657,6 @@
+ xwl_dispatch_events (struct xwl_screen *xwl_screen)
+ {
+     int ret = 0;
+-    int ready;
+-
+-    if (xwl_screen->wait_flush)
+-        goto pollout;
+ 
+     while (xwl_screen->prepare_read == 0 &&
+            wl_display_prepare_read(xwl_screen->display) == -1) {
+@@ -659,18 +668,7 @@
+ 
+     xwl_screen->prepare_read = 1;
+ 
+-pollout:
+-    ready = xwl_display_pollout(xwl_screen, 5);
+-    if (ready == -1 && errno != EINTR)
+-        xwl_give_up("error polling on Xwayland fd: %s\n", strerror(errno));
+-
+-    if (ready > 0)
+-        ret = wl_display_flush(xwl_screen->display);
+-
+-    if (ret == -1 && errno != EAGAIN)
+-        xwl_give_up("failed to write to Xwayland fd: %s\n", strerror(errno));
+-
+-    xwl_screen->wait_flush = (ready == 0 || ready == -1 || ret == -1);
++    xwl_flush_with_writable_notify(xwl_screen);
+ }
+ 
+ static void
+@@ -684,7 +682,10 @@
+         return;
+     }
+ #endif
+-    xwl_read_events (xwl_screen);
++    if (ready & (X_NOTIFY_READ | X_NOTIFY_ERROR))
++        xwl_read_events (xwl_screen);
++    if ((ready & X_NOTIFY_WRITE) && xwl_screen->wait_flush)
++        xwl_flush_with_writable_notify(xwl_screen);
+ }
+ 
+ static void

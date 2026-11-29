@@ -1,5 +1,7 @@
 # Launching the five-process X11 guest / 다섯 프로세스 X11 게스트 실행
 
+[Candidate fix for a pending Wayland write / Wayland 송신 대기 처리 수정안](wayland-write-ready.en-ko.md)
+
 [Fresh public-source build, four normal cold pairs and one diagnostic pair / 공개 소스 클린 빌드의 일반 부팅 네 쌍과 입력 추적 한 쌍](evidence/public-08/README.en-ko.md)
 
 [Normal guest passed three cold pairs, diagnostic guest passed one / 일반 게스트 세 쌍과 입력 진단 게스트 한 쌍의 인증·출력·종료 측정](evidence/five-06-07/README.en-ko.md)
