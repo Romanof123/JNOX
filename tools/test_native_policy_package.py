@@ -30,12 +30,22 @@ class PolicyPackageTests(unittest.TestCase):
 
     def test_manifest_commits_names_slots_digests_and_ceilings(self):
         from argparse import Namespace
-        args = Namespace(policy_app_name=["alpha", "beta", "echo"], ipc_route=[(1, 2), (0, 2)])
+        args = Namespace(policy_app_name=["alpha", "beta", "echo"], ipc_route=[(1, 2), (0, 2)], policy_audit=None)
         slots = [{"slot": i, "elf_sha256": str(i) * 64} for i in range(3)]
         with tempfile.TemporaryDirectory() as tmp:
             env = {}
             emit_identities(Path(tmp), args, slots, (b"k" * 32, 2), env)
             manifest = json.loads((Path(tmp) / "policy-identities.json").read_text())
+            normal_digest = env["JNOX_IPC_POLICY_IDENTITIES"]
+            self.assertNotIn("JNOX_IPC_POLICY_AUDIT_READER", env)
+            args.policy_audit = 0
+            audit_env = {}
+            observed = emit_identities(Path(tmp), args, slots, (b"k" * 32, 2), audit_env)
+            from service_policy import Identities
+            bound = Identities.load(Path(tmp) / "policy-identities.json")
+            self.assertEqual(bound.digest.hex(), observed["identity_sha256"])
+            self.assertNotEqual(bound.digest.hex(), normal_digest)
+            self.assertEqual(audit_env["JNOX_IPC_POLICY_AUDIT_READER"], "0")
         recorded = manifest.pop("manifest_sha256")
         self.assertEqual(manifest["ipc_ceiling"], [[0, 2], [1, 2]])
         self.assertEqual(manifest["apps"][1], {"name": "beta", "slot": 1, "elf_sha256": "1" * 64})

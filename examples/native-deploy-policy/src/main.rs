@@ -4,6 +4,9 @@
 use core::panic::PanicInfo;
 use jnox_native::{exit, ipc};
 
+#[cfg(feature = "audit")]
+mod audit_probe;
+
 #[cfg(not(any(
     all(feature = "alpha", not(any(feature = "beta", feature = "echo"))),
     all(feature = "beta", not(any(feature = "alpha", feature = "echo"))),
@@ -34,7 +37,7 @@ fn panic(_: &PanicInfo<'_>) -> ! {
     exit(81)
 }
 
-#[cfg(any(feature = "alpha", feature = "beta"))]
+#[cfg(all(not(feature = "audit"), any(feature = "alpha", feature = "beta")))]
 #[no_mangle]
 pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
     #[cfg(feature = "alpha")]
@@ -60,7 +63,7 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
     0
 }
 
-#[cfg(feature = "echo")]
+#[cfg(all(not(feature = "audit"), feature = "echo"))]
 #[no_mangle]
 pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
     report(b"POLICY echo ready\n");

@@ -11,13 +11,19 @@ pub fn configure(eligible: bool) -> bool {
     let key = super::selector("JNOX_IPC_POLICY_PUBKEY");
     let identity = super::selector("JNOX_IPC_POLICY_IDENTITIES");
     let floor = super::selector("JNOX_IPC_POLICY_FLOOR");
-    if key.is_none() && identity.is_none() && floor.is_none() { return false; }
+    let reader = super::selector("JNOX_IPC_POLICY_AUDIT_READER");
+    if key.is_none() && identity.is_none() && floor.is_none() && reader.is_none() { return false; }
     assert!(eligible && env::var_os("CARGO_FEATURE_BOOT_IPC_POLICY").is_some(), "unsupported signed IPC profile");
     let key = bytes(&key.expect("no IPC policy verification key"));
     let identity = bytes(&identity.expect("no IPC policy package ID"));
     let floor: u64 = floor.expect("no IPC policy generation floor").parse().expect("invalid IPC policy floor");
     assert!(floor > 0);
-    let config = format!("const PUBLIC_KEY: [u8;32] = {key:?};\nconst IDENTITY: [u8;32] = {identity:?};\nconst FLOOR: u64 = {floor};\n");
+    let reader = reader.map(|slot| {
+        let slot: usize = slot.parse().expect("invalid policy audit slot");
+        assert!(slot < 3, "invalid policy audit slot");
+        slot
+    });
+    let config = format!("const PUBLIC_KEY: [u8;32] = {key:?};\nconst IDENTITY: [u8;32] = {identity:?};\nconst FLOOR: u64 = {floor};\nconst AUDIT_READER: Option<usize> = {reader:?};\n");
     fs::write(PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("boot_ipc_trust.rs"), config).unwrap();
     println!("cargo::rustc-cfg=jnox_boot_ipc_policy");
     true

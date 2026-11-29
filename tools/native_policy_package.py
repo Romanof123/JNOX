@@ -6,12 +6,12 @@ import re
 
 def policy_options(parser, args):
     if args.policy_pubkey is None:
-        if args.policy_app_name or args.policy_generation_floor is not None:
+        if args.policy_app_name or args.policy_generation_floor is not None or args.policy_audit is not None:
             parser.error("policy identity options require --policy-pubkey")
         return None
     allowed = {"out", "board", "kernel_profile", "elf", "peer_elf", "policy", "priority",
                "peer_priority", "ipc_route", "console_write", "policy_app_name", "policy_pubkey",
-               "policy_generation_floor"}
+               "policy_generation_floor", "policy_audit"}
     conflicts = [action.option_strings[0] for action in parser._actions
                  if action.dest not in allowed and hasattr(args, action.dest)
                  and getattr(args, action.dest) != action.default]
@@ -41,6 +41,9 @@ def emit_identities(out, args, slots, trust, env):
     apps = [{"name": name, "slot": slot["slot"], "elf_sha256": slot["elf_sha256"]}
             for name, slot in zip(args.policy_app_name, slots, strict=True)]
     identity = {"schema": 1, "apps": apps, "ipc_ceiling": sorted(args.ipc_route)}
+    if args.policy_audit is not None:
+        identity.update(schema=2, audit_reader_slot=args.policy_audit)
+        env["JNOX_IPC_POLICY_AUDIT_READER"] = str(args.policy_audit)
     encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
     digest = hashlib.sha256(encoded).hexdigest()
     key, floor = trust
