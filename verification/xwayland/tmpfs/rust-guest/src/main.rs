@@ -59,6 +59,38 @@ fn denied() -> Result<(), i32> {
     check(matches!(File::create_new(FILE), Err(-13)), 121)
 }
 
+const IMAGE: &[u8] = b"/sample.bin";
+const COPY: &[u8] = b"/tmp/sample.bin";
+
+fn image_reader() -> Result<(), i32> {
+    extern "C" { fn write(fd: i32, data: *const u8, len: usize) -> isize; }
+    let mut image = File::open(IMAGE)?;
+    let mut copy = File::open(COPY)?;
+    check(matches!(File::open_read_write(IMAGE), Err(-13)) && unlink(COPY) == Err(-13), 180)?;
+    let digits = b"0123456789abcdef";
+    let prefix = b"JNOX FS BYTES ";
+    let mut row = [0u8; 90];
+    row[..prefix.len()].copy_from_slice(prefix);
+    let mut from_image = [0; 37];
+    let mut from_ram = [0; 37];
+    loop {
+        let n = copy.read(&mut from_ram)?;
+        check(image.read(&mut from_image)? == n && from_image[..n] == from_ram[..n], 181)?;
+        if n == 0 { break; }
+        let mut pos = prefix.len();
+        for &byte in &from_ram[..n] {
+            row[pos] = digits[(byte >> 4) as usize];
+            row[pos + 1] = digits[(byte & 15) as usize];
+            pos += 2;
+        }
+        row[pos] = b'\n';
+        let length = pos + 1;
+        check(unsafe { write(1, row.as_ptr(), length) } == length as isize, 182)?;
+    }
+    image.close()?;
+    copy.close()
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     if argc != 2 || argv.is_null() { return 122; }
@@ -66,10 +98,14 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     if role.is_null() { return 122; }
     let mut length = 0;
     while length < 7 && unsafe { *role.add(length) } != 0 { length += 1; }
-    let outcome = match unsafe { core::slice::from_raw_parts(role, length) } {
+    let name = unsafe { core::slice::from_raw_parts(role, length) };
+    let outcome = match name {
         b"writer" => writer(),
         b"reader" => reader(),
         b"denied" => denied(),
+        b"romread" => image_reader(),
+        b"romdeny" => check(matches!(File::open(IMAGE), Err(-13)) &&
+                            matches!(File::open(COPY), Err(-13)), 183),
         _ => return 122,
     };
     match outcome {

@@ -1,6 +1,6 @@
 //! Fixed directory entries and separately allocated inodes. An open description
 //! can keep either kind of inode alive after its final name disappears.
-use super::{Fs, Stamp, FILES};
+use super::{image, Fs, Stamp, FILES};
 
 pub(super) const DIRS: usize = 6;
 const NAMES: usize = 12;
@@ -11,7 +11,7 @@ const TMP: usize = 1;
 const X11: usize = 2;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Object { File(usize), Dir(usize) }
+pub(super) enum Object { File(usize), Dir(usize), Image(usize) }
 
 #[derive(Clone, Copy)]
 struct Name { len: usize, bytes: [u8; COMPONENT] }
@@ -62,12 +62,18 @@ impl Tree {
         self.x11 = true;
     }
     pub(super) fn system_owned(&self, obj: Object) -> bool {
-        self.x11 && matches!(obj, Object::Dir(ROOT | TMP | X11))
+        matches!(obj, Object::Image(_)) || self.x11 && matches!(obj, Object::Dir(ROOT | TMP | X11))
     }
     fn index(&self, l: Location) -> Option<usize> {
         self.entries.iter().position(|e| e.name.len != 0 && e.parent == l.parent && e.name.matches(&l.name))
     }
     pub(super) fn get(&self, l: Location) -> Option<Object> {
+        if l.parent == ROOT {
+            let name = &l.name.bytes[..l.name.len];
+            if let Some(i) = image::ENTRIES.iter().position(|&(candidate, _, _)| candidate == name) {
+                return Some(Object::Image(i));
+            }
+        }
         self.index(l).map(|i| self.entries[i].object)
     }
     pub(super) fn location(&self, raw: &[u8], mutating: bool) -> Result<Location, i32> {
@@ -81,12 +87,13 @@ impl Tree {
             let name = Name::new(part)?;
             if self.dirs[parent].mode & 0o100 == 0 { return Err(-13); }
             let location = Location { parent, name };
-            if parent == ROOT && (part != b"tmp" || (mutating && components.peek().is_none())) {
+            if parent == ROOT && ((!cfg!(feature = "packaged-root") && part != b"tmp") ||
+                (mutating && components.peek().is_none())) {
                 return Err(if mutating { -30 } else { -2 });
             }
             if components.peek().is_none() { return Ok(location); }
             parent = match self.get(location) {
-                Some(Object::Dir(dir)) => dir, Some(Object::File(_)) => return Err(-20), None => return Err(-2),
+                Some(Object::Dir(dir)) => dir, Some(_) => return Err(-20), None => return Err(-2),
             };
         }
         Err(-22)
@@ -158,7 +165,11 @@ impl Fs {
             (&raw[..split], &raw[split+1..])
         } else { (raw, &[][..]) };
         if op == 11 && (first == b"/" || first == b"/tmp") { return Err(-17); }
-        let from = self.tree.location(first, op != 13)?;
+        let two_mounts = cfg!(feature = "packaged-root") && matches!(op, 12 | 13);
+        if two_mounts && [first, second].iter().any(|p| *p == b"/" || *p == b"/tmp") {
+            return Err(-30);
+        }
+        let from = self.tree.location(first, op != 13 && !two_mounts)?;
         let source = self.tree.get(from);
         let now = Stamp::now();
         match op {
@@ -170,7 +181,7 @@ impl Fs {
                 if matches!(object, Object::Dir(_)) { return Err(-21); }
                 let index = self.tree.index(from).ok_or(-2)?;
                 self.tree.entries[index] = Entry::EMPTY;
-                self.times(object)[2] = now;
+                self.times(object)?[2] = now;
             }
             11 => {
                 self.tree.editable(from)?;
@@ -182,12 +193,13 @@ impl Fs {
             }
             12 | 13 => {
                 let source = source.ok_or(-2)?;
-                let to = self.tree.location(second, true)?;
+                let to = self.tree.location(second, !two_mounts)?;
+                if two_mounts && (from.parent == ROOT) != (to.parent == ROOT) { return Err(-18); }
                 self.tree.editable(to)?;
                 if op == 13 {
                     if matches!(source, Object::Dir(_)) { return Err(-1); }
                     self.tree.add(to, source)?;
-                    self.times(source)[2] = now;
+                    self.times(source)?[2] = now;
                     self.tree.dirs[to.parent].times[1..].fill(now);
                     return Ok(0);
                 }
@@ -211,23 +223,27 @@ impl Fs {
                         (_, Object::Dir(d)) if self.tree.children(d).next().is_some() => return Err(-39),
                         _ => {}
                     }
-                    self.times(old)[2] = now; self.tree.entries[i] = Entry::EMPTY;
+                    self.times(old)?[2] = now; self.tree.entries[i] = Entry::EMPTY;
                 }
                 self.tree.entries[src] = Entry { name: to.name, parent: to.parent, object: source };
-                self.times(source)[2] = now; self.tree.dirs[to.parent].times[1..].fill(now);
+                self.times(source)?[2] = now; self.tree.dirs[to.parent].times[1..].fill(now);
             }
             _ => return Err(-22),
         }
         self.tree.dirs[from.parent].times[1..].fill(now);
         self.reap(); Ok(0)
     }
-    pub(super) fn times(&mut self, object: Object) -> &mut [Stamp; 3] {
-        match object { Object::File(i) => &mut self.files[i].times, Object::Dir(i) => &mut self.tree.dirs[i].times }
+    fn times(&mut self, object: Object) -> Result<&mut [Stamp; 3], i32> {
+        match object {
+            Object::File(i) => Ok(&mut self.files[i].times),
+            Object::Dir(i) => Ok(&mut self.tree.dirs[i].times),
+            Object::Image(_) => Err(-30),
+        }
     }
     pub(super) fn chmod(&mut self, object: Object, mode: u32) -> Result<(), i32> {
         if mode > 0o1777 { return Err(-95); }
         match object {
-            Object::Dir(ROOT) => return Err(-30),
+            Object::Dir(ROOT) | Object::Image(_) => return Err(-30),
             _ if self.tree.system_owned(object) => return Err(-1),
             Object::Dir(i) => self.tree.dirs[i].mode = mode as u16,
             Object::File(i) => {
@@ -235,11 +251,13 @@ impl Fs {
                 self.files[i].mode = mode as u16;
             }
         }
-        self.times(object)[2] = Stamp::now(); Ok(())
+        self.times(object)?[2] = Stamp::now(); Ok(())
     }
     pub(super) fn metadata(&self, object: Object) -> (u32,u16,u16,u32,[Stamp;3]) {
         let links = self.tree.links(object);
         match object {
+            Object::Image(i) => (3 + i as u32, 0o100444, 1, image::data(i).len() as u32,
+                                  self.tree.dirs[ROOT].times),
             Object::File(i) => {
                 let f = &self.files[i];
                 (f.ino, 0o100000 | f.mode, links, f.size as u32, f.times)

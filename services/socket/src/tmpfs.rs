@@ -6,6 +6,22 @@ use jnox_native::ipc;
 mod tree;
 use tree::{Object, Tree};
 
+mod image {
+    #[cfg(feature = "packaged-root")]
+    include!(concat!(env!("OUT_DIR"), "/namespace.rs"));
+    #[cfg(feature = "packaged-root")]
+    const BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/namespace.rom"));
+    #[cfg(not(feature = "packaged-root"))]
+    pub const ENTRIES: &[(&[u8], usize, usize)] = &[];
+    #[cfg(not(feature = "packaged-root"))]
+    const BYTES: &[u8] = &[];
+
+    pub fn data(index: usize) -> &'static [u8] {
+        let (_, offset, length) = ENTRIES[index];
+        &BYTES[offset..offset + length]
+    }
+}
+
 const FILES: usize = 4;
 const CAPACITY: usize = 1024;
 const FDS: usize = 8;
@@ -79,6 +95,7 @@ impl Fs {
         let object = match self.tree.object(raw) {
             Ok(object) => {
                 if flags & (CREATE | EXCL) == (CREATE | EXCL) { return Err(-17); }
+                if matches!(object, Object::Image(_)) && flags & (WRITE | TRUNC) != 0 { return Err(-30); }
                 let (_, bits, _, _, _) = self.metadata(object);
                 if matches!(object, Object::Dir(_)) && flags & (WRITE | TRUNC) != 0 { return Err(-21); }
                 if flags & READ != 0 && bits & 0o400 == 0 || flags & WRITE != 0 && bits & 0o200 == 0 {
@@ -132,17 +149,22 @@ impl Fs {
             4 => { self.handles[id][slot] = 0; self.reap(); Ok(0) }
             5 => x.stat(self.metadata(d.object), self.tree.system_owned(d.object)),
             6 => {
-                let Object::File(i) = d.object else { return Err(-21) };
-                let f = &mut self.files[i];
                 if d.flags & READ == 0 { return Err(-9); }
-                let n = (arg as usize).min(PAYLOAD).min(f.size.saturating_sub(d.position as usize));
+                let pos = d.position as usize;
+                let data = match d.object {
+                    Object::File(i) => &self.files[i].data[..self.files[i].size],
+                    Object::Image(i) => image::data(i),
+                    Object::Dir(_) => return Err(-21),
+                };
+                let n = (arg as usize).min(PAYLOAD).min(data.len().saturating_sub(pos));
                 if n != 0 {
-                    let pos = d.position as usize;
-                    x.data[..n].copy_from_slice(&f.data[pos..pos+n]); f.times[0] = Stamp::now();
+                    x.data[..n].copy_from_slice(&data[pos..pos+n]);
+                    if let Object::File(i) = d.object { self.files[i].times[0] = Stamp::now(); }
                 }
                 x.reply = n; self.open[desc].position += n as i64; Ok(n as i64)
             }
             7 => {
+                if matches!(d.object, Object::Image(_)) { return Err(-9); }
                 let Object::File(i) = d.object else { return Err(-21) };
                 let f = &mut self.files[i];
                 if d.flags & WRITE == 0 { return Err(-9); }
@@ -157,10 +179,13 @@ impl Fs {
                 Ok(n as i64)
             }
             8 => {
-                let Object::File(i) = d.object else { return Err(-22) };
-                let f = &self.files[i];
+                let size = match d.object {
+                    Object::File(i) => self.files[i].size,
+                    Object::Image(i) => image::data(i).len(),
+                    Object::Dir(_) => return Err(-22),
+                };
                 let delta = i64::from_le_bytes(input.try_into().map_err(|_| -22)?);
-                let base = match flags { 0 => 0, 1 => d.position, 2 => f.size as i64, _ => return Err(-22) };
+                let base = match flags { 0 => 0, 1 => d.position, 2 => size as i64, _ => return Err(-22) };
                 let new = base.checked_add(delta).ok_or(-75)?;
                 if new < 0 { return Err(-22); }
                 self.open[desc].position = new; Ok(new)
@@ -223,6 +248,7 @@ impl Mount {
             self.rights = rc as u64; let now = Stamp::now();
             let fs = &mut self.banks[0];
             fs.tree.init(now);
+            fs.next_ino += image::ENTRIES.len() as u32;
             if let Some(slot) = (0..CLIENTS).find(|slot| (self.rights >> (2 * slot)) & 3 == 3) {
                 let ino = fs.next_ino;
                 fs.next_ino += 1;

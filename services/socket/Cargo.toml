@@ -6,6 +6,7 @@ edition = "2021"
 [features]
 display-five-active = []
 tmpfs = []
+packaged-root = ["tmpfs"]
 
 [dependencies]
 jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["sync-ipc"] }

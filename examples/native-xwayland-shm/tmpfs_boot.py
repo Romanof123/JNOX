@@ -68,11 +68,25 @@ def capture(qemu, kernel, caller, broker, out, mode, roles):
         if sha256(kernel) != image_sha:
             raise RuntimeError("packaged kernel changed before boot")
         directory = out / f"boot-{index+1}"
-        observed = boot(qemu, kernel, directory, expected, mode == "--tmpfs-roles")
+        observed = boot(qemu, kernel, directory, expected, mode in ("--tmpfs-roles", "--tmpfs-packaged-root"))
         if sha256(kernel) != image_sha:
             raise RuntimeError("packaged kernel changed during boot")
         receipt["boots"].append({"capture": directory.name,
             "exits": [{"pid": pid, "role": role, "status": observed[pid]}
                       for pid, (role, _) in enumerate(roles)]})
+        if mode == "--tmpfs-packaged-root":
+            fixture = (out / "sample.bin").read_bytes()
+            rows = [line.removeprefix(b"JNOX FS BYTES ") for line in
+                    (directory / "uart.bin").read_bytes().splitlines() if line.startswith(b"JNOX FS BYTES ")]
+            if not rows or any(not re.fullmatch(rb"(?:[0-9a-f]{2}){1,37}", row) for row in rows):
+                raise ValueError("missing or malformed guest file bytes")
+            actual = bytes.fromhex(b"".join(rows).decode("ascii"))
+            (directory / "readback.bin").write_bytes(actual)
+            if actual != fixture:
+                raise ValueError("Rust RAM readback differs from supplied package file")
+            receipt.update(readback_sha256=sha256(directory / "readback.bin"), readback_bytes=len(actual),
+                           sample_sha256=sha256(out / "sample.bin"), rom_sha256=sha256(out / "namespace.rom"),
+                           rust_reader_sha256=sha256(out / "rust-reader.elf"),
+                           c_runtime_sha256=sha256(out / "graphics-target/lib/libjnox-wayland-os.a"))
     write_json(out / "tmpfs-result.json", receipt)
     print(json.dumps(receipt, separators=(",", ":")), flush=True)
