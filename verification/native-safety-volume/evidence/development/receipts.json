@@ -1,0 +1,365 @@
+{
+  "source": "5b2646a5760fe02197c2c314c268eca5ab2cd81b",
+  "emulator": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "sdk_app_sha256": "464fbd84a4bc6aabfdfc658b73e325268b587f7c00593f58e4d58c1ddb1bdd83",
+  "broker_sha256": "e7a5bc68dcf1e89ca6107fe619914bbbb0370dee57a4b8f358d15a7dfd59f7ac",
+  "barrier_broker_sha256": "52d8e0921eff7f9efd723c4fb127b7c3836cacbf41253cd920d769fe734b5f53",
+  "first_trial": {
+    "source": "d256ffe1a4c0597d9cf9ad8f5b12a7421093acf8",
+    "case": "ack-cold-reader",
+    "writer_kernel_sha256": "88ef6724c251382c5c713368694121855100cb089bbf8e08bea7644342814f87",
+    "reader_kernel_sha256": "87dd4360b20420af63d4a3e22eaa43bbdcbd84da8c877deb9929a31312e70033",
+    "writer_ack": [
+      "SAFE RAW -13",
+      "SAFE NAME -2",
+      "SAFE ACK 2"
+    ],
+    "cold_reader_uart_sha256": "09133acabdc219488aa42bbc4f6cd467bf4ad3f9e32cb502c759a0be476da278",
+    "cold_reader_payload_bytes": 137,
+    "cold_reader_payload_sha256": "4d714220c70adcd121cc470e5238f495968492adb5ce8b5d3843b61724c71a3c",
+    "host_result": "Timed out waiting for the kernel all-process exit report while the broker remained resident."
+  },
+  "fixture": {
+    "fixture_seed_hex": "37ad11f09b",
+    "sectors": 17,
+    "initial_sha256": "be3f519a6e1931f601e4126d970c7c7a7bf4b1f65a0a43473aa31fcebef03797",
+    "replacement_sha256": "4d714220c70adcd121cc470e5238f495968492adb5ce8b5d3843b61724c71a3c",
+    "provisioned_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44"
+  },
+  "boots": {
+    "ack-writer": {
+      "kernel_sha256": "60743ab886606e2142e4fdb447015792c741ae800b53e4ba9a56815120d62b66",
+      "uart_sha256": "3c87f8e9c3b0f96f422181535dc490c8d4dd201b9d5062eec816af18458026bc",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 2",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 2,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "ack-cold-reader": {
+      "kernel_sha256": "7a25e4320359c039bd9284c25b222fd6e3472048db6b222e93e4af136dae751a",
+      "uart_sha256": "b3644893536c396850a1b5262a23a5e1e2b941975d5c410088c87fbd956df767",
+      "disk_before_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "disk_after_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 137",
+        "SAFE DATA 0 309731811c9786f632c6640fb516d343b61b629c952d88ec271731132aadcdd2",
+        "SAFE DATA 32 ce731cf50fb45e14e9afce57c06407295d85966909d148d8e866b723cfb2a8c8",
+        "SAFE DATA 64 825c73fbbec4a977df534739580c167842f419fc58fcf0a58fbcb414a17d53fb",
+        "SAFE DATA 96 18dae12d9fa41135a6e01ebda612859cf8c3ccd81e819c955048cfb8b1550f1d",
+        "SAFE DATA 128 38d87b3eb1878c7f35",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "cut-after-data-flush": {
+      "kernel_sha256": "c25310bc96d8175debe4a2d46353e26f224cf00d5523991a50094bf2b96321d6",
+      "uart_sha256": "8f9e81dbab60a8ecfe00f19d3429ce01762e3fc88db927952ed074c33ec6f023",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE CUT DATA_FLUSHED"
+      ],
+      "io_counts": {
+        "wr_operations": 1,
+        "wr_bytes": 512,
+        "flush_operations": 1,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "cut-cold-reader": {
+      "kernel_sha256": "7a25e4320359c039bd9284c25b222fd6e3472048db6b222e93e4af136dae751a",
+      "uart_sha256": "146d7b585a5f113d29facf023f93a42a43d312e7ecd95d7902709382948c36db",
+      "disk_before_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "disk_after_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 73",
+        "SAFE DATA 0 2bb8491002216fb36b6fe603bc041ee2396c9634b36263fafdf1910b8dfca229",
+        "SAFE DATA 32 9a7479f8ebd2afbf0856da02e7ea22a038046390d76f5a8c79257966becb4bc4",
+        "SAFE DATA 64 f57b0a64c1fa95dd33",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "reverse-writer": {
+      "kernel_sha256": "60743ab886606e2142e4fdb447015792c741ae800b53e4ba9a56815120d62b66",
+      "uart_sha256": "124734b33d8fdee0ea31da7615eef483ed632c9919ebde70f77df08be7b8e254",
+      "disk_before_sha256": "cc7bf25c8930a9f77c66ec828fae1ae89df3d9847e8193f32c42821698706f9c",
+      "disk_after_sha256": "6a600836b2e150be4b2d970d2f42a68a5f39b496ed821f8056af9db9e4031a3e",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 3",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 2,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "reverse-cold-reader": {
+      "kernel_sha256": "7a25e4320359c039bd9284c25b222fd6e3472048db6b222e93e4af136dae751a",
+      "uart_sha256": "aedaec58ce455a82199612e27c3dc5e7d9f5ec4c3ba7bd6dd76574f98142dad7",
+      "disk_before_sha256": "6a600836b2e150be4b2d970d2f42a68a5f39b496ed821f8056af9db9e4031a3e",
+      "disk_after_sha256": "6a600836b2e150be4b2d970d2f42a68a5f39b496ed821f8056af9db9e4031a3e",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 3 137",
+        "SAFE DATA 0 309731811c9786f632c6640fb516d343b61b629c952d88ec271731132aadcdd2",
+        "SAFE DATA 32 ce731cf50fb45e14e9afce57c06407295d85966909d148d8e866b723cfb2a8c8",
+        "SAFE DATA 64 825c73fbbec4a977df534739580c167842f419fc58fcf0a58fbcb414a17d53fb",
+        "SAFE DATA 96 18dae12d9fa41135a6e01ebda612859cf8c3ccd81e819c955048cfb8b1550f1d",
+        "SAFE DATA 128 38d87b3eb1878c7f35",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "reader-grant": {
+      "kernel_sha256": "c8d9b096ee00d0b9ee27559038319f83b5baebb9200c0ead2b2d8cc3a7568876",
+      "uart_sha256": "a5f6580864a1ea49f46fc55c35ba587c6c51433e6bf41365246003ace41d9eb7",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -13",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "no-flush": {
+      "kernel_sha256": "2e81edc49cc603310f497814a98a201612b31ef3e34aebf7b927016882e4bdf1",
+      "uart_sha256": "146391dc90d01d9a29f28180a44fd3f33d80cd53aefcc3535a326f48269bf39c",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -95",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "failed-data-flush": {
+      "kernel_sha256": "234523b7151c3cde1af2612b4355d4f885503b93e9ae5f67dea0a6112834b4d5",
+      "uart_sha256": "20813648ff9e646634586001754deaf752cc54853da2af64755910de545f9fcd",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -5",
+        "SAFE QUARANTINED -5",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 1,
+        "wr_bytes": 512,
+        "flush_operations": 0,
+        "failed_flush_operations": 1,
+        "failed_wr_operations": 0
+      }
+    },
+    "failed-data-cold-reader": {
+      "kernel_sha256": "7a25e4320359c039bd9284c25b222fd6e3472048db6b222e93e4af136dae751a",
+      "uart_sha256": "146d7b585a5f113d29facf023f93a42a43d312e7ecd95d7902709382948c36db",
+      "disk_before_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "disk_after_sha256": "fdd731d5cf3908cdfa85c82f765d297dc69e2c517e1f6674c2a0460bb1386a21",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 73",
+        "SAFE DATA 0 2bb8491002216fb36b6fe603bc041ee2396c9634b36263fafdf1910b8dfca229",
+        "SAFE DATA 32 9a7479f8ebd2afbf0856da02e7ea22a038046390d76f5a8c79257966becb4bc4",
+        "SAFE DATA 64 f57b0a64c1fa95dd33",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "failed-commit-flush": {
+      "kernel_sha256": "234523b7151c3cde1af2612b4355d4f885503b93e9ae5f67dea0a6112834b4d5",
+      "uart_sha256": "20813648ff9e646634586001754deaf752cc54853da2af64755910de545f9fcd",
+      "disk_before_sha256": "0f20e7bb1394a717b401265d5f610899b0756ef8fc8b446c587d811be1360f44",
+      "disk_after_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -5",
+        "SAFE QUARANTINED -5",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 1,
+        "failed_flush_operations": 1,
+        "failed_wr_operations": 0
+      }
+    },
+    "failed-commit-cold-reader": {
+      "kernel_sha256": "7a25e4320359c039bd9284c25b222fd6e3472048db6b222e93e4af136dae751a",
+      "uart_sha256": "b3644893536c396850a1b5262a23a5e1e2b941975d5c410088c87fbd956df767",
+      "disk_before_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "disk_after_sha256": "9eae412ecadfc73737ba529663515a11e544289c4f68961bb8447772919b4ae2",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 137",
+        "SAFE DATA 0 309731811c9786f632c6640fb516d343b61b629c952d88ec271731132aadcdd2",
+        "SAFE DATA 32 ce731cf50fb45e14e9afce57c06407295d85966909d148d8e866b723cfb2a8c8",
+        "SAFE DATA 64 825c73fbbec4a977df534739580c167842f419fc58fcf0a58fbcb414a17d53fb",
+        "SAFE DATA 96 18dae12d9fa41135a6e01ebda612859cf8c3ccd81e819c955048cfb8b1550f1d",
+        "SAFE DATA 128 38d87b3eb1878c7f35",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "constructed-torn-commit": {
+      "kernel_sha256": "19bab31a9936b175318dddb006b55e195a4b29c5165dfa63fc32b296dc8f5565",
+      "uart_sha256": "d9b302f5b32cef3815499aa55401a7611346e80bc4e3d3a71b227dc8de64a25a",
+      "disk_before_sha256": "f902aed0ae024e02e8be0dc1c9b314807be30c86f8952f4633a6e51da150b8d7",
+      "disk_after_sha256": "f902aed0ae024e02e8be0dc1c9b314807be30c86f8952f4633a6e51da150b8d7",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "constructed-bad-active-bank": {
+      "kernel_sha256": "19bab31a9936b175318dddb006b55e195a4b29c5165dfa63fc32b296dc8f5565",
+      "uart_sha256": "d9b302f5b32cef3815499aa55401a7611346e80bc4e3d3a71b227dc8de64a25a",
+      "disk_before_sha256": "29b57dacbd669e58c7b6674e788acca3083a88ae3432e367595c4577cf258154",
+      "disk_after_sha256": "29b57dacbd669e58c7b6674e788acca3083a88ae3432e367595c4577cf258154",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    },
+    "unprovisioned": {
+      "kernel_sha256": "19bab31a9936b175318dddb006b55e195a4b29c5165dfa63fc32b296dc8f5565",
+      "uart_sha256": "d9b302f5b32cef3815499aa55401a7611346e80bc4e3d3a71b227dc8de64a25a",
+      "disk_before_sha256": "e8b31e302d11fbf7da124b537ba2d44f88e165da03c6557e2b0f6dc486e025bb",
+      "disk_after_sha256": "e8b31e302d11fbf7da124b537ba2d44f88e165da03c6557e2b0f6dc486e025bb",
+      "whole_disk_compared_bytes": 8704,
+      "termination": "SIGKILL",
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "io_counts": {
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_flush_operations": 0,
+        "failed_wr_operations": 0
+      }
+    }
+  }
+}

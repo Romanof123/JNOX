@@ -167,3 +167,6 @@ pub mod tmpfs;
 
 #[cfg(all(feature = "block", target_arch = "aarch64"))]
 pub mod block;
+
+#[cfg(all(feature = "safety-volume", target_arch = "aarch64"))]
+pub mod safety_volume;
