@@ -34,11 +34,12 @@ struct Stream {
     valid: u64,
     consecutive: bool,
     directory: bool,
+    read_only: bool,
 }
 impl Stream {
     fn system(entry: &Entry) -> Self {
         let size = u64le(entry, 24);
-        Self { first: u32le(entry, 20), size, valid: size, consecutive: false, directory: false }
+        Self { first: u32le(entry, 20), size, valid: size, consecutive: false, directory: false, read_only: true }
     }
 }
 
@@ -73,7 +74,8 @@ impl Exfat {
             clusters == 0 || clusters > 0xffff_fff5 ||
             fat_size * 128 < u64::from(clusters) + 2 ||
             heap + u64::from(clusters) * sectors_per_cluster > sectors { return Err(BAD); }
-        let mut root = Stream { first: u32le(&sector, 96), size: 0, valid: 0, consecutive: false, directory: true };
+        let mut root = Stream { first: u32le(&sector, 96), size: 0, valid: 0, consecutive: false,
+            directory: true, read_only: false };
         Self::check_boot(disk, &mut sector)?;
         let mut fs = Self { fat, heap, clusters, sectors_per_cluster, root, bitmap: root, upcase: root };
         let mut cluster = root.first;
@@ -257,7 +259,7 @@ impl Exfat {
             match entry[0] {
                 0 => break,
                 0x85 => {
-                    if let Some(stream) = self.file_entry(disk, &mut entries, entry, name)? {
+                    if let Some(stream) = self.file_entry(disk, &mut entries, entry, Some(name))? {
                         if found.is_some() { return Err(BAD); }
                         found = Some(stream);
                     }
@@ -271,7 +273,7 @@ impl Exfat {
     }
 
     fn file_entry<D: Disk>(&self, disk: &mut D, entries: &mut Entries, primary: Entry,
-                           name: &[u8]) -> Result<Option<Stream>, i64> {
+                           name: Option<&[u8]>) -> Result<Option<Stream>, i64> {
         let mut sum = 0;
         for (i, byte) in primary.iter().enumerate() {
             if i != 2 && i != 3 { sum = checksum16(sum, *byte); }
@@ -283,7 +285,8 @@ impl Exfat {
         let name_entries = length.div_ceil(15);
         if length == 0 || name_entries + 1 > usize::from(primary[1]) { return Err(BAD); }
         if name_entries + 1 != usize::from(primary[1]) { return Err(UNSUPPORTED); }
-        let mut matched = length == name.len();
+        // A lookup compares names, while a write preflight inventories every live stream.
+        let mut matched = name.is_none_or(|wanted| length == wanted.len());
         let mut hash = 0;
         let mut ascii = true;
         for byte in extension { sum = checksum16(sum, byte); }
@@ -304,7 +307,9 @@ impl Exfat {
                     if !valid_char(c) { return Err(BAD); }
                     let upper = c.to_ascii_uppercase();
                     hash = checksum16(checksum16(hash, upper), 0);
-                    matched &= name.get(index).is_some_and(|wanted| wanted.to_ascii_uppercase() == upper);
+                    if let Some(wanted) = name {
+                        matched &= wanted.get(index).is_some_and(|byte| byte.to_ascii_uppercase() == upper);
+                    }
                 }
             }
         }
@@ -312,7 +317,8 @@ impl Exfat {
         if !ascii { return Err(UNSUPPORTED); }
         if hash != u16le(&extension, 4) { return Err(BAD); }
         if !matched { return Ok(None); }
-        let directory = u16le(&primary, 4) & 0x10 != 0;
+        let attributes = u16le(&primary, 4);
+        let directory = attributes & 0x10 != 0;
         let size = u64le(&extension, 24);
         let valid = u64le(&extension, 8);
         if valid > size || directory && (size == 0 || valid != size || size % self.cluster_bytes() != 0) {
@@ -320,11 +326,10 @@ impl Exfat {
         }
         if directory && size > MAX_DIRECTORY_BYTES { return Err(UNSUPPORTED); }
         Ok(Some(Stream {first: u32le(&extension, 20), size, valid,
-            consecutive: extension[1] == 3, directory }))
+            consecutive: extension[1] == 3, directory, read_only: attributes & 1 != 0 }))
     }
 
-    pub fn read_at<D: Disk>(&self, disk: &mut D, components: &[&[u8]], offset: u64,
-                            out: &mut [u8]) -> Result<(u64, usize), i64> {
+    fn file<D: Disk>(&self, disk: &mut D, components: &[&[u8]]) -> Result<Stream, i64> {
         if components.is_empty() { return Err(-21); }
         if components.len() > 4 { return Err(-36); }
         let mut stream = self.root;
@@ -338,6 +343,12 @@ impl Exfat {
             self.check_chain(disk, stream, false, &parents[..=depth])?;
         }
         if stream.directory { return Err(-21); }
+        Ok(stream)
+    }
+
+    pub fn read_at<D: Disk>(&self, disk: &mut D, components: &[&[u8]], offset: u64,
+                            out: &mut [u8]) -> Result<(u64, usize), i64> {
+        let stream = self.file(disk, components)?;
         let n = stream.size.saturating_sub(offset).min(out.len() as u64) as usize;
         let initialized = stream.valid.saturating_sub(offset).min(n as u64) as usize;
         if initialized != 0 { self.copy_data(disk, stream, offset, &mut out[..initialized])?; }
@@ -346,11 +357,8 @@ impl Exfat {
     }
 
     fn copy_data<D: Disk>(&self, disk: &mut D, stream: Stream, offset: u64, out: &mut [u8]) -> Result<(), i64> {
-        let mut cluster = stream.first;
         let bytes = self.cluster_bytes();
-        let advances = offset / bytes;
-        if stream.consecutive { cluster += advances as u32; }
-        else { for _ in 0..advances { cluster = self.next_cluster(disk, cluster)?; } }
+        let mut cluster = self.cluster_at(disk, stream, offset / bytes)?;
         let mut within = offset % bytes;
         let mut delivered = 0;
         let mut sector = [0; 512];
@@ -366,6 +374,73 @@ impl Exfat {
                 within = 0;
             }
         }
+        Ok(())
+    }
+
+    // The caller has already validated the complete chain and its allocation bits.
+    fn cluster_at<D: Disk>(&self, disk: &mut D, stream: Stream, index: u64) -> Result<u32, i64> {
+        if index >= stream.size.div_ceil(self.cluster_bytes()) { return Err(BAD); }
+        if stream.consecutive { return Ok(stream.first + index as u32); }
+        let mut cluster = stream.first;
+        for _ in 0..index { cluster = self.next_cluster(disk, cluster)?; }
+        Ok(cluster)
+    }
+
+    /// Read-only preflight for overwrite of allocated, initialized file data.
+    /// The mutating broker enforces the byte range and preserves the unused tail
+    /// of a partial final sector. No allocation or directory writes take place.
+    pub fn writable_sector<D: Disk>(&self, disk: &mut D, components: &[&[u8]], file_sector: u64)
+                                    -> Result<(u64, u64), i64> {
+        let file = self.file(disk, components)?;
+        if file.read_only { return Err(-13); }
+        if file.valid != file.size { return Err(UNSUPPORTED); }
+        if file_sector >= file.size.div_ceil(512) { return Err(-34); }
+        let cluster = self.cluster_at(disk, file, file_sector / self.sectors_per_cluster)?;
+        self.check_exclusive(disk, cluster)?;
+        Ok((file.size, self.cluster_lba(cluster)? + file_sector % self.sectors_per_cluster))
+    }
+
+    /// FAT chains/bitmap bits do not certify exclusive ownership. Reject a
+    /// target claimed by any directory, by system metadata, or by multiple
+    /// regular-file streams. Unknown active entries can own storage, so they
+    /// cannot be skipped here. An inventory over budget fails before mutation.
+    fn check_exclusive<D: Disk>(&self, disk: &mut D, target: u32) -> Result<(), i64> {
+        if self.in_system(target, self.bitmap) || self.in_system(target, self.upcase) { return Err(BAD); }
+        let mut dirs = [self.root; 32];
+        let mut dirs_used = 1;
+        let mut cursor = 0;
+        let mut items = 0;
+        let mut owned = false;
+        while cursor < dirs_used {
+            let directory = dirs[cursor];
+            cursor += 1;
+            if self.contains(disk, directory, target)? { return Err(BAD); }
+            let mut entries = Entries::new(directory);
+            while let Some(entry) = entries.next(self, disk)? {
+                match entry[0] {
+                    0 => break,
+                    tag if tag & 0x80 == 0 => (),
+                    0x81..=0x83 if directory.first == self.root.first => (),
+                    0x85 => {
+                        items += 1;
+                        if items > 256 { return Err(UNSUPPORTED); }
+                        let child = self.file_entry(disk, &mut entries, entry, None)?.ok_or(BAD)?;
+                        self.check_chain(disk, child, false, &[])?;
+                        if child.directory {
+                            if dirs[..dirs_used].iter().any(|d| d.first == child.first) { return Err(BAD); }
+                            if dirs_used == dirs.len() { return Err(UNSUPPORTED); }
+                            dirs[dirs_used] = child;
+                            dirs_used += 1;
+                        } else if self.contains(disk, child, target)? {
+                            if owned { return Err(BAD); }
+                            owned = true;
+                        }
+                    }
+                    _ => return Err(UNSUPPORTED),
+                }
+            }
+        }
+        if !owned { return Err(BAD); }
         Ok(())
     }
 }

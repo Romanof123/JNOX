@@ -11,9 +11,11 @@ impl Disk for Image {
 
 fn dirent(sector: &mut Sector, start: usize, name: &[u8], stream: Stream) {
     let entries = &mut sector[start..start + 96];
+    entries.fill(0);
     entries[0] = 0x85;
     entries[1] = 2;
     entries[4] = if stream.directory { 0x10 } else { 0x20 };
+    if stream.read_only { entries[4] |= 1; }
     entries[32] = 0xc0;
     entries[33] = if stream.consecutive { 3 } else { 1 };
     entries[35] = name.len() as u8;
@@ -39,11 +41,11 @@ fn dirent(sector: &mut Sector, start: usize, name: &[u8], stream: Stream) {
 // Heap maps cluster N to sector N. Directory at 4 points to child directory 5.
 // Fragmented file uses 6,8; contiguous file uses 6,7 despite different FAT entries.
 fn fixture(consecutive: bool) -> (Exfat, Image) {
-    let bitmap = Stream { first: 2, size: 2, valid: 2, consecutive: false, directory: false };
+    let bitmap = Stream { first: 2, size: 2, valid: 2, consecutive: false, directory: false, read_only: false };
     let upcase = Stream { first: 3, size: 256, valid: 256, ..bitmap };
     let root = Stream { first: 4, size: 512, valid: 512, directory: true, ..bitmap };
     let child = Stream { first: 5, consecutive: true, ..root };
-    let file = Stream { first: 6, size: 800, valid: 514, consecutive, directory: false };
+    let file = Stream { first: 6, size: 800, valid: 514, consecutive, directory: false, read_only: false };
     let fs = Exfat { fat: 1, heap: 2, clusters: 10, sectors_per_cluster: 1, root, bitmap, upcase };
     let mut image = Image([[0; 512]; 12]);
     for (n, next) in [(4usize, END), (6, 8), (8, END)] {
@@ -89,8 +91,35 @@ fn refuses_streams_claiming_system_or_directory_sectors() {
     let path: &[&[u8]] = &[b"Docs", b"Data.Bin"];
     for first in [2, 3, 4, 5] {
         let (fs, mut image) = fixture(true);
-        let overlapping = Stream { first, size: 512, valid: 512, consecutive: true, directory: false };
+        let overlapping = Stream { first, size: 512, valid: 512, consecutive: true, directory: false, read_only: false };
         dirent(&mut image.0[5], 0, b"Data.Bin", overlapping);
         assert_eq!(fs.read_at(&mut image, path, 0, &mut [0u8; 4]), Err(BAD));
+    }
+}
+
+#[test]
+fn write_mapping_requires_initialized_writable_in_range_file_data() {
+    let path: &[&[u8]] = &[b"Docs", b"Data.Bin"];
+    let file = Stream { first: 6, size: 800, valid: 800, consecutive: false, directory: false, read_only: false };
+    let (fs, mut image) = fixture(false);
+    assert_eq!(fs.writable_sector(&mut image, path, 0), Err(UNSUPPORTED));
+    dirent(&mut image.0[5], 0, b"Data.Bin", file);
+    assert_eq!(fs.writable_sector(&mut image, path, 0), Ok((800, 6)));
+    assert_eq!(fs.writable_sector(&mut image, path, 1), Ok((800, 8)));
+    assert_eq!(fs.writable_sector(&mut image, path, 2), Err(-34));
+    dirent(&mut image.0[5], 0, b"Data.Bin", Stream { read_only: true, ..file });
+    assert_eq!(fs.writable_sector(&mut image, path, 0), Err(-13));
+}
+
+#[test]
+fn write_mapping_refuses_clusters_claimed_by_other_files_or_directories() {
+    let path: &[&[u8]] = &[b"Docs", b"Data.Bin"];
+    let file = Stream { first: 6, size: 800, valid: 800, consecutive: true, directory: false, read_only: false };
+    for directory in [false, true] {
+        let (fs, mut image) = fixture(true);
+        dirent(&mut image.0[5], 0, b"Data.Bin", file);
+        // The second cluster of Data.Bin is shared with an unrelated root entry.
+        dirent(&mut image.0[4], 96, b"Other", Stream { first: 7, size: 512, valid: 512, directory, ..file });
+        assert_eq!(fs.writable_sector(&mut image, path, 1), Err(BAD));
     }
 }
