@@ -597,7 +597,19 @@ fn main() {
     let display_standby = selector("JNOX_NATIVE_DISPLAY_STANDBY");
     println!("cargo::rustc-check-cfg=cfg(jnox_native_display_five_active)");
     let active = selector("JNOX_NATIVE_DISPLAY_FIVE_ACTIVE");
-    assert_eq!(peer4_image.is_some(), display_standby.is_some() || active.is_some(), "select a five-process profile");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_xwayland_standby)");
+    let spare = selector("JNOX_NATIVE_XWAYLAND_STANDBY");
+    assert_eq!(peer4_image.is_some(), display_standby.is_some() || active.is_some() || spare.is_some(),
+        "select a display profile for the fourth peer");
+    if let Some(slot) = spare.as_deref() {
+        assert!(slot == "5" && active.is_none() && display_standby.is_none() && display_service.as_deref() == Some("0")
+                && socket_service.as_deref() == Some("3") && shared_fd.as_deref() == Some("1")
+                && peer_image.is_some() && peer2_image.is_some() && peer3_image.is_some()
+                && uart_rx_irq.is_none() && mailbox_routes.is_none() && notify_routes.is_none()
+                && loan_route.is_none() && !capabilities && selector("JNOX_NATIVE_PIPES").is_none(),
+            "invalid six-role Xwayland standby profile");
+        println!("cargo::rustc-cfg=jnox_native_xwayland_standby");
+    }
     if let Some(value) = active.as_deref() {
         assert!(value == "1" && display_standby.is_none() && display_service.as_deref() == Some("0")
             && socket_service.as_deref() == Some("3") && peer3_image.is_some() && shared_fd.as_deref() == Some("1")
@@ -660,7 +672,7 @@ fn main() {
             "JNOX_NATIVE_UART_RX_IRQ=1 requires an ordinary virt FIFO display service");
         println!("cargo::rustc-cfg=jnox_native_uart_rx_irq");
     }
-    assert!((display_standby.is_none() && active.is_none()) || (children.is_none() && rom.is_none() && rom_hash.is_none()),
+    assert!((display_standby.is_none() && active.is_none() && spare.is_none()) || (children.is_none() && rom.is_none() && rom_hash.is_none()),
         "display standby requires ordinary native processes");
     let has_shell_children = children.is_some();
     let pipe_config = match (children, rom, rom_hash) {
@@ -725,9 +737,13 @@ fn main() {
         cap = value.parse().expect("deadline switch cap exceeds u64");
         assert!(cap > 0, "deadline switch cap must be positive");
     }
-    let native_argv = [0, 1, 2, 3, 4].map(|slot| selector(&format!("JNOX_NATIVE_ARGV{slot}_HEX")));
+    let native_argv = [0, 1, 2, 3, 4, 5].map(|slot| selector(&format!("JNOX_NATIVE_ARGV{slot}_HEX")));
     assert!(amc.is_none() || native_argv.iter().all(Option::is_none), "declare AMC arguments in its manifest");
-    let native_environ = [0, 1, 2, 3, 4].map(|slot| selector(&format!("JNOX_NATIVE_ENV{slot}_HEX")));
+    let native_environ = [0, 1, 2, 3, 4, 5].map(|slot| selector(&format!("JNOX_NATIVE_ENV{slot}_HEX")));
+    if spare.is_some() {
+        assert!(native_argv[1] == native_argv[5] && native_environ[1] == native_environ[5],
+            "Xwayland standby must start with the same arguments and environment");
+    }
     for (slot, (args, environment)) in native_argv.iter().zip(&native_environ).enumerate() {
         if environment.is_some() {
             assert!(amc.is_none(), "slot {slot}: explicit AMC environment is unsupported");
@@ -737,7 +753,7 @@ fn main() {
             assert!(profile.as_deref() == Some("native") && app.as_deref() == Some("process"),
                 "slot {slot}: arguments require an ordinary native application");
             assert!(slot == 0 || (slot == 1 && peer_image.is_some()) || (slot == 2 && peer2_image.is_some())
-                || (slot == 3 && peer3_image.is_some()) || (slot == 4 && peer4_image.is_some()),
+                || (slot == 3 && peer3_image.is_some()) || (slot == 4 && peer4_image.is_some()) || (slot == 5 && spare.is_some()),
                 "slot {slot}: arguments supplied without an ELF");
         }
     }
@@ -779,23 +795,42 @@ fn main() {
     }
     println!("cargo::rustc-check-cfg=cfg(jnox_native_console_write)");
     println!("cargo::rustc-check-cfg=cfg(jnox_native_tmpfs)");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_x11_writer_handoff)");
+    let x11_successor = selector("JNOX_NATIVE_X11_WRITER_SUCCESSOR");
+    assert!(spare.is_none() || x11_successor.as_deref() == Some("5"), "standby needs acknowledgement for slot 5");
+    assert!(x11_successor.is_none() || env::var_os("JNOX_NATIVE_TMPFS_GRANTS").is_some(),
+        "X11 writer handoff requires tmpfs grants");
     if let Some(grants) = selector("JNOX_NATIVE_TMPFS_GRANTS") {
         let broker: usize = socket_service.as_deref().expect("tmpfs requires socket broker").parse().unwrap();
         let routes = ipc_routes.as_deref().unwrap_or("");
         let count = 1 + [peer_image.is_some(), peer2_image.is_some(), peer3_image.is_some(), peer4_image.is_some()]
-            .into_iter().filter(|present| *present).count();
+            .into_iter().filter(|present| *present).count() + usize::from(spare.is_some());
         assert!(native_image.is_some() && board == "virt" && matches!(policy.as_deref(), Some("fifo" | "rr"))
-                && threads.is_none() && net_service.is_none() && grants.len() == 5 && grants != "00000"
+                && threads.is_none() && net_service.is_none() && grants.len() == (if spare.is_some() { 6 } else { 5 }) && grants.bytes().any(|g| g != b'0')
                 && grants.bytes().filter(|g| *g == b'3').count() <= 1
                 && grants.bytes().enumerate().all(|(slot, g)| g == b'0' ||
                     (matches!(g, b'1' | b'2' | b'3') && slot < count && slot != broker &&
                      routes.split(',').any(|r| r == format!("{slot}:{broker}")))),
                 "invalid native tmpfs package grants");
+        if let Some(slot) = x11_successor.as_deref() {
+            let successor: usize = slot.parse().expect("invalid X11 writer successor slot");
+            let primary = grants.bytes().position(|g| g == b'3').expect("X11 writer handoff needs an initial writer");
+            let carrier = count == 3 && display_service.is_none();
+            let resident = spare.is_some() && count == 6 && grants == "030000" && successor == 5;
+            assert!(slot.len() == 1 && (carrier || resident) && successor < count && successor != broker
+                    && grants.as_bytes()[successor] == b'0' && !has_shell_children
+                    && shared_fd.as_deref() == Some("1")
+                    && routes.split(',').any(|r| r == format!("{successor}:{broker}")),
+                "X11 writer handoff requires the three-role local broker, a distinct routed ungranted successor and shared descriptors");
+            println!("cargo::rustc-cfg=jnox_native_x11_writer_handoff");
+            println!("cargo::rustc-env=JNOX_NATIVE_X11_WRITER_PRIMARY={primary}");
+            println!("cargo::rustc-env=JNOX_NATIVE_X11_WRITER_SUCCESSOR={slot}");
+        }
         println!("cargo::rustc-cfg=jnox_native_tmpfs");
         println!("cargo::rustc-env=JNOX_NATIVE_TMPFS_GRANTS={grants}");
     }
     if let Some(writers) = selector("JNOX_NATIVE_CONSOLE_WRITERS") {
-        let last = if active.is_some() { b'4' } else { b'3' };
+        let last = if active.is_some() || spare.is_some() { b'4' } else { b'3' };
         assert!(native_image.is_some() && !writers.is_empty() && writers.len() <= usize::from(last - b'0' + 1) &&
                 writers.bytes().all(|b| (b'0'..=last).contains(&b)),
                 "native console requires explicit slots within the profile");
@@ -940,7 +975,7 @@ fn main() {
             }
             let peer2_image = peer2_image.or(service_image);
             let peer2_hash = peer2_hash.or(service_hash);
-            let slots = 1 + usize::from(peer_image.is_some()) + usize::from(peer2_image.is_some()) + usize::from(peer3_image.is_some()) + usize::from(peer4_image.is_some());
+            let slots = 1 + usize::from(peer_image.is_some()) + usize::from(peer2_image.is_some()) + usize::from(peer3_image.is_some()) + usize::from(peer4_image.is_some()) + usize::from(spare.is_some());
             if let (Some(program), Some(hash)) = (extension, extension_hash) {
                 assert_eq!(slots, 3, "extension requires three ordinary applications");
                 build_native_extension::configure(&program, &hash);
@@ -1454,7 +1489,7 @@ fn parse_ipc_route(pair: &str, slots: usize) -> [usize; 2] {
     [caller, server]
 }
 
-fn write_native_schedule(slots: usize, policy: Option<&str>, priorities: Option<&str>, weights: Option<&str>, quantum: Option<&str>, edf_jobs: Option<&str>, periodic: Option<&str>, reservations: Option<&str>, multilevel: [Option<&str>; 3], argv: &[Option<String>; 5], environ: &[Option<String>; 5], thread_rr: bool, five_active: bool, service_mask: u16, switch_cap: u64, partition: Option<&str>, server_settings: Option<(u64, u32, u32, u64)>, notification: (&str, u64), hierarchy: Option<&str>, thread_priorities: Option<[u8; 4]>, lottery: [Option<&str>; 3], batch: Option<&str>, amc: Option<(&str, &str)>, ipc_grants: [Option<&str>; 3], loan_route: Option<&str>, pipe_config: Option<&str>, socket_service: Option<&str>, topic_masks: Option<(&str, &str)>, caps: [Option<&str>; 2]) {
+fn write_native_schedule(slots: usize, policy: Option<&str>, priorities: Option<&str>, weights: Option<&str>, quantum: Option<&str>, edf_jobs: Option<&str>, periodic: Option<&str>, reservations: Option<&str>, multilevel: [Option<&str>; 3], argv: &[Option<String>], environ: &[Option<String>], thread_rr: bool, five_active: bool, service_mask: u16, switch_cap: u64, partition: Option<&str>, server_settings: Option<(u64, u32, u32, u64)>, notification: (&str, u64), hierarchy: Option<&str>, thread_priorities: Option<[u8; 4]>, lottery: [Option<&str>; 3], batch: Option<&str>, amc: Option<(&str, &str)>, ipc_grants: [Option<&str>; 3], loan_route: Option<&str>, pipe_config: Option<&str>, socket_service: Option<&str>, topic_masks: Option<(&str, &str)>, caps: [Option<&str>; 2]) {
     let batch_jobs = if let Some(raw) = batch {
         let jobs: Vec<_> = raw.split(';').map(parse_batch_job).collect();
         assert_eq!(jobs.len(), slots, "provide one batch tuple per slot");
@@ -1624,7 +1659,7 @@ fn write_native_schedule(slots: usize, policy: Option<&str>, priorities: Option<
         extras[3] = format!("&[&{:?}, &{:?}]", publish.as_bytes(), subscribe.as_bytes());
     }
     if socket_service == Some("3") {
-        let client_mask = format!("&[&{:?}]", if five_active { &b"23"[..] } else { &b"7"[..] });
+        let client_mask = format!("&[&{:?}]", if slots == 6 { &b"55"[..] } else if five_active { &b"23"[..] } else { &b"7"[..] });
         assert!(argv[3].is_none() || extras[3] == client_mask, "socket broker 3 requires its profile client mask");
         extras[3] = client_mask;
     }
@@ -1683,7 +1718,7 @@ fn write_native_schedule(slots: usize, policy: Option<&str>, priorities: Option<
         if raw.is_none() && !(capability_backend && cfg == "jnox_native_mailbox_ipc") {
             continue;
         }
-        let maximum = if cfg == "jnox_native_sync_ipc" { 5 } else { 3 };
+        let maximum = if cfg == "jnox_native_sync_ipc" && slots == 6 { 6 } else if cfg == "jnox_native_sync_ipc" { 5 } else { 3 };
         assert!((2..=maximum).contains(&slots), "unsupported process count for IPC configuration");
         let mut routes = vec![0u8; slots];
         for pair in raw.into_iter().flat_map(|list| list.split(',')) {
@@ -1707,7 +1742,8 @@ fn write_native_schedule(slots: usize, policy: Option<&str>, priorities: Option<
                     _ => panic!("invalid socket service slot"),
                 };
                 if slot == 3 {
-                    assert!(routes[..3] == [8, 8, 8] && routes[3] == 0 && routes.get(4).copied().unwrap_or(0) == (if five_active { 8 } else { 0 }), "display/socket routes must match the selected profile");
+                    assert!(routes[..3] == [8, 8, 8] && routes[3] == 0 && routes.get(4).copied().unwrap_or(0) == (if five_active || slots == 6 { 8 } else { 0 })
+                        && (slots != 6 || routes[5] == 8), "display/socket routes must match the selected profile");
                 } else {
                     assert!(slots < 4 || topic_masks.is_some(), "four native socket processes require display broker 3 or a separate pubsub service");
                 }

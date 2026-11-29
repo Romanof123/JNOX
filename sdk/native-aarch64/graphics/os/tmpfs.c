@@ -43,7 +43,9 @@ int open(const char *path, int flags, ...)
     case O_RDONLY: case O_WRONLY: case O_RDWR: break;
     default: return complete(-22);
     }
-    if (flags & ~(O_ACCMODE|O_CREAT|O_EXCL|O_TRUNC|O_APPEND|O_CLOEXEC)) return complete(-95);
+    /* This mount contains only regular files and directories, including hard links.
+     * Every final component already satisfies O_NOFOLLOW. */
+    if (flags & ~(O_ACCMODE|O_CREAT|O_EXCL|O_TRUNC|O_APPEND|O_CLOEXEC|O_NOFOLLOW)) return complete(-95);
     unsigned wire = (flags & O_ACCMODE) == O_RDWR ? R|W : (flags & O_ACCMODE) == O_WRONLY ? W : R;
     unsigned mode = 0;
     if (flags & O_CREAT) {

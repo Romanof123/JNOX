@@ -249,6 +249,8 @@ fn run(_restart_role: u8) -> Result<(), i32> {
     let mut scene = Scene::new();
     let mut pointer = pointer::Pointer::new();
     let mut closing = None;
+    #[cfg(feature = "focused-close-probe")]
+    let mut focused_close_sent = false;
     scene.draw(clients, images, platform::now_ms())?;
     loop {
         let time = platform::now_ms();
@@ -291,6 +293,25 @@ fn run(_restart_role: u8) -> Result<(), i32> {
                     if let Some(i) = scene.front {
                         if Scene::visible(&clients[1 - i]) {
                             scene.focus(Some(1 - i), clients, time);
+                        }
+                    }
+                }
+                #[cfg(feature = "focused-close-probe")]
+                b'c' if !focused_close_sent && closing.is_none() => {
+                    if let Some(i) = scene.front {
+                        let c = &mut clients[i];
+                        if Scene::visible(c)
+                            && c.surface.top != 0
+                            && &c.surface.app_id[..c.surface.app_len] == b"org.freedesktop.Xwayland"
+                        {
+                            focused_close_sent = true;
+                            match c.close_event() {
+                                Ok(()) => unsafe {
+                                    (&raw mut observe::jnox_wayland_focused_close)
+                                        .write_volatile([i as u64 + 1, c.surface.top.into()]);
+                                },
+                                Err(e) => c.fault(e, time),
+                            }
                         }
                     }
                 }

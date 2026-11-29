@@ -1,0 +1,267 @@
+{
+  "revision": "aef9fefd1a32d3b3e18994d025d2a86d59e63de6",
+  "link": {
+    "kind": "xwayland-primary-loss-v1",
+    "release_sha256": "737e612ca36bbdf415a911644eb7592cf9389846847b47fa46dc705bd754d2d7",
+    "canonical_elf_sha256": "6e1b881d7682b2e8e0af9b7ef76e24794fc0022392b129dc85dd96571fa77d91",
+    "baseline_relink_sha256": "6e1b881d7682b2e8e0af9b7ef76e24794fc0022392b129dc85dd96571fa77d91",
+    "server_elf_sha256": "86f739f6bdcc28f29fc7147c8b11a3b658989ee3fde05b79d82731b5eda0b852",
+    "os_archive_sha256": "e4cca1e65223b687464c214d46451eb8dcc7f30a581433fc3c374fb09a87b889",
+    "source_sha256": {
+      "os/utils.c": "c7256b7f54fe4c128865b6cc586c36f9173e7cb703246e6bd8e165a190242346",
+      "hw/xwayland/xwayland-window.c": "bd8525f75f19450a412c614fdacaae7d90267acf720d2f1058da3cb594e05dd8"
+    },
+    "patch_sha256": "ca75ff038c40481d49336fd6831fa136869e187160312b4f4f4912de1a38bc32",
+    "witness_source_sha256": "af056f4403e2997fdd0ead106acf4279c2d6343c483d18e6a07c3932d09f38e3",
+    "patched_source_sha256": {
+      "os/utils.c": "9334101d3e2ea42b39d18a17f0d186038c198242cd566b88e937fd33167c3c37",
+      "hw/xwayland/xwayland-window.c": "12e838b5b32acb46ab35315a917fea6dc2fb0f713e404f9b92da08b32dcb889d"
+    },
+    "diagnostic_objects_sha256": {
+      "os/liblibxserver_os.a.p/utils.c.o": "bf2f7ac221bc62275ab73c7d1c6fea42d63c7fb3d7487cd7b0564eef08e08602",
+      "hw/xwayland/Xwayland.p/xwayland-window.c.o": "bb8feea0f1502a0cacdd113bf3a975bdbb7e9037aa49c929690b523854d2923d"
+    },
+    "witness_va": 6078448
+  },
+  "profile_controls": [
+    {
+      "link": "ordinary",
+      "profile": "ordinary",
+      "accepted": true,
+      "runtime_sha256": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6"
+    },
+    {
+      "link": "ordinary",
+      "profile": "primary-loss",
+      "accepted": false,
+      "reason": "primary-loss.json is required for the primary-loss diagnostic server"
+    },
+    {
+      "link": "primary-loss",
+      "profile": "ordinary",
+      "accepted": false,
+      "reason": "primary-loss server cannot enter an ordinary package"
+    },
+    {
+      "link": "primary-loss",
+      "profile": "primary-loss",
+      "accepted": true,
+      "runtime_sha256": "36648e34c171e6fd8ace6e2d7e0eae47f939827fc917da55689ee744a218874c"
+    }
+  ],
+  "runs": [
+    {
+      "kernel_sha256": "9dfea2d4e2f39886539f28a00293d684b3e8dae7bf286c645fed399cc9d81162",
+      "server_elf_sha256": "36648e34c171e6fd8ace6e2d7e0eae47f939827fc917da55689ee744a218874c",
+      "terminal_exits": {
+        "0": 0,
+        "1": 86,
+        "2": 72,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "focused_close": {
+        "connection_slot": 0,
+        "toplevel_object": 12
+      },
+      "mosaic_callbacks": [
+        "GEN1_SETUP",
+        "GEN1_WINDOW",
+        "GEN1_INPUT",
+        "GEN1_EOF",
+        "RETIRED",
+        "GEN2_SETUP",
+        "GEN2_WINDOW",
+        "GEN2_INPUT"
+      ],
+      "retirement_to_successor_frame_seconds": 5.609214599000012,
+      "profile": "primary-loss",
+      "receipt_sha256": "8d008e5db8d076e49d07e9d19b02095948613707e7f150fc2b60cda8783cf526",
+      "primary_lock": {
+        "owner_pid": 1,
+        "inode": 4,
+        "exit_status": 86
+      },
+      "successor_lock": {
+        "old_owner_pid": 1,
+        "old_inode": 4,
+        "owner_probe_errno": 3,
+        "owner_pid": 5,
+        "inode": 5
+      },
+      "frames": [
+        {
+          "generation": 1,
+          "color": "coral",
+          "sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 1,
+          "color": "blue",
+          "sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "coral",
+          "sha256": "003cf958fd8703210864fc0e96d479e7bf43f676bbe9985d14d3017425654c3f",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "blue",
+          "sha256": "118caea73749e9ade69d85f6338681bb961492017a5afce27430d691a842d583",
+          "matched_pixels": 38400
+        }
+      ],
+      "tiles_presses": [
+        1,
+        2
+      ],
+      "tiles_callbacks": [
+        2,
+        3
+      ]
+    },
+    {
+      "kernel_sha256": "9dfea2d4e2f39886539f28a00293d684b3e8dae7bf286c645fed399cc9d81162",
+      "server_elf_sha256": "36648e34c171e6fd8ace6e2d7e0eae47f939827fc917da55689ee744a218874c",
+      "terminal_exits": {
+        "0": 0,
+        "1": 86,
+        "2": 72,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "focused_close": {
+        "connection_slot": 0,
+        "toplevel_object": 12
+      },
+      "mosaic_callbacks": [
+        "GEN1_SETUP",
+        "GEN1_WINDOW",
+        "GEN1_INPUT",
+        "GEN1_EOF",
+        "RETIRED",
+        "GEN2_SETUP",
+        "GEN2_WINDOW",
+        "GEN2_INPUT"
+      ],
+      "retirement_to_successor_frame_seconds": 5.547026634000019,
+      "profile": "primary-loss",
+      "receipt_sha256": "6e81cf6da0dbcc8714f21e7b5596ae018c2c5420debc0c74e9b67ae6100d3282",
+      "primary_lock": {
+        "owner_pid": 1,
+        "inode": 4,
+        "exit_status": 86
+      },
+      "successor_lock": {
+        "old_owner_pid": 1,
+        "old_inode": 4,
+        "owner_probe_errno": 3,
+        "owner_pid": 5,
+        "inode": 5
+      },
+      "frames": [
+        {
+          "generation": 1,
+          "color": "coral",
+          "sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 1,
+          "color": "blue",
+          "sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "coral",
+          "sha256": "003cf958fd8703210864fc0e96d479e7bf43f676bbe9985d14d3017425654c3f",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "blue",
+          "sha256": "118caea73749e9ade69d85f6338681bb961492017a5afce27430d691a842d583",
+          "matched_pixels": 38400
+        }
+      ],
+      "tiles_presses": [
+        1,
+        2
+      ],
+      "tiles_callbacks": [
+        2,
+        3
+      ]
+    },
+    {
+      "kernel_sha256": "bebaaba91f0339ac45f85df03a072764be0a0202e12455f14c02ed54499706d0",
+      "server_elf_sha256": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6",
+      "terminal_exits": {
+        "0": 0,
+        "1": 0,
+        "2": 72,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "focused_close": {
+        "connection_slot": 0,
+        "toplevel_object": 12
+      },
+      "mosaic_callbacks": [
+        "GEN1_SETUP",
+        "GEN1_WINDOW",
+        "GEN1_INPUT",
+        "GEN1_EOF",
+        "RETIRED",
+        "GEN2_SETUP",
+        "GEN2_WINDOW",
+        "GEN2_INPUT"
+      ],
+      "retirement_to_successor_frame_seconds": 5.542748394,
+      "profile": "ordinary-peer-close",
+      "receipt_sha256": "8b7c241b352cce9cfb2f3924e997172526ba3189d2005cdc69c41125527ebcf7",
+      "frames": [
+        {
+          "generation": 1,
+          "color": "coral",
+          "sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 1,
+          "color": "blue",
+          "sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "coral",
+          "sha256": "003cf958fd8703210864fc0e96d479e7bf43f676bbe9985d14d3017425654c3f",
+          "matched_pixels": 38400
+        },
+        {
+          "generation": 2,
+          "color": "blue",
+          "sha256": "118caea73749e9ade69d85f6338681bb961492017a5afce27430d691a842d583",
+          "matched_pixels": 38400
+        }
+      ],
+      "tiles_presses": [
+        1,
+        2
+      ],
+      "tiles_callbacks": [
+        2,
+        3
+      ]
+    }
+  ]
+}

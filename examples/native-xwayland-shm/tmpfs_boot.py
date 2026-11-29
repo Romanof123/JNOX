@@ -16,7 +16,7 @@ def write_json(path, value):
         stream.write("\n")
 
 
-def boot(qemu, kernel, directory, expected, display):
+def boot(qemu, kernel, directory, expected, display, dismissed=(), firmware_files=()):
     directory.mkdir()
     uart = directory / "uart.bin"
     cmd = [str(qemu), "-machine", "virt,gic-version=2", "-cpu", "cortex-a72", "-smp", "1",
@@ -25,6 +25,8 @@ def boot(qemu, kernel, directory, expected, display):
            "-kernel", str(kernel)]
     if display:
         cmd += ["-device", "ramfb"]
+    for name, path in firmware_files:
+        cmd += ["-fw_cfg", f"name={name},file={path}"]
     write_json(directory / "launch.json", cmd)
     with (directory / "stderr.txt").open("xb") as err:
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err)
@@ -41,7 +43,10 @@ def boot(qemu, kernel, directory, expected, display):
                     if pid in observed or pid not in expected or status != expected[pid]:
                         raise RuntimeError(f"unexpected exit in {directory.name}: PID {pid} = {status}")
                     observed[pid] = status
-                if observed == expected:
+                dismissals = [int(slot) for slot in re.findall(rb"(?m)^NATIVE EL0 DISMISSED PID (\d+)\r?\n", raw)]
+                if any(slot not in dismissed for slot in dismissals) or len(set(dismissals)) != len(dismissals):
+                    raise RuntimeError(f"unexpected dismissed roles {dismissals}")
+                if observed == expected and set(dismissals) == set(dismissed):
                     return observed
                 if proc.poll() is not None:
                     raise RuntimeError(f"QEMU exited {proc.returncode}; observed {observed}")

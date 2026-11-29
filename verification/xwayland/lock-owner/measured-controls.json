@@ -1,0 +1,387 @@
+{
+  "fixture_git": "cf7bcd68aeb4909510b93df0f41c94a91aa991b7",
+  "server_git": "0c457cbdde92ba9f6539ffd810d69f6fb6b457e2",
+  "server_image": {
+    "original_sha256": "6e1b881d7682b2e8e0af9b7ef76e24794fc0022392b129dc85dd96571fa77d91",
+    "original_bytes": 10831648,
+    "runtime_sha256": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6",
+    "runtime_bytes": 2080544,
+    "code_symbols": 5423,
+    "entry": 4194304,
+    "abi_note_va": 5677056,
+    "loads": [
+      {
+        "va": 4194304,
+        "flags": 5,
+        "filesz": 1479160,
+        "memsz": 1479160,
+        "align": 4096,
+        "sha256": "9ce72b60ea031f87cece948df526225dd945b9c104479f4a4668fc48ecc88029"
+      },
+      {
+        "va": 5677056,
+        "flags": 4,
+        "filesz": 143976,
+        "memsz": 143976,
+        "align": 4096,
+        "sha256": "2b910ad21f9f4ff312d4c655b48b219f486c6228b4c93b9835c7abedc8a2e8e3"
+      },
+      {
+        "va": 5824512,
+        "flags": 6,
+        "filesz": 19072,
+        "memsz": 2355184,
+        "align": 4096,
+        "sha256": "933cdd9e6b3c1b7eab4b7976f683133b6e24e3024b3be0d402e90141936e3af5"
+      }
+    ]
+  },
+  "updated": {
+    "stale": {
+      "completed": true,
+      "kernel_sha256": "e5ffc94eb70999b00afebe4c142efd129e4587b65dab61f4dc5060b897f109b2",
+      "elf_sha256": {
+        "compositor": "278fb5dcd9e4155a8ba0ef758b97a2306f2a1953cb45d6ebd0e4b2d35e8090a0",
+        "xwayland": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6",
+        "lock-owner": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455",
+        "broker": "3db36978c0d6cc86281cd1e9fdaf954c404efdc0a0fbfdab3c8bda46bd4d6d9c",
+        "observer": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455"
+      },
+      "markers": [
+        "SEEDED STALE",
+        "PRECHECK STALE",
+        "REPLACED STALE",
+        "CLEAN STALE"
+      ],
+      "occupied_display_refusal": false,
+      "lock_read_error": false,
+      "exits": {
+        "0": 0,
+        "1": 0,
+        "2": 90,
+        "3": 0,
+        "4": 91
+      },
+      "retired": {
+        "2": 90,
+        "1": 0,
+        "4": 91,
+        "0": 0,
+        "3": 0
+      },
+      "receipt_sha256": "dc12c47ecababe8450a330931d8a7d6fe7f9ffeaa200fc93e3ac2037ce7dd26d"
+    },
+    "live": {
+      "completed": true,
+      "kernel_sha256": "61ec1ca9327cb850af51ae6bbc92e0d70b871a94e5321f35c7f265050610363c",
+      "elf_sha256": {
+        "compositor": "278fb5dcd9e4155a8ba0ef758b97a2306f2a1953cb45d6ebd0e4b2d35e8090a0",
+        "xwayland": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6",
+        "lock-owner": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455",
+        "broker": "3db36978c0d6cc86281cd1e9fdaf954c404efdc0a0fbfdab3c8bda46bd4d6d9c",
+        "observer": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455"
+      },
+      "markers": [
+        "SEEDED LIVE",
+        "PRECHECK LIVE",
+        "PRESERVED LIVE"
+      ],
+      "occupied_display_refusal": true,
+      "lock_read_error": false,
+      "exits": {
+        "0": 0,
+        "1": 1,
+        "2": 90,
+        "3": 0,
+        "4": 91
+      },
+      "retired": {
+        "1": 1,
+        "4": 91,
+        "2": 90,
+        "0": 0,
+        "3": 0
+      },
+      "receipt_sha256": "d611027c04bf7ea6f87f9aa8d5bd5e9bb875db518d4800ee1fd9fd7ab434cb03"
+    }
+  },
+  "prior": {
+    "stale": {
+      "completed": false,
+      "kernel_sha256": "7d14a2f66c78b9628de062fd2c9855c87d6f0bea413c7d1fa36adaef4ba76b81",
+      "elf_sha256": {
+        "compositor": "a371c0067cfc35f3c3d84446521252e28224c9959969448b374c08b6bd9dda4c",
+        "xwayland": "a5b1419e2271d86920aa8a329c1989572cbd315312328858926aed7df0578acb",
+        "lock-owner": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455",
+        "broker": "4ea52e2d4067c33685108ef9623bfe955e42b1b97a6b41a1b90be074dc06e9e0",
+        "observer": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455"
+      },
+      "markers": [
+        "SEEDED STALE",
+        "PRECHECK STALE"
+      ],
+      "occupied_display_refusal": false,
+      "lock_read_error": true,
+      "exits": {},
+      "retired": {
+        "2": 90,
+        "1": 1
+      },
+      "error": "unexpected role exit",
+      "receipt_sha256": "e96cf3f73603af0250c04cf64e18be9f4df33c39a6688e52dd0c72bcb051ce0b"
+    },
+    "live": {
+      "completed": false,
+      "kernel_sha256": "0f3e7ad8fa7d648d97ad3112ed268dc7b8ba4666789e94ab6e4073132a24ff78",
+      "elf_sha256": {
+        "compositor": "a371c0067cfc35f3c3d84446521252e28224c9959969448b374c08b6bd9dda4c",
+        "xwayland": "a5b1419e2271d86920aa8a329c1989572cbd315312328858926aed7df0578acb",
+        "lock-owner": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455",
+        "broker": "4ea52e2d4067c33685108ef9623bfe955e42b1b97a6b41a1b90be074dc06e9e0",
+        "observer": "be8a64e53ae0270ceff88d514d85fb4ccce8e70336a24b705b7cbadca5237455"
+      },
+      "markers": [
+        "SEEDED LIVE",
+        "PRECHECK LIVE",
+        "PRESERVED LIVE"
+      ],
+      "occupied_display_refusal": false,
+      "lock_read_error": true,
+      "exits": {},
+      "retired": {
+        "1": 1,
+        "4": 91,
+        "2": 90
+      },
+      "error": "missing upstream occupied-display refusal",
+      "receipt_sha256": "40a033945079ad8f7ab64f3928e4bb1d462f9be9888fb140570ed6c1006fd5dd"
+    }
+  },
+  "admission": {
+    "armed": {
+      "selection": "armed",
+      "kernel_sha256": "e0c5629c51903ad97e8f03f4bbb651f1afb18b7c0ca0b80383ffa7ae0fe246d1",
+      "exits": {
+        "0": 90,
+        "1": 91,
+        "2": 92,
+        "3": 0,
+        "4": 94,
+        "5": 95
+      },
+      "successor_entries": 1,
+      "broker_grants": 1,
+      "entered_ttbr0": {
+        "3": 1125900997627904,
+        "0": 281476054654976,
+        "2": 844426016636928,
+        "4": 1407375978618880,
+        "1": 562951035645952,
+        "5": 1688850959609856
+      },
+      "receipt_sha256": "3232a5b66630a64d8acd2b1a1c06ed2b1ef0e5af4fa53355c73721d23982d488"
+    },
+    "unarmed": {
+      "selection": "unarmed",
+      "kernel_sha256": "25becbb634adc8ac05dd5f7861506dc5d63eac444faf6d39ec869d8515344b2b",
+      "exits": {
+        "0": 90,
+        "1": 91,
+        "2": 92,
+        "3": 0,
+        "4": 94
+      },
+      "successor_entries": 0,
+      "broker_grants": 0,
+      "entered_ttbr0": {
+        "3": 1125900997627904,
+        "0": 281476054654976,
+        "2": 844426016636928,
+        "4": 1407375978618880,
+        "1": 562951035645952
+      },
+      "receipt_sha256": "84b5c6f58c9eb2585a7b24d6c180763f75543bd2f25eee49791f0fc792424818"
+    },
+    "exhausted": {
+      "selection": "exhausted",
+      "kernel_sha256": "dbf9981096468a345a06f9e778db380b4874df443203f2b3442480d24756596a",
+      "exits": {
+        "0": 90,
+        "1": 91,
+        "2": 92,
+        "3": 0,
+        "4": 97,
+        "5": 96
+      },
+      "successor_entries": 1,
+      "broker_grants": 1,
+      "entered_ttbr0": {
+        "3": 1125900997627904,
+        "0": 281476054654976,
+        "2": 844426016636928,
+        "4": 1407375978618880,
+        "1": 562951035645952,
+        "5": 1688850959609856
+      },
+      "successor_retirements": 1,
+      "rearm_result_checked_by_slot4": "ESTALE",
+      "receipt_sha256": "d19dcef3ac88f430a9292d3abe879bd660748f52f3d0c94623c73afaa55d942e"
+    }
+  },
+  "planned_rotation": {
+    "completed": true,
+    "kernel_sha256": "1d2fa8827469898c2ecd5786d627f678ff717bf38b431ddf5cc11e470d0ad85c",
+    "server_elf_sha256": "e9c494117d6bd0f0a99a8a922cd511edf23ecdcebcf9f98f40e964309756f7f6",
+    "terminal_exits": {
+      "0": 0,
+      "1": 0,
+      "2": 72,
+      "3": 0,
+      "4": 0,
+      "5": 0
+    },
+    "frames": [
+      {
+        "color": "coral",
+        "origin": [
+          48,
+          56
+        ],
+        "matched_pixels": 38400,
+        "capture": "generation-1/mosaic-coral.ppm",
+        "sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+        "generation": 1,
+        "observed_seconds": 0.5416160760000253
+      },
+      {
+        "color": "blue",
+        "origin": [
+          48,
+          56
+        ],
+        "matched_pixels": 38400,
+        "capture": "generation-1/mosaic-blue.ppm",
+        "sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+        "generation": 1,
+        "observed_seconds": 1.1811419790000173
+      },
+      {
+        "color": "coral",
+        "origin": [
+          48,
+          56
+        ],
+        "matched_pixels": 38400,
+        "capture": "generation-2/mosaic-coral.ppm",
+        "sha256": "003cf958fd8703210864fc0e96d479e7bf43f676bbe9985d14d3017425654c3f",
+        "generation": 2,
+        "observed_seconds": 6.832614319000015
+      },
+      {
+        "color": "blue",
+        "origin": [
+          48,
+          56
+        ],
+        "matched_pixels": 38400,
+        "capture": "generation-2/mosaic-blue.ppm",
+        "sha256": "118caea73749e9ade69d85f6338681bb961492017a5afce27430d691a842d583",
+        "generation": 2,
+        "observed_seconds": 7.471916082999996
+      }
+    ],
+    "retirement_to_successor_frame_seconds": 5.574276105000024,
+    "mosaic_callbacks": [
+      "GEN1_SETUP",
+      "GEN1_WINDOW",
+      "GEN1_INPUT",
+      "RETIRED",
+      "GEN2_SETUP",
+      "GEN2_WINDOW",
+      "GEN2_INPUT"
+    ],
+    "tiles": [
+      {
+        "generation": 1,
+        "stage": "complete",
+        "before": {
+          "role": 2,
+          "stage": 4,
+          "failure_line": 0,
+          "display_error": 0,
+          "configures": 1,
+          "configure_serial": 6,
+          "focused": 0,
+          "x_presses": 0,
+          "key_serial": 0,
+          "commits": 1,
+          "releases": 1,
+          "callbacks": 1,
+          "pixel_hash": 1621234493,
+          "close_seen": 0,
+          "key_releases": 0,
+          "keycode": 0
+        },
+        "after": {
+          "role": 2,
+          "stage": 4,
+          "failure_line": 0,
+          "display_error": 0,
+          "configures": 1,
+          "configure_serial": 6,
+          "focused": 1,
+          "x_presses": 1,
+          "key_serial": 10,
+          "commits": 2,
+          "releases": 2,
+          "callbacks": 2,
+          "pixel_hash": 1064274653,
+          "close_seen": 0,
+          "key_releases": 1,
+          "keycode": 45
+        }
+      },
+      {
+        "generation": 2,
+        "stage": "complete",
+        "before": {
+          "role": 2,
+          "stage": 4,
+          "failure_line": 0,
+          "display_error": 0,
+          "configures": 1,
+          "configure_serial": 6,
+          "focused": 0,
+          "x_presses": 1,
+          "key_serial": 10,
+          "commits": 2,
+          "releases": 2,
+          "callbacks": 2,
+          "pixel_hash": 1064274653,
+          "close_seen": 0,
+          "key_releases": 1,
+          "keycode": 45
+        },
+        "after": {
+          "role": 2,
+          "stage": 4,
+          "failure_line": 0,
+          "display_error": 0,
+          "configures": 1,
+          "configure_serial": 6,
+          "focused": 1,
+          "x_presses": 2,
+          "key_serial": 29,
+          "commits": 3,
+          "releases": 3,
+          "callbacks": 3,
+          "pixel_hash": 2055475997,
+          "close_seen": 0,
+          "key_releases": 2,
+          "keycode": 45
+        }
+      }
+    ],
+    "receipt_sha256": "b766afbf7f4fd075b3fad441973d7275b167cda8689bee3a8897ff97793f8f8d"
+  }
+}

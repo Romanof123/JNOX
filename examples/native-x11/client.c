@@ -13,6 +13,8 @@
 #include "xauthority.h"
 #if defined(JNOX_CALL_UNAME) && __has_include(<jnox/boot_resource.h>)
 #include <jnox/boot_resource.h>
+#include <signal.h>
+#include <unistd.h>
 #include <jnox/ipc.h>
 #include "../../sdk/native-aarch64/graphics/os/sys/utsname.h"
 #define MOSAIC_LOCAL_AUTH 1
@@ -22,7 +24,7 @@ typedef unsigned char byte;
 enum { WIDTH = 240, HEIGHT = 160, IPV4_BROKER = 1, UNIX_BROKER = 3, SOCKET_CHUNK = 64, STRIP_ROWS = 32 };
 enum { LEFT = (JNOX_DISPLAY_WIDTH - WIDTH) / 2, TOP = (JNOX_DISPLAY_HEIGHT - HEIGHT) / 2 };
 _Static_assert(HEIGHT % STRIP_ROWS == 0, "GetImage strips must cover the window");
-enum { CREATE_WINDOW = 1, DESTROY_WINDOW = 4, MAP_WINDOW = 8, CHANGE_PROPERTY = 18,
+enum { CREATE_WINDOW = 1, DESTROY_WINDOW = 4, MAP_WINDOW = 8, GET_GEOMETRY = 14, CHANGE_PROPERTY = 18,
        CREATE_GC = 55, CHANGE_GC = 56, POLY_FILL_RECTANGLE = 70, GET_IMAGE = 73 };
 enum { BUTTON_PRESS = 4, EXPOSE = 12, DESTROY_NOTIFY = 17 };
 
@@ -30,7 +32,7 @@ struct display {
     int fd;
     uint32_t root, window, gc, visual;
     uint32_t red, green, blue;
-    unsigned depth;
+    unsigned depth, generation;
     unsigned scanout, sequence, bytes_per_pixel, stride, msb_first;
     unsigned strips_left, reply_sequence, redraw_pending;
 };
@@ -135,17 +137,26 @@ static int send_all(int fd, const byte *data, unsigned size)
     return 1;
 }
 
-static int read_all(int fd, byte *data, unsigned size)
+enum read_result { READ_FAILED, READ_COMPLETE, READ_EOF };
+
+static enum read_result read_exact(int fd, byte *data, unsigned size)
 {
+    unsigned original = size;
     while (size) {
         unsigned take = size < SOCKET_CHUNK ? size : SOCKET_CHUNK;
         ssize_t n = recv(fd, data, take, 0);
         if (n < 0 && errno == EINTR) continue;
-        if (n <= 0 || (unsigned)n > take) return 0;
+        if (n == 0 && size == original) return READ_EOF;
+        if (n <= 0 || (unsigned)n > take) return READ_FAILED;
         data += n;
         size -= (unsigned)n;
     }
-    return 1;
+    return READ_COMPLETE;
+}
+
+static int read_all(int fd, byte *data, unsigned size)
+{
+    return read_exact(fd, data, size) == READ_COMPLETE;
 }
 
 /* X uses the low 16 bits of the request sequence in replies. A rectangle
@@ -416,25 +427,60 @@ static int present_strip(struct display *d, const byte *reply)
     return 1;
 }
 
+/* Each GetGeometry reply confirms that this server processed the preceding
+ * draw requests on this connection, even when both servers allocate equal XIDs. */
+#ifdef MOSAIC_LOCAL_AUTH
+#define SESSION_MARKER(instance, first, second) do { \
+    if ((instance) == 1) (void)write(2, first, sizeof(first)-1); \
+    if ((instance) == 2) (void)write(2, second, sizeof(second)-1); \
+} while (0)
+#else
+#define SESSION_MARKER(instance, first, second) ((void)0)
+#endif
+
 static int draw(struct display *d, unsigned clicks)
 {
-    return rectangle(d, 0x20b8a0, 16, 16, 64, 128) &&
+    return rectangle(d, d->generation == 2 ? 0x995bd6 : 0x20b8a0, 16, 16, 64, 128) &&
            rectangle(d, 0xf4b644, 96, 16, 128, 48) &&
            rectangle(d, clicks ? 0x498cf0 : 0xe85c50, 96, 80, 128, 64) &&
            request_frame(d);
 }
 
-static int event_loop(struct display *d)
+static int event_loop(struct display *d, int await_peer_eof)
 {
     unsigned clicks = 0;
+    unsigned phase = 0, geometry_sequence = 0;
 #ifdef MOSAIC_INPUT_DIAGNOSTICS
     int saw_button = 0;
 #endif
     for (;;) {
         byte event[32];
-        if (!read_all(d->fd, event, sizeof(event))) return 106;
+        enum read_result result = read_exact(d->fd, event, sizeof(event));
+        if (await_peer_eof && phase == 4 && clicks == 1 && result == READ_EOF) {
+#ifdef MOSAIC_LOCAL_AUTH
+            static const char marker[] = "JNOX MOSAIC GEN1_EOF\n";
+            (void)write(2, marker, sizeof(marker) - 1);
+#endif
+            return 0;
+        }
+        if (result != READ_COMPLETE) return 106;
         if (event[0] == 0 || (event[0] & 127) == 35) return 107;
         if (event[0] == 1) {
+            if (d->generation) {
+                if ((phase != 1 && phase != 3) || u16(event + 2) != geometry_sequence ||
+                    u32(event + 4) || event[1] != d->depth || u32(event + 8) != d->root ||
+                    u16(event + 16) != WIDTH || u16(event + 18) != HEIGHT) return 107;
+                if (phase == 1)
+                    SESSION_MARKER(d->generation, "JNOX MOSAIC GEN1_WINDOW\n", "JNOX MOSAIC GEN2_WINDOW\n");
+                else {
+#ifdef MOSAIC_LOCAL_AUTH
+                    if (await_peer_eof && jnox_ipc_trap(204, 4, 1, 5).status) return 117;
+#endif
+                    SESSION_MARKER(d->generation, "JNOX MOSAIC GEN1_INPUT\n", "JNOX MOSAIC GEN2_INPUT\n");
+                }
+                ++phase;
+                continue;
+            }
             if (!d->scanout || !d->strips_left) return 107;
             if (!present_strip(d, event)) return 113;
             if (!d->strips_left && d->redraw_pending && clicks < 2 && !request_frame(d))
@@ -444,6 +490,11 @@ static int event_loop(struct display *d)
         if (event[0] == EXPOSE && u32(event + 4) == d->window &&
             u16(event + 16) == 0 && clicks < 2) {
             if (!draw(d, clicks)) return 108;
+            if (d->generation && phase == 0) {
+                if (!window_request(d, GET_GEOMETRY)) return 108;
+                geometry_sequence = d->sequence;
+                phase = 1;
+            }
         }
 #ifdef MOSAIC_INPUT_DIAGNOSTICS
         if (event[0] == BUTTON_PRESS && !saw_button) {
@@ -454,20 +505,34 @@ static int event_loop(struct display *d)
         if (event[0] == BUTTON_PRESS && event[1] == 1 && u32(event + 8) == d->root &&
             u32(event + 12) == d->window && event[30] && u16(event + 24) < WIDTH &&
             u16(event + 26) < HEIGHT && clicks < 2) {
+            if (d->generation && phase != (clicks ? 4u : 2u)) continue;
             ++clicks; /* Exact event type excludes SendEvent's high bit. */
             if (clicks == 1) {
 #ifdef MOSAIC_INPUT_DIAGNOSTICS
                 INPUT_MARKER("JNOX INPUT MOSAIC_ACCEPTED\n");
 #endif
                 if (!draw(d, clicks)) return 108;
+                if (d->generation) {
+                    if (!window_request(d, GET_GEOMETRY)) return 108;
+                    geometry_sequence = d->sequence;
+                    phase = 3;
+                }
 #ifdef MOSAIC_INPUT_DIAGNOSTICS
                 INPUT_MARKER("JNOX INPUT MOSAIC_DRAW_SENT\n");
 #endif
             }
-            if (clicks == 2 && !window_request(d, DESTROY_WINDOW)) return 109;
+            if (clicks == 2) {
+                if (await_peer_eof) return 119;
+#ifdef MOSAIC_LOCAL_AUTH
+                if (d->generation == 1 && jnox_ipc_trap(204, 4, 1, 5).status) return 117;
+#endif
+                if (!window_request(d, DESTROY_WINDOW)) return 109;
+            }
         }
-        if (event[0] == DESTROY_NOTIFY && u32(event + 8) == d->window)
+        if (event[0] == DESTROY_NOTIFY && u32(event + 8) == d->window) {
+            if (await_peer_eof && phase == 4 && clicks == 1) continue;
             return clicks == 2 ? 0 : 110;
+        }
     }
 }
 
@@ -506,17 +571,48 @@ static int connect_ipv4(unsigned port, int *fd)
     return 102;
 }
 
+#ifdef MOSAIC_LOCAL_AUTH
+static int wait_for_successor(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now)) return 118;
+    time_t deadline = now.tv_sec + 60;
+    for (;;) {
+        int primary = kill(1, 0);
+        int primary_error = errno;
+        int standby = kill(5, 0);
+        int standby_error = errno;
+        if (primary == -1 && primary_error == ESRCH && standby == -1 && standby_error == EPERM) {
+            static const char marker[] = "JNOX MOSAIC RETIRED\n";
+            (void)write(2, marker, sizeof(marker) - 1);
+            return 0;
+        }
+        if ((primary < 0 && primary_error != ESRCH && primary_error != EPERM) ||
+            (standby < 0 && standby_error != ESRCH && standby_error != EPERM)) return 118;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) || now.tv_sec >= deadline) return 118;
+        now.tv_nsec += 50000000;
+        if (now.tv_nsec >= 1000000000) { now.tv_nsec -= 1000000000; ++now.tv_sec; }
+        int rc;
+        do rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &now, NULL); while (rc == EINTR);
+        if (rc) return 118;
+    }
+}
+#endif
+
 int main(int argc, char **argv)
 {
     static struct display d;
     if (argc < 2 || !argv || !argv[1]) return 100;
-    int local = equals(argv[1], "unix");
+    int reconnect = 0, peer_eof = 0;
+#ifdef MOSAIC_LOCAL_AUTH
+    peer_eof = equals(argv[1], "unix-peer-eof");
+    reconnect = peer_eof || equals(argv[1], "unix-reconnect");
+#endif
+    int local = reconnect || equals(argv[1], "unix");
     unsigned port = 0;
     byte cookie[MOSAIC_COOKIE_SIZE];
     if (local) {
         if (argc != 2) return 100;
-        int status = read_local_cookie(cookie);
-        if (status) return status;
     } else {
         if ((argc != 3 && argc != 4) || !argv[2]) return 100;
         if (argc == 4) {
@@ -526,21 +622,36 @@ int main(int argc, char **argv)
         port = port_number(argv[1]);
         if (!port) return 100;
     }
-    int status = 100;
-    if (jnox_socket_broker(local ? UNIX_BROKER : IPV4_BROKER) == 0)
-        status = local ? connect_unix(&d.fd) : connect_ipv4(port, &d.fd);
-    if (status) {
+    for (unsigned instance = 1; ; ++instance) {
+        if (local) {
+            int status = read_local_cookie(cookie);
+            if (status) return status;
+        }
+        d.generation = reconnect ? instance : 0;
+        int status = 100;
+        if (jnox_socket_broker(local ? UNIX_BROKER : IPV4_BROKER) == 0)
+            status = local ? connect_unix(&d.fd) : connect_ipv4(port, &d.fd);
+        if (status) {
+            wipe(cookie, sizeof(cookie));
+            return status;
+        }
+        if ((!local && !hex_cookie(argv[2], cookie)) || !send_setup(d.fd, cookie)) status = 103;
         wipe(cookie, sizeof(cookie));
-        return status;
+        if (!status) {
+            int setup = read_setup(&d, local);
+            if (setup != 1) status = local && setup == -1 ? 114 : 104;
+            else if (d.scanout && !init_scanout()) status = 112;
+            else {
+                SESSION_MARKER(d.generation, "JNOX MOSAIC GEN1_SETUP\n", "JNOX MOSAIC GEN2_SETUP\n");
+                status = open_window(&d) ? event_loop(&d, peer_eof && instance == 1) : 105;
+            }
+        }
+        if (close(d.fd) < 0 && !status) return 111;
+        if (status || !reconnect || instance == 2) return status;
+#ifdef MOSAIC_LOCAL_AUTH
+        status = wait_for_successor();
+        if (status) return status;
+#endif
+        d = (struct display){0};
     }
-    if ((!local && !hex_cookie(argv[2], cookie)) || !send_setup(d.fd, cookie)) status = 103;
-    wipe(cookie, sizeof(cookie));
-    if (!status) {
-        int setup = read_setup(&d, local);
-        if (setup != 1) status = local && setup == -1 ? 114 : 104;
-        else if (d.scanout && !init_scanout()) status = 112;
-        else if (!open_window(&d)) status = 105;
-        else status = event_loop(&d);
-    }
-    return close(d.fd) < 0 && status == 0 ? 111 : status;
 }

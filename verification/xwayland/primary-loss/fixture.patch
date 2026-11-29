@@ -1,0 +1,57 @@
+--- a/os/utils.c
++++ b/os/utils.c
+@@ -252,6 +252,7 @@
+ static Bool StillLocking = FALSE;
+ static char LockFile[PATH_MAX];
+ static Bool nolock = FALSE;
++#include "jnox-primary-loss.h"
+ 
+ /*
+  * LockServer --
+@@ -331,6 +332,7 @@
+             break;
+         }
+         else if (errno == EEXIST) {
++            uint64_t trial_ino = 0;
+             /*
+              * Read the pid from the existing file
+              */
+@@ -350,6 +352,8 @@
+             }
+             pid_str[11] = '\0';
+             sscanf(pid_str, "%d", &l_pid);
++            if (getpid() == 5 && l_pid == 1)
++                trial_ino = trial_fd_inode(lfd, pid_str, "         1\n");
+             close(lfd);
+ 
+             /*
+@@ -361,7 +365,9 @@
+                 /*
+                  * Stale lock file.
+                  */
+-                unlink(LockFile);
++                int trial_errno = errno;
++                if (unlink(LockFile) == 0 && trial_ino)
++                    trial_removed(trial_ino, trial_errno);
+                 continue;
+             }
+             else if (((t < 0) && (errno == EPERM)) || (t == 0)) {
+@@ -386,6 +392,7 @@
+     if (!haslock)
+         FatalError("Could not create server lock file: %s\n", LockFile);
+     StillLocking = FALSE;
++    trial_installed();
+ }
+ 
+ /*
+--- a/hw/xwayland/xwayland-window.c
++++ b/hw/xwayland/xwayland-window.c
+@@ -1202,6 +1202,8 @@
+ xdg_toplevel_handle_close(void *data,
+                           struct xdg_toplevel *xdg_toplevel)
+ {
++    extern void jnox_trial_primary_close(void);
++    jnox_trial_primary_close();
+     DebugF("Terminating on compositor request");
+     GiveUp(0);
+ }

@@ -1,0 +1,197 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "observer_commit": "43b408c",
+      "observer_json_sha256": "f8b0976a02acd5d71f1a86e3e618449cd93095e4fa39fdd5063d07c9d7cdf53f",
+      "retirement_to_successor_frame_seconds": 5.545175142000062,
+      "tiles": [
+        {
+          "x_presses": [
+            0,
+            1
+          ],
+          "key_releases": [
+            0,
+            1
+          ],
+          "commits": [
+            1,
+            2
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "configure_serial": [
+            7,
+            7
+          ]
+        },
+        {
+          "x_presses": [
+            1,
+            2
+          ],
+          "key_releases": [
+            1,
+            2
+          ],
+          "commits": [
+            2,
+            3
+          ],
+          "callbacks": [
+            2,
+            3
+          ],
+          "configure_serial": [
+            7,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "observer_commit": "c0f2f47",
+      "observer_json_sha256": "7805d59d0f6474f9d124815484dc8e93dcafa3bfeb8f43059073bd36b12fe2b4",
+      "retirement_to_successor_frame_seconds": 5.52875789299992,
+      "tiles": [
+        {
+          "x_presses": [
+            0,
+            1
+          ],
+          "key_releases": [
+            0,
+            1
+          ],
+          "commits": [
+            1,
+            2
+          ],
+          "callbacks": [
+            1,
+            2
+          ],
+          "configure_serial": [
+            7,
+            7
+          ]
+        },
+        {
+          "x_presses": [
+            1,
+            2
+          ],
+          "key_releases": [
+            1,
+            2
+          ],
+          "commits": [
+            2,
+            3
+          ],
+          "callbacks": [
+            2,
+            3
+          ],
+          "configure_serial": [
+            7,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "guest_crops": [
+    {
+      "file": "generation-1-coral.png",
+      "matched_pixels": 38400,
+      "ppm_sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+      "rgb_sha256": "ad258a40711dd343a45f2f424db3e5e1637655060f3486b3740c39f65e578053",
+      "png_sha256": "e87ac3ffdf3367a38efedc9056b5c796431343851cce68b34b6c325ec1dc9eb1"
+    },
+    {
+      "file": "generation-1-blue.png",
+      "matched_pixels": 38400,
+      "ppm_sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+      "rgb_sha256": "5fe0515348755371bc409b5d8bd546a3257bc157a4c7c5cad1a33d6f10f7d615",
+      "png_sha256": "f20dafdcf234a17a58b551d40b84043db6b8fea40b159b394b6ce7e8950a15f1"
+    },
+    {
+      "file": "generation-2-coral.png",
+      "matched_pixels": 38400,
+      "ppm_sha256": "003cf958fd8703210864fc0e96d479e7bf43f676bbe9985d14d3017425654c3f",
+      "rgb_sha256": "d55b2a39680b4607926752913a8a4904b5e56a04866bc5f17c253a7a99a946ba",
+      "png_sha256": "4b768628163bb1de03faa3390f11532947fcd38ad50fa71b578b1a4cc4a3a332"
+    },
+    {
+      "file": "generation-2-blue.png",
+      "matched_pixels": 38400,
+      "ppm_sha256": "118caea73749e9ade69d85f6338681bb961492017a5afce27430d691a842d583",
+      "rgb_sha256": "f28445786ee25813ca0ff3d53f7c54ccad569c674d432b02de46fee42652025c",
+      "png_sha256": "637475c940b4ff78f2df9f24b7d3c19cff1833c4d2fe8791488080e530b61ccf"
+    }
+  ],
+  "kernel_sha256": "fdac31ec5b7a8bc29a4e531cbaf7c23ceabf7bb09d7cc5df576508c1b81e89b8",
+  "server_elf_sha256": "1f23398ebb66e5d15437ecae971c3bc74992940ffdc154b6b635f367f1f9776c",
+  "terminal_exits": {
+    "0": 0,
+    "1": 0,
+    "2": 72,
+    "3": 0,
+    "4": 0,
+    "5": 0
+  },
+  "address_spaces": {
+    "compositor": {
+      "public_pid": 6,
+      "asid": 1,
+      "expected_ttbr0_el1": 281476056961024
+    },
+    "xwayland": {
+      "public_pid": 1,
+      "asid": 2,
+      "expected_ttbr0_el1": 562951037952000
+    },
+    "tiles": {
+      "public_pid": 2,
+      "asid": 3,
+      "expected_ttbr0_el1": 844426018942976
+    },
+    "broker": {
+      "public_pid": 3,
+      "asid": 4,
+      "expected_ttbr0_el1": 1125900999933952
+    },
+    "mosaic": {
+      "public_pid": 4,
+      "asid": 5,
+      "expected_ttbr0_el1": 1407375980924928
+    },
+    "standby-xwayland": {
+      "public_pid": 5,
+      "asid": 6,
+      "expected_ttbr0_el1": 1688850961915904
+    }
+  },
+  "mosaic_callbacks": [
+    "GEN1_SETUP",
+    "GEN1_WINDOW",
+    "GEN1_INPUT",
+    "RETIRED",
+    "GEN2_SETUP",
+    "GEN2_WINDOW",
+    "GEN2_INPUT"
+  ],
+  "first_syscalls": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

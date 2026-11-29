@@ -6,6 +6,8 @@ edition = "2021"
 [features]
 display-five-active = []
 tmpfs = []
+x11-writer-handoff = ["tmpfs"]
+xwayland-standby = ["x11-writer-handoff"]
 
 [dependencies]
 jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["sync-ipc"] }

@@ -29,6 +29,9 @@ static mut jnox_wayland_wire: [Wire; N] = [ZERO; N];
 static mut jnox_wayland_wire_head: [u64; 2] = [0; 2];
 #[no_mangle]
 pub static mut jnox_wayland_scene: [u64; 16] = [0; 16];
+#[cfg(feature = "focused-close-probe")]
+#[no_mangle]
+pub static mut jnox_wayland_focused_close: [u64; 2] = [0; 2];
 
 pub fn wire(socket: i32, dir: u32, bytes: &[u8], fds: &[i32]) {
     for i in 0..bytes.len().div_ceil(64).max(1) {

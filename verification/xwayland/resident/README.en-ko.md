@@ -12,7 +12,7 @@
 
 [Resident server heap, event storage and pixel buffers / 상주 서버 힙·이벤트 저장 공간·픽셀 버퍼](memory.en-ko.md)
 
-[Proposed opt-in server replacement / 선택형 서버 재기동 설계안](replacement.en-ko.md)
+[Six-role replacement and measured recovery controls / 여섯 역할 서버 교체와 복구 측정](replacement.en-ko.md)
 
 CHG-340 · REQ-015/024 · DES-009/013 · VER-015/024. This procedure requires a successfully linked static server and its build receipt from the selected XKM and native Xauthority build. The prerequisites include the staged native tmpfs broker with per-slot grants and the explicit UTC boot anchor used for its metadata. [Server and platform interfaces #471](https://github.com/Romanof123/JNOX/issues/471) · [Guest window acceptance #448](https://github.com/Romanof123/JNOX/issues/448) · [Authorization #465](https://github.com/Romanof123/JNOX/issues/465)
 

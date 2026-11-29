@@ -381,6 +381,16 @@ impl Service<'_> {
                 if self.publish(bank, Transfer::None).is_err() { return 85; }
                 clients[id] = EMPTY;
                 live &= !(1 << id);
+                #[cfg(any(feature = "xwayland-standby", all(feature = "x11-writer-handoff", not(feature = "display-five-active"))))]
+                if word != 0 {
+                    // Only the token-zero SVC 37 delivery can propose a handoff.
+                    // The live bank is published and every removed escrow was
+                    // discarded before the broker attests cleanup to EL1.
+                    let writer = &mut self.banks[self.live].x11_writer;
+                    if mount.jnox_tmpfs_x11_handoff(writer, id, (word - 1) as usize).is_err() {
+                        return 85;
+                    }
+                }
             } else if self.step(&mut clients[id], id, token, Some(word)).is_err() {
                 return 84;
             }
@@ -407,7 +417,10 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     if argc != 2 || argv.is_null() { return 81; }
     let arg = *argv.add(1);
     if arg.is_null() { return 81; }
-    let live = if cfg!(feature = "display-five-active") {
+    let live = if cfg!(feature = "xwayland-standby") {
+        if *arg != b'5' || *arg.add(1) != b'5' || *arg.add(2) != 0 { return 81; }
+        0b110111
+    } else if cfg!(feature = "display-five-active") {
         if *arg != b'2' || *arg.add(1) != b'3' || *arg.add(2) != 0 { return 81; }
         0b10111
     } else {

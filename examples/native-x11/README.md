@@ -91,3 +91,25 @@ JNOX 슬롯 0에서 실행하는 `client.c`는 슬롯 1의 IPv4 서비스로 외
 게스트 Xwayland 모드는 PID 4에 인자 `unix` 하나만 전달한다. Mosaic은 커널이 제공한 노드 이름으로 읽기 전용 `/run/Xauthority`의 FamilyLocal 레코드에서 디스플레이 0과 일치하는 16바이트 쿠키를 선택한다. PID 3의 소켓 브로커를 통해 PID 1의 Xwayland가 연 `/tmp/.X11-unix/X0`에 접속한다. PID 0 컴포지터가 프레임버퍼와 포인터 입력을 담당한다. 쿠키는 실행 인자·로그·공개 증거에 넣지 않는다.
 
 같은 ELF로 두 번 부팅하여 검증한다. 첫 부팅은 PID 4에 다른 쿠키를 제공하고 실제 Xwayland의 키 거부 응답과 종료 코드 114를 확인한다. 두 번째 부팅은 일치하는 쿠키로 인증한 뒤 실제 포인터 클릭 전후 240 × 160 전체 픽셀, 두 번째 클릭에 따른 창 제거와 종료 코드 0을 확인한다. 리스너 소유권과 서버의 인증 처리, 실제 게스트 입력 및 화면 증거를 함께 확보해야 통합 검증이 완료된다.
+
+## Planned replacement / 계획된 교체
+
+In the six-role replacement profile run Mosaic with the sole argument
+`unix-reconnect`. For each session wait for `JNOX MOSAIC GEN1_WINDOW` or
+`GEN2_WINDOW`, click the window, wait for the corresponding `GEN1_INPUT`
+or `GEN2_INPUT` and capture the changed panel, then click again. The client
+checks a GetGeometry reply after each draw. The observer independently checks
+pixels. The left panel changes from teal (#20b8a0) to purple (#995bd6) in
+the second session. Once the primary window closes, the client waits for
+the primary PID to disappear and the designated successor to become live,
+with a 60-second monotonic budget for the probes and a separate 60-second
+Unix listener retry budget. It then reads authority again and creates its
+second window and GC using the new setup. Exit 117 means arming failed and
+118 means the PID barrier failed. Unplanned disconnects, incomplete setup
+and event reads still terminate the client with an error.
+
+여섯 역할 프로필에서 Mosaic에 `unix-reconnect` 인수 하나를 전달한다.
+각 세대의 WINDOW 표식 뒤 창을 한 번 눌러 INPUT 표식과 화면 변화를 확인한다.
+다시 누르면 해당 창이 닫힌다. 주 서버 종료 및 후속 서버 생존을 확인한 뒤
+인증 정보를 다시 읽고 두 번째 창을 만든다. 두 번째 창의 왼쪽 패널은 보라색이다.
+예정되지 않은 연결 종료는 오류로 처리한다.
