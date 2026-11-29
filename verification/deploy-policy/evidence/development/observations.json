@@ -1,0 +1,347 @@
+{
+  "source": "e73dc0e9134d1c9c3981cbfef04fb3ab64ed3cbe",
+  "public_source": "ec637e92ea76f8eb9884fecdd6ac4db0beaabf66",
+  "source_tree": "cb48f9bd7eecb7a423616f91a0a9c46af1330d2f",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "host_cases": {
+    "rust_verifier": 4,
+    "python_kernel_builder": 3,
+    "python_policy_package": 2,
+    "python_compiler": 4
+  },
+  "generation_floor": 2,
+  "public_key_sha256": "91dc978403ecfa48ddc7b8ccadf286aa9cbda44fbb82969e73ddda22a0eb0b85",
+  "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+  "app_elf_sha256": {
+    "alpha": "6dee91161ce956a7b30473cd1d8e5c87ffcc47f645c270b8f206b07fca3b2314",
+    "beta": "33ff962b616f68e570cf76f63ebbb32741968994ef818452ceb6f7b1b9349072",
+    "echo": "7114169e91d39dc5fdd2da4c702b78c49650220c797cd42e192d9c3619e31620"
+  },
+  "identity_manifest": {
+    "schema": 1,
+    "apps": [
+      {
+        "name": "alpha",
+        "slot": 0,
+        "elf_sha256": "6dee91161ce956a7b30473cd1d8e5c87ffcc47f645c270b8f206b07fca3b2314"
+      },
+      {
+        "name": "beta",
+        "slot": 1,
+        "elf_sha256": "33ff962b616f68e570cf76f63ebbb32741968994ef818452ceb6f7b1b9349072"
+      },
+      {
+        "name": "echo",
+        "slot": 2,
+        "elf_sha256": "7114169e91d39dc5fdd2da4c702b78c49650220c797cd42e192d9c3619e31620"
+      }
+    ],
+    "ipc_ceiling": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "manifest_sha256": "69c043f0d170cac2e146ec46bc3cf623bbdee39533e3fd8a8f793efd0d09ad40"
+  },
+  "policy_profile": [
+    {
+      "case": "alpha-only",
+      "installed_sha256": "02a4f0df89db8781143927e41d26b32c84f7f5c323129315fb95861de333ee32",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "38dcfef4aef72a86f3fbd44177d237bf9ba09f25b7191c15358c54ee6e396d2f",
+      "active_generation": 2,
+      "boot_accept_observed": true,
+      "boot_deny_observed": false,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "REPLY",
+          "echo_observed_sender": true
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "beta-only",
+      "installed_sha256": "cc2697e2e14df233ef246fa89d23d074f8bb208fb33d0d3a9a42e5e63f8c1de3",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "ab2f791e97deb5b6d1b36ae27550599d55bbc6b126833c2778f68dd80f7b4f9a",
+      "active_generation": 3,
+      "boot_accept_observed": true,
+      "boot_deny_observed": false,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "REPLY",
+          "echo_observed_sender": true
+        }
+      }
+    },
+    {
+      "case": "both",
+      "installed_sha256": "a3ad0be046e229566ae630c5836a6767b41d7ed4ccf43c4b4b3b961be832b2bf",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "42b618bb7b3f0eb6fb672efeefaf0f8dbcf335414819666e4d6a23651c2205a6",
+      "active_generation": 4,
+      "boot_accept_observed": true,
+      "boot_deny_observed": false,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "REPLY",
+          "echo_observed_sender": true
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "REPLY",
+          "echo_observed_sender": true
+        }
+      }
+    },
+    {
+      "case": "deny-all",
+      "installed_sha256": "ec1d9d326c2f8569f3666d0066abdf4977d93080b1406fb02c990005e1527114",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "187281543136f4f52b6f28c31e3633c75a0f52a0ade9475d8e044cd44fe56860",
+      "active_generation": 5,
+      "boot_accept_observed": true,
+      "boot_deny_observed": false,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "absent",
+      "installed_sha256": null,
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "partial",
+      "installed_sha256": "056f90d9b7255910624652c9ff07e0c4c9f9455e9feb520c718796b4c4465b58",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "oversize",
+      "installed_sha256": "c6bb8f76dc5c0fa7f3b771e666b590f9dc43dbf286298daeccb7d5c358999374",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "damaged-signature",
+      "installed_sha256": "b950d7367c07fe11f3d9c3c862943063cab81165ff1304026daa78f3255eda4d",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "untrusted-signer",
+      "installed_sha256": "4fc36ea9cf6278f309ddbbb42531fc2e2cf362a9b4c3ff0875a8a5b38de7c656",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "wrong-profile",
+      "installed_sha256": "f30b9544e90aa16090e845c725ae8eab396cbd0d6688f978fcfec19e6fc81b42",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "unknown-version",
+      "installed_sha256": "35155fc5532c6c50ac64bc92632afb82633a7cd0ca6ae4f33a8c432e81a6f196",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "over-ceiling",
+      "installed_sha256": "7d16623c0fc5dd5ed7ade98c5e426fe4e4a2855e607f2775aeab182c0f3fe88f",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    },
+    {
+      "case": "below-floor",
+      "installed_sha256": "9bc7adb65af81a681c9c7978e4f3947dbffc2c8d2eea36c6db7b42ff171291cd",
+      "kernel_sha256": "9e994cca82d2736ce179d97142cdf9595f46ab05c94e1abf1e03e5f0cff08b5c",
+      "uart_sha256": "43d3ae3255111fed54e805e3bd2c2ef808a9f7a2d88343e5ca5ea694a8bb50a0",
+      "active_generation": null,
+      "boot_accept_observed": false,
+      "boot_deny_observed": true,
+      "clients": {
+        "alpha": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        },
+        "beta": {
+          "peer_call": "EACCES",
+          "echo_call": "EACCES",
+          "echo_observed_sender": false
+        }
+      }
+    }
+  ],
+  "static_fifo": {
+    "case": "static-control",
+    "installed_sha256": null,
+    "kernel_sha256": "9a6063794e423d82f09d306c0bc611634320e6ed27c4f6bb03985d6c6d0a74eb",
+    "uart_sha256": "171ab210faf52e7ce452ef308348089d66cd5475f1d100dcc0b6ec301bfc8aeb",
+    "active_generation": null,
+    "boot_accept_observed": false,
+    "boot_deny_observed": false,
+    "clients": {
+      "alpha": {
+        "peer_call": "EACCES",
+        "echo_call": "REPLY",
+        "echo_observed_sender": true
+      },
+      "beta": {
+        "peer_call": "EACCES",
+        "echo_call": "REPLY",
+        "echo_observed_sender": true
+      }
+    }
+  }
+}

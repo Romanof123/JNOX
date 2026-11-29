@@ -1,0 +1,152 @@
+{
+  "source": "e73dc0e9134d1c9c3981cbfef04fb3ab64ed3cbe",
+  "tree": "cb48f9bd7eecb7a423616f91a0a9c46af1330d2f",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "floor": 17,
+  "runner_sha256": "3115faf456079af3d063b56059b6f34394b960c13982b600d93a60a57484c72a",
+  "public_key_sha256": "2ec1dd214b390c2721b98f0e8b6f3b25a142d71885358ceb755450de55767fed",
+  "kernel_sha256": "3e5aa13b10eaaa8fae9ebda59055b2204019ef208668ff7bf4dda6aac1d18a6f",
+  "apps": {
+    "North_7": "468bd78a7edd9b2b919600d1a8bbb9265ae2df1bfea5edaa391f840df7d2fac3",
+    "Dune-4": "81864ab806acbc286dc7baee8482089ffcff5cbedf09b7fc765ef0b716d08357",
+    "Gate9": "2fa49f12811db46849994a2a501dc1ab5b0e09cedfba9edeffd599cbae3cf735"
+  },
+  "identities_sha256": "af2fad357637634972c5c88f663a328159b066a01fa8ca1603a75bb977eba06c",
+  "boots": [
+    {
+      "case": "right-first",
+      "accepted": 29,
+      "allowed_slots": [
+        1
+      ],
+      "uart_sha256": "c0d4d1a4fd8dc029bf5f6a96ef839b84de0d99eaa5d28804fdd2e5cd15fd7e18",
+      "artifact_sha256": "fb4f7a11b64b057ab21f06fbb784cf6cb84fb7fcbfdb80d2e19fb73abdd2921e",
+      "decisions": [
+        "JNOX IPC POLICY accepted",
+        "JNOX IPC POLICY generation=29",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY echo ready",
+        "POLICY echo received beta",
+        "POLICY beta echo REPLY"
+      ]
+    },
+    {
+      "case": "floor-boundary",
+      "accepted": 17,
+      "allowed_slots": [
+        0
+      ],
+      "uart_sha256": "d33ebf59ffe68b83f7bd255fa0a62445fe37299bd3a8cf9387bee42445c2293c",
+      "artifact_sha256": "64194692d3f62789610d6e4d65ccf26631df8252c6a0770db4190499e2bafc1d",
+      "decisions": [
+        "JNOX IPC POLICY accepted",
+        "JNOX IPC POLICY generation=17",
+        "POLICY alpha peer EACCES",
+        "POLICY echo ready",
+        "POLICY echo received alpha",
+        "POLICY alpha echo REPLY",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES"
+      ]
+    },
+    {
+      "case": "untrusted",
+      "accepted": null,
+      "allowed_slots": [],
+      "uart_sha256": "cd1113e6d7ab8f72ca94dc9c6377b0264a6983f1fb69d66f1038086d39f63bec",
+      "artifact_sha256": "8f1a7d1182581b9d93a5c7d40a2dc28bfa27985c7452c43c41aa7c8cec247a58",
+      "decisions": [
+        "JNOX IPC POLICY denied",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES",
+        "POLICY echo ready"
+      ]
+    },
+    {
+      "case": "below",
+      "accepted": null,
+      "allowed_slots": [],
+      "uart_sha256": "cd1113e6d7ab8f72ca94dc9c6377b0264a6983f1fb69d66f1038086d39f63bec",
+      "artifact_sha256": "4c4cb999fc6316b8300bbaa00b68fe844c9cd07a5e48f421e4388e181b8fd14c",
+      "decisions": [
+        "JNOX IPC POLICY denied",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES",
+        "POLICY echo ready"
+      ]
+    },
+    {
+      "case": "signed-empty",
+      "accepted": 35,
+      "allowed_slots": [],
+      "uart_sha256": "d9272ab124b47f1ab0e9e14922e15ebae786a7de808cf32ec5ae61ee3c31bd37",
+      "artifact_sha256": "7473a189242f8df14aa4dc99f2672f851e20b488ab25294eb5c65297ec912a37",
+      "decisions": [
+        "JNOX IPC POLICY accepted",
+        "JNOX IPC POLICY generation=35",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES",
+        "POLICY echo ready"
+      ]
+    },
+    {
+      "case": "different-identity",
+      "accepted": null,
+      "allowed_slots": [],
+      "uart_sha256": "cd1113e6d7ab8f72ca94dc9c6377b0264a6983f1fb69d66f1038086d39f63bec",
+      "artifact_sha256": "0f8f5be58b37471e3d42734c1beed52bcf9dc4980848ca96369a6e3b326721e0",
+      "decisions": [
+        "JNOX IPC POLICY denied",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES",
+        "POLICY echo ready"
+      ]
+    },
+    {
+      "case": "absent",
+      "accepted": null,
+      "allowed_slots": [],
+      "uart_sha256": "cd1113e6d7ab8f72ca94dc9c6377b0264a6983f1fb69d66f1038086d39f63bec",
+      "artifact_sha256": null,
+      "decisions": [
+        "JNOX IPC POLICY denied",
+        "POLICY alpha peer EACCES",
+        "POLICY alpha echo EACCES",
+        "POLICY beta peer EACCES",
+        "POLICY beta echo EACCES",
+        "POLICY echo ready"
+      ]
+    },
+    {
+      "case": "recovery",
+      "accepted": 41,
+      "allowed_slots": [
+        0,
+        1
+      ],
+      "uart_sha256": "89da2bad55a19dfac77c8b8875f866755d6b377e07a7b96fe07e23894cc5c28c",
+      "artifact_sha256": "f66ec36b9ee3a5d7d2589d82ea97f954b32c5f53a298bb5f833a7e7393e63c1e",
+      "decisions": [
+        "JNOX IPC POLICY accepted",
+        "JNOX IPC POLICY generation=41",
+        "POLICY alpha peer EACCES",
+        "POLICY echo ready",
+        "POLICY echo received alpha",
+        "POLICY alpha echo REPLY",
+        "POLICY beta peer EACCES",
+        "POLICY echo received beta",
+        "POLICY beta echo REPLY"
+      ]
+    }
+  ]
+}
