@@ -3,6 +3,8 @@
 
 mod client;
 mod input;
+#[cfg(feature = "input-diagnostics")]
+mod input_trace;
 mod pointer;
 mod observe;
 #[cfg(target_os = "none")]

@@ -4,6 +4,8 @@ Proposed extension to CHG-340, REQ-015/024, DES-009/013 and VER-015/024. The acc
 
 ## Boot and ownership
 
+The six-role profile is a design proposal tracked in [#475](https://github.com/Romanof123/JNOX/issues/475). The measured five-role session uses a single Xwayland process. 여섯 역할 프로필은 [#475](https://github.com/Romanof123/JNOX/issues/475)에서 추적하는 설계안이다. 측정된 다섯 역할 세션에서는 하나의 Xwayland 프로세스를 사용한다.
+
 | Slot | Process | Lifetime and rights |
 | --- | --- | --- |
 | 0 | Wayland compositor | Retains its address space, Wayland listener, scanout and input for the whole boot. |

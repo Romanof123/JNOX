@@ -40,6 +40,22 @@ The two boots use a newly generated local cookie pair and the same kernel. The k
 
 정상 부팅은 첫 산호색 화면의 전체 창 픽셀 일치, 첫 태블릿 클릭 후 파란색 화면, 두 번째 클릭 후 창 파괴 이벤트와 Mosaic 종료까지 요구한다. 패키지나 부팅이 실패하면 도달한 단계와 관찰한 종료값을 기록한다. 이 문서는 실행 절차이며 실제 검증 결과는 #448에서 추적한다.
 
+The matching observer waits for compositor slot 0 to acquire the tablet before sending its first motion. After each QMP motion, press or release, it reads the existing kernel tablet journals until it sees the requested events in sequence followed by one guest `SYN_REPORT`. The matching receipt records the requested action, observed event names and bounded values, event sequence, acknowledgment and host UTC timestamps under `diagnostic.tablet`. This establishes receipt by the guest tablet driver. The subsequent scanout and Mosaic exit checks exercise the remaining input path.
+
+정상 인증 관찰기는 컴포지터 슬롯 0이 태블릿을 획득한 뒤 첫 이동을 보낸다. QMP 이동·누름·뗌을 보낼 때마다 커널에 기록된 이벤트 순서와 마지막 `SYN_REPORT`를 확인한 다음 진행한다. `diagnostic.tablet`에는 입력 종류와 제한된 값, 순번, 확인 여부, 호스트 UTC 시각을 기록한다. 드라이버 수신 이후의 경로는 실제 화면 픽셀과 Mosaic 종료값으로 확인한다.
+
+To locate a stalled first redraw, add `--input-diagnostics` to the `package.py` command above, use a fresh workload directory and run the same `boot.py` command. This reuses the linked Xwayland and adds console grants for slots 0 and 4. The receipt lists the observed markers in UART order under `diagnostic.input_hops`.
+
+| Marker | Observed operation |
+| --- | --- |
+| `XWL_ENTER_QUEUED` | The compositor queued a real enter for a bound pointer on the mapped Xwayland root, including a late pointer bind. |
+| `XWL_CURSOR_ACK` | The compositor accepted a real `set_cursor` request matching that pointer's current enter serial while its Xwayland root had pointer focus. This optional response demonstrates a round trip. |
+| `TABLET_PRESS`, `TARGET_*`, `BINDINGS nn` | The compositor read the first physical press and hit-tested its report. A selected target reports its current pointer-object count (00–64). |
+| `ENQUEUED`, `FLUSHED` | The compositor queued the button for at least one bound pointer, then the local socket accepted all bytes through the final button event. |
+| `MOSAIC_BUTTON`, `MOSAIC_ACCEPTED`, `MOSAIC_DRAW_SENT` | Mosaic received a genuine X11 ButtonPress, validated its window, button and coordinates, then successfully submitted the draw requests. Blue pixels and client exit are checked independently. |
+
+첫 클릭 뒤 화면이 멈추면 기존 서버 ELF를 사용해 새 작업 경로에 `package.py --input-diagnostics`로 패키징하고 같은 `boot.py`를 실행한다. `diagnostic.input_hops`는 컴포지터가 선택한 대상과 포인터 바인딩 수, 소켓 쓰기 완료, Mosaic의 X11 이벤트 수신과 그리기 요청 전송을 순서대로 기록한다. `XWL_CURSOR_ACK`는 매핑된 Xwayland 루트의 진입 일련번호에 맞는 실제 커서 응답이 도착했을 때만 기록한다. 실행기는 이 응답을 기다리지 않으며 실제 두 화면과 종료값을 계속 검사한다.
+
 ### Diagnosing a cold boot / 부팅 실패 진단
 
 The five-active kernel announces each packaged image before validation. The

@@ -1,0 +1,22 @@
+--- a/dix/gestures.c
++++ b/dix/gestures.c
+@@ -298,10 +298,6 @@ GestureListenerGone(XID resource)
+ {
+     GestureInfoPtr gi;
+     DeviceIntPtr dev;
+-    InternalEvent *events = InitEventList(GetMaximumEventsNum());
+-
+-    if (!events)
+-        FatalError("GestureListenerGone: couldn't allocate events\n");
+ 
+     for (dev = inputInfo.devices; dev; dev = dev->next) {
+         if (!dev->gesture)
+@@ -314,8 +310,6 @@ GestureListenerGone(XID resource)
+         if (CLIENT_BITS(gi->listener.listener) == resource)
+             GestureEndGesture(gi);
+     }
+-
+-    FreeEventList(events, GetMaximumEventsNum());
+ }
+ 
+ /**

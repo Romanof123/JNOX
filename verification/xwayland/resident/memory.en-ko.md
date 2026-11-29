@@ -1,5 +1,13 @@
 # Resident Xwayland memory budget / 상주 Xwayland 메모리 예산
 
+## Last-client cleanup / 마지막 클라이언트 종료
+
+In the five-role QEMU package with kernel SHA-256 `42d48c08f9f05d4cd0c503e702e7cf4e0ba43bb9775d73e268e422e0eb8894c4`, Mosaic received two real clicks and its DestroyNotify, then exited 0. The server exited 1. Its terminal error matched the upstream `TouchListenerGone` allocation failure. The observer had already seen both complete 240×160 window frames.
+
+`TouchListenerGone` requested a 100-event allocation (308,800 payload bytes) on every call, before looking for a touch device, an active touch or a listener owned by the departing client. The [cleanup patch](../touch-listener-cleanup.patch) now allocates that list on the first matching listener and reuses it for the rest of the traversal. A pointer-only session can release the client's resources without that temporary allocation. Acceptance requires server exit 0 and all five terminal exit records in addition to the two scanouts. Active-touch delivery has its own validation scope.
+
+Mosaic의 두 클릭·창 파괴·정상 종료 뒤 원본 Xwayland가 터치 리스너 정리 중 할당 실패로 종료했다. 해당 클라이언트가 소유한 활성 터치 리스너를 처음 발견했을 때만 이벤트 목록을 할당하도록 수정했다. 같은 이미지에서 두 화면과 서버·전체 세션의 정상 종료를 함께 확인해야 합격이다.
+
 CHG-340 · REQ-015/024 · DES-009/013 · VER-015/024. [Native server #471](https://github.com/Romanof123/JNOX/issues/471) · [Rootful Mosaic #448](https://github.com/Romanof123/JNOX/issues/448)
 
 ## Linked startup allocations

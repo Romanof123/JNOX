@@ -8,6 +8,7 @@ jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["local-socke
 
 [features]
 restart-probe = []
+input-diagnostics = []
 
 [profile.release]
 panic = "abort"

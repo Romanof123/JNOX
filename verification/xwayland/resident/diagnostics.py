@@ -11,6 +11,9 @@ FAULT = re.compile(rb"(?m)^NATIVE EL0 FAULT ([0-9]{1,3})\r?\n")
 TRAP = re.compile(rb"(?m)^NATIVE EL0 TRAP PID ([0-4]) ([0-9]{1,2})\r?\n")
 TRAP_PC = re.compile(rb"(?m)^NATIVE EL0 TRAP_PC PID ([0-4]) ([0-9]{1,8})\r?\n")
 SERVER_PHASE = re.compile(rb"(?m)^JNOX XWL (BROKER|ARGUMENTS|OS|LISTENERS|OUTPUT|DISPATCH)\r?\n")
+INPUT_HOPS = re.compile(rb"(?m)^JNOX INPUT (TABLET_PRESS|TARGET_(?:NONE|XWL|TILES|OTHER)|"
+                        rb"BINDINGS (?:[0-5][0-9]|6[0-4])|ENQUEUED|FLUSHED|XWL_ENTER_QUEUED|XWL_CURSOR_ACK|"
+                        rb"MOSAIC_BUTTON|MOSAIC_ACCEPTED|MOSAIC_DRAW_SENT)\r?\n")
 MOSAIC_ERRORS = {
     100: "arguments", 101: "socket", 102: "connect", 103: "write-setup", 104: "setup-reply",
     105: "open-window", 106: "read-event", 107: "protocol-event", 108: "draw",
@@ -61,6 +64,8 @@ SERVER_MESSAGES = {
 def console(events, identity, receipt):
     events = events[:events.rfind(b"\n") + 1]
     diagnostic = receipt.setdefault("diagnostic", {})
+    if identity.get("input_diagnostics") is True:
+        diagnostic["input_hops"] = [m.group(1).decode("ascii") for m in INPUT_HOPS.finditer(events)][:16]
     diagnostic["images_announced"] = [
         role for role, banner in zip(ROLES, BANNERS)
         if re.search(rb"(?m)^NATIVE EL0 " + banner.encode() + b" " +

@@ -18,6 +18,7 @@ from mosaic_fixture import GEOMETRY, expected_scene
 from qemu_capture import request
 from verify_native_display import PPM
 from diagnostics import ROLES, console, executable_ranges
+from tablet import Tablet
 
 WIDTH, HEIGHT = 320, 240
 
@@ -34,16 +35,6 @@ def crop(ppm):
     x, y, w, h = GEOMETRY
     x, y = x + 16, y + 24
     return b"".join(pixels[(row*WIDTH+x)*3:(row*WIDTH+x+w)*3] for row in range(y, y+h))
-
-
-def motion(qmp, x, y):
-    axes = (("x", (x*32767+318)//319), ("y", (y*32767+238)//239))
-    request(qmp, "input-send-event", events=[{"type": "abs", "data": {"axis": axis, "value": value}}
-                                             for axis, value in axes])
-
-
-def button(qmp, down):
-    request(qmp, "input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
 
 
 def sample_stopped_pc(address, code_ranges):
@@ -130,7 +121,9 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                     else:
                         if not any(m["current"] and m["absolute"] for m in request(qmp, "query-mice")):
                             raise ValueError("virtio tablet unavailable")
-                        motion(qmp, 2, 2)
+                        receipt["stage"] = "waiting for guest tablet acquisition and initial report"
+                        tablet = Tablet(qmp, kernel, private, receipt, tick)
+                        tablet.motion(2, 2)
                         for changed in (False, True):
                             label = "blue" if changed else "coral"
                             receipt["stage"] = "waiting for " + label + " Mosaic pixels"
@@ -172,8 +165,9 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                                         proc.stdin.flush()
                                         switch = now + 5
                                 time.sleep(.1)
-                            motion(qmp, 70, 75)
-                            button(qmp, True)
+                            receipt["stage"] = "sending tablet input after " + label + " Mosaic pixels"
+                            tablet.motion(70, 75)
+                            tablet.button(True)
                             if not changed:
                                 # Mosaic draws on ButtonPress. Hold position and button until its
                                 # changed lower rows are on scanout, clear of the 64x64 cursor.
@@ -191,12 +185,14 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                                     if pressed and pressed[-tail:] == blue_tail:
                                         break
                                     time.sleep(.1)
-                                button(qmp, False)
-                                motion(qmp, 2, 2)
+                                receipt["stage"] = "releasing tablet after first ButtonPress redraw"
+                                tablet.button(False)
+                                tablet.motion(2, 2)
                         receipt["stage"] = "waiting for Mosaic DestroyNotify and exit"
                         while 4 not in tick():
                             time.sleep(.1)
-                        button(qmp, False)
+                        receipt["stage"] = "releasing tablet after Mosaic exit"
+                        tablet.button(False)
                         receipt["stage"] = "waiting for Xwayland last-client termination"
                         while 1 not in tick():
                             time.sleep(.1)

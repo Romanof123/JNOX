@@ -241,6 +241,10 @@ impl Client {
     pub fn input_contains(&self, x: i64, y: i64) -> bool {
         self.input_region.is_none_or(|r| r.contains(x, y))
     }
+    #[cfg(feature = "input-diagnostics")]
+    pub fn pointer_bindings(&self) -> usize {
+        self.objects.iter().filter(|o| matches!(o.kind, Kind::Pointer(_))).count()
+    }
     pub fn pointer_event(&mut self, opcode: u16, words: &[u32]) -> Result<()> {
         for obj in &mut self.objects {
             let Kind::Pointer(ref mut entered) = obj.kind else { continue; };
@@ -248,6 +252,8 @@ impl Client {
             if opcode == 1 { *entered = 0; }
             if opcode <= 1 {
                 self.out.focus_words(obj.id, opcode, words)?;
+                #[cfg(feature = "input-diagnostics")]
+                if opcode == 0 { crate::input_trace::xwl_enter(&self.surface); }
             } else {
                 self.out.words(obj.id, opcode, words)?;
             }
@@ -936,6 +942,8 @@ impl Client {
                     let i = self.index(new)?;
                     self.objects[i].kind = Kind::Pointer(entered);
                     self.out.focus_words(new, 0, &[entered, surface, x as u32, y as u32])?;
+                    #[cfg(feature = "input-diagnostics")]
+                    crate::input_trace::xwl_enter(&self.surface);
                 }
             }
             (Kind::Pointer(entered), 0) => {
@@ -959,6 +967,11 @@ impl Client {
                     self.cursor_hotspot = Some((x, y));
                     self.auxiliary.content_x = 0;
                     self.auxiliary.content_y = 0;
+                }
+                #[cfg(feature = "input-diagnostics")]
+                if self.surface.mapped && self.pointer_local.is_some_and(|p| p.0 == self.surface.id)
+                    && &self.surface.app_id[..self.surface.app_len] == b"org.freedesktop.Xwayland" {
+                    crate::input_trace::cursor_ack();
                 }
                 self.changed = true;
             }

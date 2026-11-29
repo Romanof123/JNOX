@@ -6,6 +6,10 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <time.h>
+#ifdef MOSAIC_INPUT_DIAGNOSTICS
+#include <unistd.h>
+#define INPUT_MARKER(text) ((void)write(2, (text), sizeof(text) - 1))
+#endif
 #include "xauthority.h"
 #if defined(JNOX_CALL_UNAME) && __has_include(<jnox/boot_resource.h>)
 #include <jnox/boot_resource.h>
@@ -423,6 +427,9 @@ static int draw(struct display *d, unsigned clicks)
 static int event_loop(struct display *d)
 {
     unsigned clicks = 0;
+#ifdef MOSAIC_INPUT_DIAGNOSTICS
+    int saw_button = 0;
+#endif
     for (;;) {
         byte event[32];
         if (!read_all(d->fd, event, sizeof(event))) return 106;
@@ -438,11 +445,25 @@ static int event_loop(struct display *d)
             u16(event + 16) == 0 && clicks < 2) {
             if (!draw(d, clicks)) return 108;
         }
+#ifdef MOSAIC_INPUT_DIAGNOSTICS
+        if (event[0] == BUTTON_PRESS && !saw_button) {
+            saw_button = 1;
+            INPUT_MARKER("JNOX INPUT MOSAIC_BUTTON\n");
+        }
+#endif
         if (event[0] == BUTTON_PRESS && event[1] == 1 && u32(event + 8) == d->root &&
             u32(event + 12) == d->window && event[30] && u16(event + 24) < WIDTH &&
             u16(event + 26) < HEIGHT && clicks < 2) {
             ++clicks; /* Exact event type excludes SendEvent's high bit. */
-            if (clicks == 1 && !draw(d, clicks)) return 108;
+            if (clicks == 1) {
+#ifdef MOSAIC_INPUT_DIAGNOSTICS
+                INPUT_MARKER("JNOX INPUT MOSAIC_ACCEPTED\n");
+#endif
+                if (!draw(d, clicks)) return 108;
+#ifdef MOSAIC_INPUT_DIAGNOSTICS
+                INPUT_MARKER("JNOX INPUT MOSAIC_DRAW_SENT\n");
+#endif
+            }
             if (clicks == 2 && !window_request(d, DESTROY_WINDOW)) return 109;
         }
         if (event[0] == DESTROY_NOTIFY && u32(event + 8) == d->window)

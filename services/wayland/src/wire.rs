@@ -129,6 +129,8 @@ struct Focus {
 static NEXT_FOCUS: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(1);
 
 pub struct Out {
+    #[cfg(feature = "input-diagnostics")]
+    press_end: Option<usize>,
     focus: [Focus; 64],
     focuses: usize,
     bytes: [u8; 8192],
@@ -139,6 +141,8 @@ pub struct Out {
 impl Out {
     pub const fn new() -> Self {
         Self {
+            #[cfg(feature = "input-diagnostics")]
+            press_end: None,
             focus: [Focus { start: 0, end: 0, ticket: 0 }; 64],
             focuses: 0,
             bytes: [0; 8192],
@@ -207,6 +211,11 @@ impl Out {
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
+    #[cfg(feature = "input-diagnostics")]
+    pub fn mark_press(&mut self) {
+        self.press_end = Some(self.len);
+        crate::input_trace::line(b"JNOX INPUT ENQUEUED\n");
+    }
     pub fn flush(&mut self, sock: i32, peer: Option<u64>) -> Result<bool, i32> {
         let limit = self.send_limit(peer);
         if limit == 0 {
@@ -223,6 +232,15 @@ impl Out {
         let sent = platform::send(sock, &self.bytes[..n], fd)?;
         if sent == 0 || sent > n {
             return Err(-32);
+        }
+        #[cfg(feature = "input-diagnostics")]
+        if let Some(end) = self.press_end {
+            self.press_end = if sent >= end {
+                crate::input_trace::line(b"JNOX INPUT FLUSHED\n");
+                None
+            } else {
+                Some(end - sent)
+            };
         }
         crate::observe::wire(sock, 2, &self.bytes[..sent], fd.as_slice());
         if let Some(fd) = fd {
@@ -245,6 +263,8 @@ impl Out {
         self.count = 0;
         self.focuses = 0;
         self.len = 0;
+        #[cfg(feature = "input-diagnostics")]
+        { self.press_end = None; }
     }
 }
 

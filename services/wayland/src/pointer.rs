@@ -2,6 +2,10 @@ use crate::{client::{serial, Client}, platform, Scene, POS};
 
 #[derive(Default)]
 pub struct Pointer {
+    #[cfg(feature = "input-diagnostics")]
+    saw_raw_press: bool,
+    #[cfg(feature = "input-diagnostics")]
+    routed_press: bool,
     pub available: bool,
     position: (Option<i32>, Option<i32>),
     pending: (Option<i32>, Option<i32>),
@@ -103,6 +107,11 @@ impl Pointer {
                 (3, 0) => self.pending.0 = Some(value.min(319) as i32),
                 (3, 1) => self.pending.1 = Some(value.min(239) as i32),
                 (1, 272) if value <= 1 => {
+                    #[cfg(feature = "input-diagnostics")]
+                    if value == 1 && !self.saw_raw_press {
+                        self.saw_raw_press = true;
+                        crate::input_trace::line(b"JNOX INPUT TABLET_PRESS\n");
+                    }
                     if self.count == self.buttons.len() { self.lost(scene, clients, time); break; }
                     self.buttons[self.count] = value == 1;
                     self.count += 1;
@@ -113,11 +122,34 @@ impl Pointer {
                     for i in 0..self.count {
                         let pressed = self.buttons[i];
                         if self.held == pressed { continue; }
-                        if let Some((slot, _, _)) = self.target(scene, clients) {
+                        let target = self.target(scene, clients);
+                        #[cfg(feature = "input-diagnostics")]
+                        let trace = pressed && !self.routed_press;
+                        #[cfg(feature = "input-diagnostics")]
+                        if trace {
+                            self.routed_press = true;
+                            if target.is_none() { crate::input_trace::line(b"JNOX INPUT TARGET_NONE\n"); }
+                        }
+                        if let Some((slot, _, _)) = target {
                             let c = &mut clients[slot];
+                            #[cfg(feature = "input-diagnostics")]
+                            let bindings = if trace {
+                                crate::input_trace::line(match &c.surface.app_id[..c.surface.app_len] {
+                                    b"org.freedesktop.Xwayland" => b"JNOX INPUT TARGET_XWL\n",
+                                    b"org.jnox.Tiles" => b"JNOX INPUT TARGET_TILES\n",
+                                    _ => b"JNOX INPUT TARGET_OTHER\n",
+                                });
+                                let count = c.pointer_bindings();
+                                crate::input_trace::bindings(count);
+                                count
+                            } else { 0 };
                             if pressed { self.grab = Some((slot, c.surface_generation)); }
-                            if let Err(e) = c.pointer_event(3, &[serial(&mut scene.serial), time, 272, u32::from(pressed)]) {
-                                c.fault(e, time);
+                            match c.pointer_event(3, &[serial(&mut scene.serial), time, 272, u32::from(pressed)]) {
+                                Err(e) => c.fault(e, time),
+                                Ok(()) => {
+                                    #[cfg(feature = "input-diagnostics")]
+                                    if bindings > 0 { c.out.mark_press(); }
+                                }
                             }
                         }
                         self.held = pressed;
