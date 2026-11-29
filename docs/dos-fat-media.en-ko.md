@@ -9,3 +9,25 @@ Select the format by data-cluster count derived from the BIOS parameter block. R
 Verify a real standard-formatted image of each type. Exercise root, nested and empty files, EOF, a protected file, an update crossing a sector boundary, a subsequent cold read, and malformed media. Compare the full disk before and after using external tools. Cover the FAT12 packed-entry boundary explicitly. Record the exact virtual profile and distinguish the host tests and guest results.
 
 패키지에서 형식과 쓰기 권한을 정한다. 앱은 8.3 경로로 파일 서비스에 요청한다. BPB로 계산한 데이터 클러스터 수와 요청한 형식이 일치해야 한다. 고정 루트 디렉터리와 체인형 하위 디렉터리를 구분하고 FAT12의 섹터 경계에 걸친 항목도 해석한다. 기존 파일 범위만 수정하며 플러시 뒤에 성공을 반환한다. 두 형식 각각에서 표준 도구로 만든 디스크를 부팅해 권한·손상 거부·콜드 읽기와 이웃 바이트 보존을 독립적으로 확인한다.
+
+## Native app and guest trials / 앱과 게스트 시험
+
+Enable the `media-fs` feature of the Rust SDK. Place the example app in slot 0, the file service in slot 1 and grant IPC route `0:1`. Give slot 1 the block write grant for an update, or the block read grant for a read-only profile. The deadline is absolute monotonic time in nanoseconds. Both formats use the same path and SDK operations. [SDK](../sdk/native-aarch64/rust/src/media_fs.rs) · [Service](../services/media-fs/src/main.rs)
+
+```rust
+use jnox_native::media_fs::Client;
+
+fn overwrite(deadline_ns: u64, data: &[u8; 43]) -> Result<usize, i64> {
+    Client::new(1, deadline_ns).write_at(b"/media/DOCS/HELLO.BIN", 509, data)
+}
+```
+
+Run these commands from the source root with the [standard media toolchain](removable-media-writes.en-ko.md). Each invocation creates its own trial images. Use the format name as the service argument for reading and prefix it with `rw-` for writing. 슬롯 1에만 블록 권한을 주고 앱은 IPC로 접근한다. 아래 명령은 형식별로 새 시험 디스크를 만들고, 앱이 파일 내용을 바꾼 뒤 같은 디스크를 새 게스트에서 확인한다.
+
+```sh
+run=$(mktemp -d)
+for fmt in fat12 fat16; do
+    python3 verification/native-media/verify.py "$run/read-$fmt" --format "$fmt"
+    python3 verification/native-media/verify_writes.py "$run/write-$fmt" --format "$fmt"
+done
+```

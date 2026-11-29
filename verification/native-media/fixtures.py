@@ -3,12 +3,15 @@ import hashlib
 from importlib.metadata import version
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 
 
-FORMATS = ("fat32", "exfat", "ext4")
+DOS_FORMATS = ("fat12", "fat16")
+FAT_FORMATS = (*DOS_FORMATS, "fat32")
+FORMATS = ("fat32", "exfat", "ext4", *DOS_FORMATS)
 IMAGE_BYTES = 64 * 1024 * 1024
 
 
@@ -22,6 +25,48 @@ def digest(path):
         for data in iter(lambda: source.read(1024 * 1024), b""):
             h.update(data)
     return h.hexdigest()
+
+
+def dos_mapping(image, fmt):
+    """Derive the data area from the BPB and the file's allocation from mtools."""
+    with image.open("rb") as disk:
+        boot = disk.read(512)
+    def word(offset, size=2):
+        return int.from_bytes(boot[offset:offset + size], "little")
+    sector, cluster, reserved, fats = word(11), word(13, 1), word(14), word(16, 1)
+    entries, fat_sectors = word(17), word(22)
+    if sector != 512 or cluster != 1 or not entries or not fat_sectors:
+        raise ValueError("unexpected sector, cluster or fixed root geometry")
+    total = word(19) or word(32, 4)
+    if total * sector != image.stat().st_size:
+        raise ValueError("BPB sector count differs from the private volume size")
+    data_lba = reserved + fats * fat_sectors + (entries * 32 + sector - 1) // sector
+    count = (total - data_lba) // cluster
+    if not (1 <= count < 4085 if fmt == "fat12" else 4085 <= count < 65525):
+        raise ValueError(f"{fmt}: unexpected data cluster count {count}")
+    allocation = subprocess.check_output(["mshowfat", "-i", str(image), "::DOCS/HELLO.BIN"], text=True).strip()
+    chain = []
+    for start, end in re.findall(r"<(\d+)(?:-(\d+))?>", allocation):
+        chain.extend(range(int(start), int(end or start) + 1))
+    if len(chain) < 2 or len(set(chain)) != len(chain) or any(n < 2 or n >= count + 2 for n in chain):
+        raise ValueError(f"invalid mshowfat cluster list: {allocation}")
+    receipt = {"data_start_lba": data_lba, "data_clusters": count, "root_entries": entries,
+               "mshowfat": allocation, "file_sector_lbas": [data_lba + (c - 2) * cluster for c in chain[:2]]}
+    if fmt == "fat12":
+        # The packed odd entry begins in byte 511 and ends in byte 512.
+        if 341 not in chain[:-1]:
+            raise ValueError(f"missing live FAT12 cluster 341 link: {allocation}")
+        successor = chain[chain.index(341) + 1]
+        with image.open("rb") as disk:
+            for mirror in range(fats):
+                disk.seek((reserved + mirror * fat_sectors) * sector + 511)
+                entry = disk.read(2)
+                if len(entry) != 2 or int.from_bytes(entry, "little") >> 4 != successor:
+                    raise ValueError("packed FAT12 entry disagrees with mshowfat")
+        receipt["packed_link_cluster"] = 341
+        receipt["packed_link_byte_offset"] = 511
+        receipt["packed_link_successor"] = successor
+    return receipt
 
 
 def exfat_files(image, directory, writable):
@@ -53,22 +98,37 @@ def populate(out, fmt, source):
     out.mkdir()
     image = out / (fmt + ".raw")
     with image.open("xb") as target:
-        target.truncate(IMAGE_BYTES)
+        target.truncate({"fat12": 1440 * 1024, "fat16": 16 * 1024 * 1024}.get(fmt, IMAGE_BYTES))
     nested = Path("DOCS") / "HELLO.BIN"
     output = out / "host-readback.bin"
     empty = out / "host-empty.bin"
     root_file = out / "host-root.bin"
-    if fmt == "fat32":
-        run("mkfs.fat", "-F", "32", "-s", "1", image)
+    extra = {}
+    if fmt in FAT_FORMATS:
+        run("mkfs.fat", "-F", fmt[3:], "-s", "1", image)
         run("mmd", "-i", image, "::DOCS")
+        if fmt == "fat12":
+            # DOCS consumes cluster 2. Temporarily occupy clusters 3..340.
+            pad = out / "allocation-pad.bin"
+            with pad.open("xb") as filler:
+                filler.truncate(338 * 512)
+            run("mcopy", "-i", image, pad, "::PAD.TMP")
         run("mcopy", "-i", image, source / nested, "::DOCS/HELLO.BIN")
         run("mcopy", "-i", image, source / "ROOT.BIN", "::ROOT.BIN")
         run("mcopy", "-i", image, source / "EMPTY.BIN", "::EMPTY.BIN")
+        tools = [f"mkfs.fat -F {fmt[3:]} -s 1", "mmd", "mcopy"]
+        if fmt == "fat12":
+            run("mdel", "-i", image, "::PAD.TMP")
+            tools.append("mdel")
+        if fmt in DOS_FORMATS:
+            run("mattrib", "-i", image, "+r", "::ROOT.BIN")
+            extra["dos_geometry"] = dos_mapping(image, fmt)
+            tools.extend(["mattrib +r ::ROOT.BIN", "mshowfat"])
         run("fsck.fat", "-n", image)
         run("mcopy", "-i", image, "::DOCS/HELLO.BIN", output)
         run("mcopy", "-i", image, "::ROOT.BIN", root_file)
         run("mcopy", "-i", image, "::EMPTY.BIN", empty)
-        tools = ["mkfs.fat -F 32 -s 1", "mmd", "mcopy", "fsck.fat -n", "mcopy"]
+        tools.extend(["fsck.fat -n", "mcopy"])
     elif fmt == "exfat":
         run("mkfs.exfat", "-c", "4096", image)
         run(sys.executable, __file__, "populate", image, source)
@@ -93,7 +153,7 @@ def populate(out, fmt, source):
         raise ValueError(f"{fmt}: external reader disagrees with host input")
     return image, {"host_tools": tools, "bytes": image.stat().st_size, "sha256": digest(image),
                    "host_payload_sha256": digest(output), "host_root_sha256": digest(root_file),
-                   "host_empty_bytes": empty.stat().st_size}
+                   "host_empty_bytes": empty.stat().st_size, **extra}
 
 
 def corrupt_copy(image, out, fmt):
@@ -108,7 +168,7 @@ def corrupt_copy(image, out, fmt):
                 dst.seek(-1, os.SEEK_CUR)
                 dst.write(bytes([first[0] ^ 1]))
         else:
-            dst.seek(510 if fmt == "fat32" else 1024 + 56)
+            dst.seek(510 if fmt in FAT_FORMATS else 1024 + 56)
             dst.write(b"\0\0")
 
 

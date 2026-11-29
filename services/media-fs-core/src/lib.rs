@@ -32,11 +32,13 @@ impl<D: Disk> Disk for BoundedDisk<'_, D> {
     }
 }
 
-pub enum Format { Fat32, Exfat, Ext4 }
+pub enum Format { Fat12, Fat16, Fat32, Exfat, Ext4 }
 
 impl Format {
     pub fn from_name(name: &[u8]) -> Result<Self, i64> {
         match name {
+            b"fat12" => Ok(Self::Fat12),
+            b"fat16" => Ok(Self::Fat16),
             b"fat32" => Ok(Self::Fat32),
             b"exfat" => Ok(Self::Exfat),
             b"ext4" => Ok(Self::Ext4),
@@ -45,7 +47,7 @@ impl Format {
     }
 }
 
-enum Backend { Fat(fat32::Fat32), Exfat(exfat::Exfat), Ext4(ext4::Ext4) }
+enum Backend { Fat(fat32::Fat), Exfat(exfat::Exfat), Ext4(ext4::Ext4) }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Access { ReadOnly, Writable, Uncertain }
@@ -85,7 +87,9 @@ impl<D: Disk> Media<D> {
     fn open(mut device: D, format: Format, access: Access) -> Result<Self, i64> {
         let mut disk = BoundedDisk { device: &mut device, remaining: MAX_READS_PER_REQUEST };
         let backend = match format {
-            Format::Fat32 => Backend::Fat(fat32::Fat32::mount(&mut disk)?),
+            Format::Fat12 => Backend::Fat(fat32::Fat::mount_as(&mut disk, fat32::FatKind::Fat12)?),
+            Format::Fat16 => Backend::Fat(fat32::Fat::mount_as(&mut disk, fat32::FatKind::Fat16)?),
+            Format::Fat32 => Backend::Fat(fat32::Fat::mount_as(&mut disk, fat32::FatKind::Fat32)?),
             Format::Exfat => Backend::Exfat(exfat::Exfat::mount(&mut disk)?),
             Format::Ext4 => Backend::Ext4(ext4::Ext4::mount(&mut disk)?),
         };

@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "dos_fat_tests.rs"]
+mod dos;
+
 const FAT: u64 = 32;
 const DATA: u64 = FAT + 2 * 512;
 const SECTORS: u64 = DATA + 65_525;
