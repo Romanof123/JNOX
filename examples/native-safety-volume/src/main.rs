@@ -80,7 +80,10 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     let role = unsafe { *argv.add(1) };
     if role.is_null() { return 121; }
     let Some(len) = (0..=7).find(|&i| unsafe { *role.add(i) } == 0) else { return 121; };
-    match run(unsafe { core::slice::from_raw_parts(role, len) }) {
+    let mode = unsafe { core::slice::from_raw_parts(role, len) };
+    // The resident broker keeps running, so the kernel's final all-slots-exited
+    // report is not a terminal marker for this workload.
+    match run(mode).and_then(|()| report(format_args!("SAFE COMPLETE 120"))) {
         Ok(()) => 120,
         Err(error) => { let _ = report(format_args!("SAFE UNEXPECTED {error}")); 121 }
     }

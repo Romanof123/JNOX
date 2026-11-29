@@ -91,10 +91,19 @@ def guest_lines(uart, mode):
     exits = [line for line in lines if line.startswith(b"NATIVE EL0 EXIT PID ")]
     if exits and exits != [b"NATIVE EL0 EXIT PID 0 120"]:
         raise ValueError(f"unexpected native process exit in {mode}: {exits!r}")
-    return [line.decode("ascii") for line in lines if line.startswith(b"SAFE ")], bool(exits)
+    rows = [line.decode("ascii") for line in lines if line.startswith(b"SAFE ")]
+    if any(row.startswith("SAFE UNEXPECTED ") for row in rows):
+        raise ValueError(f"{mode} client reported an unexpected result: {rows!r}")
+    return rows
 
 
 def verify_rows(rows, mode, generation=None, contents=None):
+    # The broker stays resident. The kernel's full-package exit summary may
+    # never be printed. This is the client's last checked userspace action.
+    if mode != "cut" and rows and rows[-1] == "SAFE COMPLETE 120":
+        rows = rows[:-1]
+    elif mode not in ("cut", "replace"):
+        raise ValueError("missing client completion marker")
     expected = ["SAFE RAW -13"]
     if mode != "corrupt":
         expected.append("SAFE NAME -2")
@@ -176,12 +185,12 @@ def boot(qemu, kernel, directory, disk, mode, writable, io_counts,
                             raise ValueError("device counters nonzero before guest execution")
                         request(stream, "cont")
                         while proc.poll() is None and time.monotonic() < deadline:
-                            rows, exited = guest_lines(uart, mode)
+                            rows = guest_lines(uart, mode)
                             if mode == "cut" and "SAFE CUT DATA_FLUSHED" in rows:
                                 break
                             if mode == "replace" and f"SAFE ACK {generation}" in rows:
                                 break
-                            if exited:
+                            if "SAFE COMPLETE 120" in rows:
                                 break
                             time.sleep(.01)
                         else:
