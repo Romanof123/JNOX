@@ -2,6 +2,8 @@
 
 CAP-007 · REQ-010/011/014 · [Three-format write acceptance #487](https://github.com/Romanof123/JNOX/issues/487) · [Read-only profiles](removable-media.en-ko.md) · [File creation and allocation #488](https://github.com/Romanof123/JNOX/issues/488)
 
+For native DOS-media updates on FAT12 and FAT16, see the [package, app and trial instructions / DOS 매체 쓰기와 시험](dos-fat-media.en-ko.md).
+
 ## Existing-file updates / 기존 파일 수정
 
 The packaged service may open one explicitly writable FAT32, exFAT or ext4 volume. Only that service owns the block device. The initial write operation changes bytes inside an existing, allocated regular file. Each request carries an absolute path, a byte offset and up to 512 bytes. It can span two physical sectors. The client receives a byte count after all requested sector writes and the device flush complete. A failed completion may leave some or all bytes on disk. Close the uncertain mount and check the file on a fresh mount before deciding how to recover.

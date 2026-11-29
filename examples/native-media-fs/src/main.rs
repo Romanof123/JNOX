@@ -105,6 +105,10 @@ fn write_fixture(client: &mut Client, mode: &[u8]) -> Result<(), i64> {
     if n != bytes.len() || observed == bytes { return Err(-5); }
     if client.write_at(FILE, size - 1, &bytes) != Err(-27) { return Err(-5); }
     report(format_args!("MEDIA WRITE GROW -27"))?;
+    if mode == b"doswrite" {
+        if client.write_at(b"/media/ROOT.BIN", 0, &bytes[..1]) != Err(-13) { return Err(-5); }
+        report(format_args!("MEDIA WRITE PROTECTED -13"))?;
+    }
     if client.write_at(FILE, 509, &bytes)? != bytes.len() { return Err(-5); }
     report(format_args!("MEDIA WRITE 509 43"))?;
     if client.read_at(FILE, 509, &mut observed)? != (size, bytes.len()) || observed != bytes {
@@ -122,7 +126,7 @@ fn run(mode: &[u8]) -> Result<(), i64> {
     let mut client = Client::new(1, u64::MAX);
     match mode {
         b"read" => read_fixture(&mut client)?,
-        b"write" | b"noflush" | b"flusherr" => write_fixture(&mut client, mode)?,
+        b"write" | b"doswrite" | b"noflush" | b"flusherr" => write_fixture(&mut client, mode)?,
         b"reject" => {
             let mut sentinel = [0xa5; 512];
             let error = client.read_at(FILE, 0, &mut sentinel).err().ok_or(-5i64)?;

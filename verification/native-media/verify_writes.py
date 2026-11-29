@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-from fixtures import FORMATS, digest, populate, run
+from fixtures import DOS_FORMATS, FAT_FORMATS, FORMATS, digest, populate, run
 import verify as readgate
 from qemu_capture import request
 from write_runner import writable_device, open_regular
@@ -66,7 +66,7 @@ def external_read(directory, fmt, image, nested, root):
     directory.mkdir()
     files = (("/DOCS/HELLO.BIN", "host-readback.bin", nested),
              ("/EMPTY.BIN", "host-empty.bin", b""), ("/ROOT.BIN", "host-root.bin", root))
-    if fmt == "fat32":
+    if fmt in FAT_FORMATS:
         run("fsck.fat", "-n", image)
         for name, output, _ in files:
             run("mcopy", "-i", image, "::" + name, directory / output)
@@ -101,13 +101,15 @@ def backend(disk, mode):
     return args
 
 
-def check_writer(rows, mode, patch):
+def check_writer(rows, mode, patch, *, protected=False):
     wanted = {
         "write": ["MEDIA WRITE MISSING -2", "MEDIA WRITE GROW -27", "MEDIA WRITE 509 43",
                   "MEDIA WRITE READBACK 509 " + patch.hex()],
         "noflush": ["MEDIA NOFLUSH -95"],
         "flusherr": ["MEDIA FLUSHERR -5", "MEDIA QUARANTINE -5 -5"],
     }[mode]
+    if mode == "write" and protected:
+        wanted.insert(2, "MEDIA WRITE PROTECTED -13")
     if rows != ["MEDIA RAW -13", *wanted, "MEDIA COMPLETE 120"]:
         raise ValueError(f"{mode}: missing or unexpected writer receipts {rows!r}")
 
@@ -121,7 +123,7 @@ def write_stats(stream):
              "failed_rd_operations", "failed_wr_operations", "failed_flush_operations")}
 
 
-def capture_writer(out, qemu, kernel, disk, mode, patch):
+def capture_writer(out, qemu, kernel, disk, mode, patch, *, protected):
     out.mkdir()
     uart = out / "uart.bin"
     with tempfile.TemporaryDirectory(prefix="jnox-media-write-qmp-") as tmp, ExitStack() as stack:
@@ -158,7 +160,7 @@ def capture_writer(out, qemu, kernel, disk, mode, patch):
             else:
                 raise TimeoutError(f"{mode}: writer did not finish")
             rows = [ln.decode("ascii") for ln in lines if ln.startswith(b"MEDIA ")]
-            check_writer(rows, mode, patch)
+            check_writer(rows, mode, patch, protected=protected)
             stats = write_stats(stream)
             observed = tuple(stats[k] for k in ("wr_operations", "wr_bytes", "flush_operations", "failed_flush_operations"))
             expected = {"write": (2, 1024, 1, 0), "noflush": (0, 0, 0, 0), "flusherr": (2, 1024, 0, 1)}[mode]
@@ -176,8 +178,9 @@ def capture_writer(out, qemu, kernel, disk, mode, patch):
 
 def package(out, mode, fmt, env):
     dest = out / f"package-{fmt}-{mode}"
+    app_mode = "doswrite" if mode == "write" and fmt in DOS_FORMATS else mode
     run(sys.executable, "tools/build_native_el0.py", "--board", "virt", "--policy", "fifo",
-        "--elf", out / "client.elf", "--arg", mode, "--priority", "7", "--peer-elf", out / "service.elf",
+        "--elf", out / "client.elf", "--arg", app_mode, "--priority", "7", "--peer-elf", out / "service.elf",
         "--peer-arg", "rw-" + fmt, "--peer-priority", "6", "--ipc-route", "0:1",
         "--block-write-owner", "1", "--console-write", "0", "--out", dest, cwd=readgate.ROOT, env=env)
     return dest / "kernel.elf"
@@ -223,12 +226,15 @@ def main():
         before, fmt_result = populate(directory, fmt, source)
         after = directory / "expected.raw"
         fmt_result["host_sector_lbas"] = disk_oracle(before, after, old, patch)
+        if fmt in DOS_FORMATS and fmt_result["host_sector_lbas"] != fmt_result["dos_geometry"]["file_sector_lbas"]:
+            raise ValueError(f"{fmt}: BPB and mshowfat disagree with unique source sector positions")
         fmt_result["expected_disk_sha256"] = digest(after)
         for mode in ("write", "noflush", "flusherr"):
             disk = directory / (mode + ".raw")
             private_copy(before, disk)
             ident = disk.stat()
-            receipt = capture_writer(directory / (mode + "-vm"), qemu, package(out, mode, fmt, env), disk, mode, patch)
+            receipt = capture_writer(directory / (mode + "-vm"), qemu, package(out, mode, fmt, env),
+                                     disk, mode, patch, protected=fmt in DOS_FORMATS)
             # Both data writes completed prior to the injected FLUSH error. The
             # VM-backed file can contain the successor despite the denied ACK.
             # Under this QEMU backend, read back the actual postimage separately.

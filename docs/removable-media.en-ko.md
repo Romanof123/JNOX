@@ -2,6 +2,8 @@
 
 CAP-007 · REQ-010/011/014 · [Media interoperability #485](https://github.com/Romanof123/JNOX/issues/485) · [Filesystem plan](filesystem-plan.en.md) · [한국어 계획](filesystem-plan.md)
 
+For DOS disks with a fixed root directory, see the [FAT12 and FAT16 profile / DOS FAT12·FAT16 개발 가이드](dos-fat-media.en-ko.md).
+
 ## Package contract / 패키지 계약
 
 The native safety volume serves configuration files under `/safe`. The removable-media service reads an external volume under `/media`. The package chooses one filesystem and one read-only disk for the media service. This reference uses a volume starting at sector zero on a disposable AArch64 virt device with 512-byte sectors. A native app requests a file by pathname and offset over IPC. Only the service has the raw block grant. The service must reject writes, missing names, traversal, unsupported features and invalid disk references before returning unverified bytes. No mount operation repairs or formats media.

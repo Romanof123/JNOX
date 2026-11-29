@@ -40,6 +40,15 @@ class OverwriteOracle(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_writer(broken, "flusherr", bytes(range(43)))
 
+    def test_dos_writer_must_exercise_protected_file(self):
+        patch = bytes(range(43))
+        rows = ["MEDIA RAW -13", "MEDIA WRITE MISSING -2", "MEDIA WRITE GROW -27",
+                "MEDIA WRITE PROTECTED -13", "MEDIA WRITE 509 43",
+                "MEDIA WRITE READBACK 509 " + patch.hex(), "MEDIA COMPLETE 120"]
+        check_writer(rows, "write", patch, protected=True)
+        with self.assertRaises(ValueError):
+            check_writer(rows[:3] + rows[4:], "write", patch, protected=True)
+
 
 if __name__ == "__main__":
     unittest.main()
