@@ -1,0 +1,197 @@
+{
+  "fat32": {
+    "external_reader": "7-Zip 25.01",
+    "independent_extraction": {
+      "nested": {
+        "bytes": 4113,
+        "sha256": "b304130dc2471bd14125e362ad2f2a9aedfd2a9527bbd01ffa1831f485484b30"
+      },
+      "root": {
+        "bytes": 19,
+        "sha256": "4cbe704ca02d2217e6fa714c5aa3ef6bdd0a752d89e07e97d4a6f9c91e06f0df"
+      },
+      "empty": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "boots": {
+      "positive": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "ed94336ccf104191846bc7a207b2e32437f2a5b6181e1638c73f96812054ca0a",
+        "uart_sha256": "59c5d354ed1ec32d153cc3bcd5143576b04f18ba04a1208c70ef19bc84f663a6",
+        "kernel_sha256": "15148b50caf6dc55fdfc5ba93facc4e4eaea296dc4cd0e9bf801432b8ec1ca6e",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 19",
+          "MEDIA FILE 4113",
+          "MEDIA EOF 4113 0",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 310,
+          "rd_bytes": 158720,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      },
+      "rejected": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "405d266544bbe2762d4c4b389289531178d86479b4f7e2d67a65214554ba501a",
+        "uart_sha256": "fa9bd8ffe16a74d3cf3ea79dce7ba62be82f1c6eb7b75e7566fff41dcfcb4cc2",
+        "kernel_sha256": "4ef825bdc7aa801d51ae1e187e1e808a66aaacdec396d931f65262546f4db5ff",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 1,
+          "rd_bytes": 512,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      }
+    }
+  },
+  "exfat": {
+    "external_reader": "Sleuth Kit fls/icat 4.11.1",
+    "independent_extraction": {
+      "nested": {
+        "bytes": 4130,
+        "sha256": "e60c1fa1665663973130dd03e74988d375bfebc2a256430a62ef656b2b175c7a"
+      },
+      "root": {
+        "bytes": 20,
+        "sha256": "f821f6c1600d1db6543f021b5f1451fbd8837cf2e5836ef3d7154d726ad7e594"
+      },
+      "empty": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "boots": {
+      "positive": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "42eab05db2896c4038df4b71523abe64de2c6ffaf72196aef262cdf7eddaeda2",
+        "uart_sha256": "bd237bc201710715bee412e485450d416de8ea58ca8d7a11801b3021530ec1e6",
+        "kernel_sha256": "ef519ccd983ec1e04deb1607745e17960dc9ef9913a592060a434a053a08880d",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 20",
+          "MEDIA FILE 4130",
+          "MEDIA EOF 4130 0",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 115,
+          "rd_bytes": 58880,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      },
+      "rejected": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "0f49ae77c420fc5de5bc42c936e6422eeb7e161708c1f45b640d10b97a3bb9d5",
+        "uart_sha256": "fa9bd8ffe16a74d3cf3ea79dce7ba62be82f1c6eb7b75e7566fff41dcfcb4cc2",
+        "kernel_sha256": "17d55e498763a66f58a1579096be199e1f8dbabd4072ca282006555c96313c5b",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 12,
+          "rd_bytes": 6144,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      }
+    }
+  },
+  "ext4": {
+    "external_reader": "7-Zip 25.01",
+    "independent_extraction": {
+      "nested": {
+        "bytes": 4147,
+        "sha256": "d25cdbd4f68537a685a231819107e1a61672abcd26848a6d68827ccc05fad47a"
+      },
+      "root": {
+        "bytes": 21,
+        "sha256": "4b9a94659bdec89266bcb22d26605297d0c52f0d4f42a79a998bbe042f5f4804"
+      },
+      "empty": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "boots": {
+      "positive": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "aa94d57cf0e7d78decde6599130a914467045264503e0fa255aefb77aa19c218",
+        "uart_sha256": "a1355f57e30756dd094119ee3f95713d06b5b9cccc30473a0ca49d4eb82443dc",
+        "kernel_sha256": "8d18a2cc4b30b1ddd544018ca6902688caf85a8d3dce8c19b77858600e43c494",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 21",
+          "MEDIA FILE 4147",
+          "MEDIA EOF 4147 0",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 251,
+          "rd_bytes": 128512,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      },
+      "rejected": {
+        "image_bytes": 67108864,
+        "whole_image_sha256": "f3a130c227abc5f9c117e5fcfa5d7a96267c35dc9743ef1a2591d7ccd8ae3a17",
+        "uart_sha256": "fa9bd8ffe16a74d3cf3ea79dce7ba62be82f1c6eb7b75e7566fff41dcfcb4cc2",
+        "kernel_sha256": "34ae412a233c9802703249172ccd7fa478c14614359c032ccf442ab8f423ad8b",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ],
+        "qmp": {
+          "rd_operations": 1,
+          "rd_bytes": 512,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        }
+      }
+    }
+  }
+}

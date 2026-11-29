@@ -2,6 +2,8 @@
 
 On source `4e27561f8edabc3fc18d4b169abf4e44e3193a7f`, the first integrated six-boot run passed on single-core Cortex-A72 QEMU virt 6.2.0. The ordinary Rust client and EL0 file service had distinct executables. The package gave only service slot 1 the read-only block grant. Each externally formatted, checked image contained 67,108,864 bytes. [Issue #485](https://github.com/Romanof123/JNOX/issues/485) · [Per-boot measurements and exact tool profiles](receipts.json) · [Runner](../../verify.py)
 
+The recorded local measurement commit and public reproduction commit `eca714c0fd93471544ab99168abc295152cc51ce` both reference Git tree `34f543ff297ebbe9647fbc8bb7daf55fe0f3b8d4`. 공개 커밋에서 개발 측정과 동일한 소스 트리를 재현할 수 있다. [Public source commit](https://github.com/Romanof123/JNOX/commit/eca714c0fd93471544ab99168abc295152cc51ce)
+
 | Format | Independent host utilities | Reads on valid media | Reads after damaged metadata |
 | --- | --- | ---: | ---: |
 | FAT32 | mkfs.fat, mtools, fsck.fat | 822 | 1 |
