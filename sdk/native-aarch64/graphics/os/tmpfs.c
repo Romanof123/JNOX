@@ -39,6 +39,10 @@ mode_t umask(mode_t mode)
 }
 int open(const char *path, int flags, ...)
 {
+#ifdef JNOX_PACKAGED_ROOT
+    /* Both backends contain only regular files and directories. */
+    flags &= ~O_NOFOLLOW;
+#endif
     switch (flags & O_ACCMODE) {
     case O_RDONLY: case O_WRONLY: case O_RDWR: break;
     default: return complete(-22);
@@ -140,16 +144,31 @@ static long metadata(int op, int fd, const char *path, struct stat *result)
     long n = op == FSTAT ? 0 : path_len(path);
     if (n < 0) return n;
     unsigned char wire[STAT_BYTES];
-    long rc = exchange(op, fd, 0, 0, path, n, wire, sizeof wire);
+    unsigned query = 0;
+#ifdef JNOX_PACKAGED_ROOT
+    query = 1; /* Ask for the backend of the resolved inode. */
+#endif
+    long rc = exchange(op, fd, query, 0, path, n, wire, sizeof wire);
     if (rc < 0) return rc;
+#ifdef JNOX_PACKAGED_ROOT
+    if (rc > 3) return -5;
+    int image = (rc & 2) != 0;
+    rc &= 1;
+#else
     if (rc > 1) return -5;
+#endif
     uint32_t ino, size; uint16_t mode, links;
     memcpy(&ino, wire, 4); memcpy(&mode, wire+4, 2); memcpy(&links, wire+6, 2); memcpy(&size, wire+8, 4);
     struct stat s = {0};
     s.st_dev = 1; s.st_mode = mode; s.st_nlink = links; s.st_size = size; s.st_ino = ino;
     if ((uint32_t)s.st_ino != ino) return -75;
     s.st_uid = rc == 1 ? 0 : getuid(); s.st_gid = rc == 1 ? 0 : getgid(); s.st_blksize = 64;
+#ifdef JNOX_PACKAGED_ROOT
+    s.st_dev = image ? 2 : 1;
+    if (S_ISREG(mode)) s.st_blocks = image ? (size + 511) / 512 : 2;
+#else
     s.st_blocks = S_ISREG(mode) ? 2 : 0; /* Fixed 1024-byte data slot, in 512-byte units. */
+#endif
     struct timespec *times[] = {&s.st_atim, &s.st_mtim, &s.st_ctim};
     for (unsigned i = 0; i < 3; ++i) {
         int64_t sec; uint32_t micros;

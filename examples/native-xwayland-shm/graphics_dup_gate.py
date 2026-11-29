@@ -16,6 +16,7 @@ tmpfs_modes = {
     "--tmpfs-rw": "rw", "--tmpfs-ro": "ro", "--tmpfs-unset": "unset",
     "--tmpfs-paths": "rw", "--tmpfs-paths-ro": "ro",
     "--tmpfs-roles": "x11-writer", "--tmpfs-cold": "cold",
+    "--tmpfs-packaged-root": "copy",
 }
 if mode and (len(mode) != 1 or mode[0] not in {
         "--seals", "--clockres", "--interfaces", "--signals", "--signal-default",
@@ -30,7 +31,8 @@ manifest = json.loads((runtime/"manifest.json").read_bytes())
 for name in ("libc.a", "libm.a"):
     if hashlib.sha256((prefix/"lib"/name).read_bytes()).hexdigest() != manifest["artifacts"]["target/lib/"+name]:
         raise ValueError("Picolibc graphics archive mismatch: "+name)
-subprocess.run([sys.executable,os_port/"install.py","--prefix",prefix],check=True)
+overlay_options = ["--packaged-root"] if mode == ["--tmpfs-packaged-root"] else []
+subprocess.run([sys.executable,os_port/"install.py","--prefix",prefix,*overlay_options],check=True)
 cross = configparser.ConfigParser(interpolation=None)
 cross.read(runtime/"jnox.ini")
 cc = ast.literal_eval(cross["binaries"]["c"])
@@ -76,6 +78,9 @@ if mode:
         paths = mode[0] in ("--tmpfs-paths", "--tmpfs-paths-ro")
         source = repo / "verification/xwayland/tmpfs" / ("pathops.c" if paths else "guest.c")
         expected = 89 if paths else 88
+        if selection == "copy":
+            source = repo / "verification/xwayland/tmpfs/packaged-root.c"
+            expected = 91
         grant = "ro" if selection == "ro" else "rw"
         package_options = ["--arg", selection, "--tmpfs", "0:" + grant]
         if selection != "unset":
@@ -103,22 +108,27 @@ package = out/"picolibc-package"
 broker = out/"broker.elf"
 peers = ["--peer-elf", broker, "--peer-arg", "1", "--peer-priority", "1",
          "--socket-service", "1", "--shared-fd", "--ipc-route", "0:1"]
-if mode == ["--tmpfs-roles"]:
+if mode in (["--tmpfs-roles"], ["--tmpfs-packaged-root"]):
     # The broker must answer the higher-priority writer before the reader can
     # open its file. Slot 2 has a real IPC route but no tmpfs grant.
-    peers = ["--peer-elf", elf, "--peer-arg", "x11-reader", "--peer-priority", "6",
-             "--peer-elf", elf, "--peer2-arg", "x11-denied", "--peer-priority", "5",
+    packaged = mode == ["--tmpfs-packaged-root"]
+    reader = out / "rust-reader.elf" if packaged else elf
+    peers = ["--peer-elf", reader, "--peer-arg", "romread" if packaged else "x11-reader", "--peer-priority", "6",
+             "--peer-elf", reader, "--peer2-arg", "romdeny" if packaged else "x11-denied", "--peer-priority", "5",
              "--peer-elf", broker, "--peer3-arg", "7", "--peer-priority", "8",
              "--display-service", "0", "--socket-service", "3", "--shared-fd",
              "--ipc-route", "0:3", "--ipc-route", "1:3", "--ipc-route", "2:3",
-             "--tmpfs", "1:ro", "--tmpfs-x11-dir", "0"]
+             "--tmpfs", "1:ro"]
+    peers += ["--console-write", "1"] if packaged else ["--tmpfs-x11-dir", "0"]
 subprocess.run([sys.executable, "tools/build_native_el0.py", "--board", "virt", "--policy", "fifo",
                 "--priority", "7", "--elf", elf, *peers, *package_options, "--out", package], check=True)
-if mode and mode[0] in ("--tmpfs-paths", "--tmpfs-paths-ro", "--tmpfs-roles", "--tmpfs-cold"):
+if mode and mode[0] in ("--tmpfs-paths", "--tmpfs-paths-ro", "--tmpfs-roles", "--tmpfs-cold", "--tmpfs-packaged-root"):
     from tmpfs_boot import capture
     roles = [(selection, expected), ("broker", 0)]
     if mode == ["--tmpfs-roles"]:
         roles = [("writer", 88), ("reader", 88), ("denied", 88), ("broker", 0)]
+    if mode == ["--tmpfs-packaged-root"]:
+        roles = [("C copy", 91), ("Rust reader", 90), ("ungranted Rust client", 90), ("broker", 0)]
     capture(qemu, package/"kernel.elf", elf, broker, out, mode[0], roles)
     sys.exit(0)
 uart = out/"picolibc-uart.bin"

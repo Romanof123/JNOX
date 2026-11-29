@@ -26,6 +26,9 @@ void jnox_graphics_errno(int code)
     case 9: errno = EBADF; break;
     case 13: errno = EACCES; break;
     case 17: errno = EEXIST; break;
+#ifdef JNOX_PACKAGED_ROOT
+    case 18: errno = EXDEV; break;
+#endif
     case 23: errno = ENFILE; break;
     case 24: errno = EMFILE; break;
     case 25: errno = ENOTTY; break;

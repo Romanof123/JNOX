@@ -6,6 +6,22 @@ use jnox_native::ipc;
 mod tree;
 use tree::{Object, Tree};
 
+mod image {
+    #[cfg(feature = "packaged-root")]
+    include!(concat!(env!("OUT_DIR"), "/namespace.rs"));
+    #[cfg(feature = "packaged-root")]
+    const BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/namespace.rom"));
+    #[cfg(not(feature = "packaged-root"))]
+    pub const ENTRIES: &[(&[u8], usize, usize)] = &[];
+    #[cfg(not(feature = "packaged-root"))]
+    const BYTES: &[u8] = &[];
+
+    pub fn data(index: usize) -> &'static [u8] {
+        let (_, offset, length) = ENTRIES[index];
+        &BYTES[offset..offset + length]
+    }
+}
+
 const FILES: usize = 4;
 const CAPACITY: usize = 1024;
 const FDS: usize = 8;
@@ -79,6 +95,7 @@ impl Fs {
         let object = match self.tree.object(raw) {
             Ok(object) => {
                 if flags & (CREATE | EXCL) == (CREATE | EXCL) { return Err(-17); }
+                if matches!(object, Object::Image(_)) && flags & (WRITE | TRUNC) != 0 { return Err(-30); }
                 let (_, bits, _, _, _) = self.metadata(object);
                 if matches!(object, Object::Dir(_)) && flags & (WRITE | TRUNC) != 0 { return Err(-21); }
                 if flags & READ != 0 && bits & 0o400 == 0 || flags & WRITE != 0 && bits & 0o200 == 0 {
@@ -119,7 +136,7 @@ impl Fs {
         }
         if op == 3 {
             let obj = self.tree.object(input)?;
-            return x.stat(self.metadata(obj), self.tree.system_owned(obj));
+            return x.stat(self.metadata(obj), self.tree.stat_flags(obj, flags));
         }
         let (slot, desc) = self.desc(id, fd)?;
         let d = self.open[desc];
@@ -130,19 +147,24 @@ impl Fs {
         if op == 16 { return Err(-95); } // RAM has no stable store or device flush.
         match op {
             4 => { self.handles[id][slot] = 0; self.reap(); Ok(0) }
-            5 => x.stat(self.metadata(d.object), self.tree.system_owned(d.object)),
+            5 => x.stat(self.metadata(d.object), self.tree.stat_flags(d.object, flags)),
             6 => {
-                let Object::File(i) = d.object else { return Err(-21) };
-                let f = &mut self.files[i];
                 if d.flags & READ == 0 { return Err(-9); }
-                let n = (arg as usize).min(PAYLOAD).min(f.size.saturating_sub(d.position as usize));
+                let pos = d.position as usize;
+                let data = match d.object {
+                    Object::File(i) => &self.files[i].data[..self.files[i].size],
+                    Object::Image(i) => image::data(i),
+                    Object::Dir(_) => return Err(-21),
+                };
+                let n = (arg as usize).min(PAYLOAD).min(data.len().saturating_sub(pos));
                 if n != 0 {
-                    let pos = d.position as usize;
-                    x.data[..n].copy_from_slice(&f.data[pos..pos+n]); f.times[0] = Stamp::now();
+                    x.data[..n].copy_from_slice(&data[pos..pos+n]);
+                    if let Object::File(i) = d.object { self.files[i].times[0] = Stamp::now(); }
                 }
                 x.reply = n; self.open[desc].position += n as i64; Ok(n as i64)
             }
             7 => {
+                if matches!(d.object, Object::Image(_)) { return Err(-9); }
                 let Object::File(i) = d.object else { return Err(-21) };
                 let f = &mut self.files[i];
                 if d.flags & WRITE == 0 { return Err(-9); }
@@ -157,10 +179,13 @@ impl Fs {
                 Ok(n as i64)
             }
             8 => {
-                let Object::File(i) = d.object else { return Err(-22) };
-                let f = &self.files[i];
+                let size = match d.object {
+                    Object::File(i) => self.files[i].size,
+                    Object::Image(i) => image::data(i).len(),
+                    Object::Dir(_) => return Err(-22),
+                };
                 let delta = i64::from_le_bytes(input.try_into().map_err(|_| -22)?);
-                let base = match flags { 0 => 0, 1 => d.position, 2 => f.size as i64, _ => return Err(-22) };
+                let base = match flags { 0 => 0, 1 => d.position, 2 => size as i64, _ => return Err(-22) };
                 let new = base.checked_add(delta).ok_or(-75)?;
                 if new < 0 { return Err(-22); }
                 self.open[desc].position = new; Ok(new)
@@ -192,7 +217,7 @@ impl Fs {
 struct Exchange { data: [u8; REQUEST_BYTES], used: usize, length: usize, reply: usize, active: bool }
 impl Exchange {
     const EMPTY: Self = Self { data: [0; REQUEST_BYTES], used: 0, length: 0, reply: 0, active: false };
-    fn stat(&mut self, info: (u32, u16, u16, u32, [Stamp; 3]), system_owned: bool) -> Result<i64, i32> {
+    fn stat(&mut self, info: (u32, u16, u16, u32, [Stamp; 3]), flags: i64) -> Result<i64, i32> {
         let (ino, mode, links, size, times) = info;
         if times.iter().any(|t| !t.valid) { return Err(-61); }
         self.data[..4].copy_from_slice(&ino.to_le_bytes());
@@ -204,9 +229,9 @@ impl Exchange {
             self.data[start..start+8].copy_from_slice(&t.seconds.to_le_bytes());
             self.data[start+8..start+12].copy_from_slice(&t.micros.to_le_bytes());
         }
-        // Legacy status 0 means the immutable package account. Status 1
-        // identifies an inode provisioned by the system at mount initialization.
-        self.reply = 48; Ok(i64::from(system_owned))
+        // Bit 0 denotes system ownership. Callers requesting mount identity
+        // also receive bit 1 for an inode on the read-only image mount.
+        self.reply = 48; Ok(flags)
     }
 }
 
@@ -223,6 +248,7 @@ impl Mount {
             self.rights = rc as u64; let now = Stamp::now();
             let fs = &mut self.banks[0];
             fs.tree.init(now);
+            fs.next_ino += image::ENTRIES.len() as u32;
             if let Some(slot) = (0..CLIENTS).find(|slot| (self.rights >> (2 * slot)) & 3 == 3) {
                 let ino = fs.next_ino;
                 fs.next_ino += 1;

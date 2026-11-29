@@ -5,6 +5,7 @@ mod feedback_policy;
 #[path = "src/proportional_policy.rs"]
 mod proportional_policy;
 
+mod build_native_rom;
 mod build_native_extension;
 mod build_task_policy;
 #[path = "src/native_env.rs"]
@@ -1359,18 +1360,13 @@ fn forecast_lottery<const N: usize>(weights: &[u32], seed: u64, horizon: usize, 
     }
 }
 
-fn shell_basename(name: &str) -> bool {
-    (1..=31).contains(&name.len()) && !matches!(name, "." | "..")
-        && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
-}
-
 fn native_shell_config(children: &str, file: &str, hash: &str) -> String {
     use std::{fs, path::Path};
     let mut names = ["sh", "", ""];
     for child in children.split(',') {
         let (slot, name) = child.split_once(':').expect("expected slot:name");
         let i = match slot { "1" => 1, "2" => 2, _ => panic!("invalid child slot") };
-        assert!(names[i].is_empty() && shell_basename(name) && !names.contains(&name),
+        assert!(names[i].is_empty() && build_native_rom::basename(name) && !names.contains(&name),
             "duplicate or invalid child slot/name");
         names[i] = name;
     }
@@ -1382,27 +1378,7 @@ fn native_shell_config(children: &str, file: &str, hash: &str) -> String {
     let output = Path::new(&env::var_os("OUT_DIR").unwrap()).join("native_shell.rom")
         .canonicalize().expect("locate immutable ROM snapshot");
     let bytes = fs::read(&output).expect("read immutable ROM snapshot");
-    assert!(bytes.len() == 8192 && &bytes[..8] == b"JNOXROM1", "invalid ROM header");
-    let word = |at| u32::from_le_bytes(bytes[at..at+4].try_into().unwrap()) as usize;
-    let count = word(8);
-    assert!(count <= 8 && bytes[12..16] == [0; 4], "invalid ROM file count or reserved bits");
-    let mut offset = 400;
-    let mut previous = "";
-    for i in 0..count {
-        let at = 16 + 48*i;
-        let field = &bytes[at..at+32];
-        let end = field.iter().position(|&b| b == 0).expect("unterminated ROM name");
-        let name = std::str::from_utf8(&field[..end]).expect("invalid ROM name");
-        assert!(shell_basename(name) && previous < name && field[end..].iter().all(|&b| b == 0),
-            "invalid, duplicate or unsorted ROM filename");
-        previous = name;
-        let length = word(at+36);
-        assert!(word(at+32) == offset && length <= bytes.len()-offset && bytes[at+40..at+48] == [0; 8],
-            "invalid ROM file extent or reserved bits");
-        offset += length;
-    }
-    assert!(bytes[16+48*count..400].iter().chain(&bytes[offset..]).all(|&b| b == 0),
-        "nonzero unused ROM bytes");
+    build_native_rom::entries(&bytes);
     println!("cargo::rustc-env=JNOX_NATIVE_ROM_IMAGE={}", output.display());
     format!("pub const NATIVE_EXEC_NAMES: [&str; 3] = {names:?};\n")
 }

@@ -23,6 +23,11 @@ def shell_package(children, files):
         names[int(slot)] = name
     if len(names) != 3:
         raise ValueError("expected two named child slots")
+    records, image = rom_image(files)
+    return [names[i] for i in range(3)], records, image
+
+
+def rom_image(files):
     if len(files) > 8:
         raise ValueError("ROM supports at most eight files")
     paths = {}
@@ -48,4 +53,4 @@ def shell_package(children, files):
         image[offset:offset + len(data)] = data
         records.append(dict(name=name, offset=offset, length=len(data), sha256=hashlib.sha256(data).hexdigest()))
         offset += len(data)
-    return [names[i] for i in range(3)], records, image
+    return records, image
