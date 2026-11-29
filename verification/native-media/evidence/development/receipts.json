@@ -1,0 +1,212 @@
+{
+  "source": "4e27561f8edabc3fc18d4b169abf4e44e3193a7f",
+  "seed_hex": "21495aef33",
+  "payload_bytes": 8579,
+  "payload_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+  "root_bytes": 43,
+  "root_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+  "formats": {
+    "fat32": {
+      "host_tools": [
+        "mkfs.fat -F 32 -s 1",
+        "mmd",
+        "mcopy",
+        "fsck.fat -n",
+        "mcopy"
+      ],
+      "bytes": 67108864,
+      "sha256": "e7684efd689c21e298de3726b5716ff155967619b980a6c7ffff8194fede9d42",
+      "host_payload_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+      "host_root_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+      "host_empty_bytes": 0,
+      "read": {
+        "kernel_sha256": "7035a6f77f80797d89497f39a718ca1c890a28b6fa43350b22f2f62d594cb38a",
+        "uart_sha256": "3319497d0117526007388a69069fb2b76bf3ec22f16060c697b85a9c33db359a",
+        "mode": "read",
+        "image_sha256_before": "e7684efd689c21e298de3726b5716ff155967619b980a6c7ffff8194fede9d42",
+        "image_sha256_after": "e7684efd689c21e298de3726b5716ff155967619b980a6c7ffff8194fede9d42",
+        "qmp": {
+          "rd_operations": 822,
+          "rd_bytes": 420864,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 8579,
+        "readback_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+        "root_readback_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 43",
+          "MEDIA FILE 8579",
+          "MEDIA EOF 8579 0",
+          "MEDIA COMPLETE 120"
+        ]
+      },
+      "reject": {
+        "kernel_sha256": "e487d5af02810d17f963e02dc61d3bfa2448f407ea6062f3de3a24157280dd2a",
+        "uart_sha256": "854049e5a9beec76680eac342a986a938cfbac297cacbe0918c3aaa943ba819c",
+        "mode": "reject",
+        "image_sha256_before": "bfde9da135d9660bad8a074323fc8680b8c52eaabe72397d18d2c6f2f9ca2b00",
+        "image_sha256_after": "bfde9da135d9660bad8a074323fc8680b8c52eaabe72397d18d2c6f2f9ca2b00",
+        "qmp": {
+          "rd_operations": 1,
+          "rd_bytes": 512,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 0,
+        "readback_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "root_readback_sha256": null,
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ]
+      }
+    },
+    "exfat": {
+      "host_tools": [
+        "mkfs.exfat -c 4096",
+        "FATtools 1.1.23 r+b",
+        "fsck.exfat -n",
+        "FATtools 1.1.23 rb"
+      ],
+      "bytes": 67108864,
+      "sha256": "31165367eb0d802c4b03de2a7d1b729daa757564739b95f0a32de39452ac3e4e",
+      "host_payload_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+      "host_root_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+      "host_empty_bytes": 0,
+      "read": {
+        "kernel_sha256": "ed447f1c51a4d373ba5d1e762b0595fa1bd757b0bdb7e92babc78b93354515f0",
+        "uart_sha256": "3319497d0117526007388a69069fb2b76bf3ec22f16060c697b85a9c33db359a",
+        "mode": "read",
+        "image_sha256_before": "31165367eb0d802c4b03de2a7d1b729daa757564739b95f0a32de39452ac3e4e",
+        "image_sha256_after": "31165367eb0d802c4b03de2a7d1b729daa757564739b95f0a32de39452ac3e4e",
+        "qmp": {
+          "rd_operations": 190,
+          "rd_bytes": 97280,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 8579,
+        "readback_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+        "root_readback_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 43",
+          "MEDIA FILE 8579",
+          "MEDIA EOF 8579 0",
+          "MEDIA COMPLETE 120"
+        ]
+      },
+      "reject": {
+        "kernel_sha256": "d452fca68cb1e0f66315dd5ef02abf36f41f35e29c9d5494c5d5edee4160f04d",
+        "uart_sha256": "854049e5a9beec76680eac342a986a938cfbac297cacbe0918c3aaa943ba819c",
+        "mode": "reject",
+        "image_sha256_before": "c2119ce111d63c96738af944d4081e0e114f2bcbfbc9f71eaef74abd5b32505e",
+        "image_sha256_after": "c2119ce111d63c96738af944d4081e0e114f2bcbfbc9f71eaef74abd5b32505e",
+        "qmp": {
+          "rd_operations": 12,
+          "rd_bytes": 6144,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 0,
+        "readback_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "root_readback_sha256": null,
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ]
+      }
+    },
+    "ext4": {
+      "host_tools": [
+        "mke2fs -t ext4 -b 4096 -I 256 -O none,extent,filetype -d",
+        "e2fsck -fn",
+        "debugfs dump"
+      ],
+      "bytes": 67108864,
+      "sha256": "8f4ede579dfdda8c85424ff3de8fb11937bb5e2e6c053d1ffa36c0586a8bb77a",
+      "host_payload_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+      "host_root_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+      "host_empty_bytes": 0,
+      "read": {
+        "kernel_sha256": "ed55f433444def688ff94b3a33e58fe1ae9298aa7861a51df66a60f5dfecf2f4",
+        "uart_sha256": "3319497d0117526007388a69069fb2b76bf3ec22f16060c697b85a9c33db359a",
+        "mode": "read",
+        "image_sha256_before": "8f4ede579dfdda8c85424ff3de8fb11937bb5e2e6c053d1ffa36c0586a8bb77a",
+        "image_sha256_after": "8f4ede579dfdda8c85424ff3de8fb11937bb5e2e6c053d1ffa36c0586a8bb77a",
+        "qmp": {
+          "rd_operations": 405,
+          "rd_bytes": 207360,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 8579,
+        "readback_sha256": "af6defc5bf213dfd80052bab9f7863b56e5e964d4e9b58440261d2941d87d97d",
+        "root_readback_sha256": "4b395b79d638b49442449be579af6b97539832a32baf34b08f19081779e3ef3c",
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA WRITE -30",
+          "MEDIA MISSING -2",
+          "MEDIA TRAVERSAL -22",
+          "MEDIA EMPTY 0 0",
+          "MEDIA ROOT 43",
+          "MEDIA FILE 8579",
+          "MEDIA EOF 8579 0",
+          "MEDIA COMPLETE 120"
+        ]
+      },
+      "reject": {
+        "kernel_sha256": "1df1e65749b49824091b71dcae87e5933ed89ec32bfb204cf0b46881f211964c",
+        "uart_sha256": "854049e5a9beec76680eac342a986a938cfbac297cacbe0918c3aaa943ba819c",
+        "mode": "reject",
+        "image_sha256_before": "b985ab031884976c5b34ee8e4ba8bc9c87806d068328db00bda3e5bae2f3d307",
+        "image_sha256_after": "b985ab031884976c5b34ee8e4ba8bc9c87806d068328db00bda3e5bae2f3d307",
+        "qmp": {
+          "rd_operations": 1,
+          "rd_bytes": 512,
+          "wr_operations": 0,
+          "wr_bytes": 0,
+          "flush_operations": 0,
+          "failed_rd_operations": 0,
+          "failed_wr_operations": 0
+        },
+        "readback_bytes": 0,
+        "readback_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "root_readback_sha256": null,
+        "status_rows": [
+          "MEDIA RAW -13",
+          "MEDIA ERROR -74",
+          "MEDIA COMPLETE 120"
+        ]
+      }
+    }
+  },
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)"
+}

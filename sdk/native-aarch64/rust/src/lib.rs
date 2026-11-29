@@ -170,3 +170,6 @@ pub mod block;
 
 #[cfg(all(feature = "safety-volume", target_arch = "aarch64"))]
 pub mod safety_volume;
+
+#[cfg(all(feature = "media-fs", target_arch = "aarch64"))]
+pub mod media_fs;
