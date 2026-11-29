@@ -1,0 +1,625 @@
+{
+  "source": "5b2646a5760fe02197c2c314c268eca5ab2cd81b",
+  "emulator": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "sdk_app_sha256": "fdabd1ec622f493c8b1749a2fe2a69020b3d3ebcc2fb3bae6eed569792b0e0fa",
+  "broker_sha256": "95e67855960e6da9dda7674f5982677e19a7e2384caac1cefccddc7234da2153",
+  "barrier_broker_sha256": "51f002c4f98d47f014eb36ae730e47d0eaeb4945b6bcfa174fd8d3299e0e15f2",
+  "boots": {
+    "ack-writer": {
+      "case": "ack-writer",
+      "kernel_sha256": "04ac8f194c7f2d8b805506eaca1b1f6f2d6ddf9ba81735bb7befc4c4ac227ec9",
+      "vm_pid": 895,
+      "start_unix_ns": 1795948753321502678,
+      "observed_marker_unix_ns": 1795948753410853696,
+      "reaped_unix_ns": 1795948753417663322,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431729,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "uart_sha256": "3d36e04784971852e8731d25ce2a7501ad5886749691ea2139a492b00eb011a6",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 2,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 2",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "ack-cold-reader": {
+      "case": "ack-cold-reader",
+      "kernel_sha256": "84863ef9e8e1623b35da596cd0976c1c3fd62ca77c516eef71b2ae7e0553dbad",
+      "vm_pid": 1044,
+      "start_unix_ns": 1795948755882569698,
+      "observed_marker_unix_ns": 1795948755938687830,
+      "reaped_unix_ns": 1795948755945346733,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431729,
+      "disk_before_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "disk_after_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "uart_sha256": "0bd7144fc0dfdac4066b93b8088a653ee4e87f0b84841bda20550d9bfa15e959",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 512",
+        "SAFE DATA 0 8aa62c32d7bc82e34836dc1018cdfbeadc2597f783d5fc4d1042a6318b7c3c8c",
+        "SAFE DATA 32 ded36326807bb1c6e687589ec2644a1f6f1ab0e39ce554b412882332c6dd49d1",
+        "SAFE DATA 64 fa543f6aa5e41ba9389c61e20fc35350f66ef5abfa6b86d9dbed5329378a5bec",
+        "SAFE DATA 96 b38a5c48fb566849b53e4629d81f0f77a159a03f50d081dcd4623ed9ab358b6e",
+        "SAFE DATA 128 2a2581065a8601910594116bdbf1b9f241287c20b4735526c8b4b9db57760136",
+        "SAFE DATA 160 e6d2946059098208d86cce2d67739914216df2f6d02d426aeb6250532873afae",
+        "SAFE DATA 192 7b4de4e6adee76ac101286a4afd6a538dea0d79f00846aaeda57914316463133",
+        "SAFE DATA 224 873feba32e4d440b41cd7993bce101de604e9e0b567484b7aaf704b517753d1b",
+        "SAFE DATA 256 c48fb8baa0223211604a0442c6e789f0099438ebc44fde63d67e03cce5084d01",
+        "SAFE DATA 288 1c64ef4ad09947d29fd2cdd53611cc7f0e0f26d8160bc191a2a6ecaa31bc34b5",
+        "SAFE DATA 320 2a4ddbeb4ebf1e071eae21d608136d9a7f87a2a0fe7366e8d1cae129c1be9273",
+        "SAFE DATA 352 954eaa1bc8faf5f7e1db2a2cc850a8c2f0fb12031369f07624b9a078cc6017c9",
+        "SAFE DATA 384 f63160c13a703a9f7d84e4365a21c241da3882056d6690bdb828f4bbf0dae605",
+        "SAFE DATA 416 9991e86c762e6aa1bb600f41d3203dd8b05b9682d6728991406340094898fdbd",
+        "SAFE DATA 448 ccfdf08118c3d5ab3dd243e0492d54730928de07a29f55bc2c1f9adc561abae1",
+        "SAFE DATA 480 68975a646c502009c212df8504652236fe14ff8f6a16e22e5fa6c9d7a3d192d2",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "cut-after-data-flush": {
+      "case": "cut-after-data-flush",
+      "kernel_sha256": "751929f071b71d627879a766d385c180c5796ba6ee58f89fa2c7e2e592b12337",
+      "vm_pid": 1193,
+      "start_unix_ns": 1795948758389828210,
+      "observed_marker_unix_ns": 1795948758461443565,
+      "reaped_unix_ns": 1795948758468649659,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431897,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "uart_sha256": "eae90bc8676f8816d3a12df5601ba26b5ced20c698816f9e4e0b1476f393d1de",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 1,
+        "wr_bytes": 512,
+        "flush_operations": 1,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE CUT DATA_FLUSHED"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "cut-cold-reader": {
+      "case": "cut-cold-reader",
+      "kernel_sha256": "84863ef9e8e1623b35da596cd0976c1c3fd62ca77c516eef71b2ae7e0553dbad",
+      "vm_pid": 1198,
+      "start_unix_ns": 1795948758469945151,
+      "observed_marker_unix_ns": 1795948758523589811,
+      "reaped_unix_ns": 1795948758530384098,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431897,
+      "disk_before_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "disk_after_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "uart_sha256": "90956670178a4f7c61f3fc5bd62dd31dad09ee929a6f8bde6e089198c4d3fca3",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 0",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "reverse-writer": {
+      "case": "reverse-writer",
+      "kernel_sha256": "04ac8f194c7f2d8b805506eaca1b1f6f2d6ddf9ba81735bb7befc4c4ac227ec9",
+      "vm_pid": 1204,
+      "start_unix_ns": 1795948758533346131,
+      "observed_marker_unix_ns": 1795948758593185318,
+      "reaped_unix_ns": 1795948758600008780,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431990,
+      "disk_before_sha256": "f91545984e7851e7e1f172727d04100a8d527d9f8e92a76097963d32a89d861f",
+      "disk_after_sha256": "22ba814f9295af7c25cb31432592b448fe007044c948e132231105bb1d9e1913",
+      "uart_sha256": "e5a13cc3c413c9c323112c0dae9859ecd0eeef3555c093e4e18c18bfa738cc0b",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 2,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 3",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "reverse-cold-reader": {
+      "case": "reverse-cold-reader",
+      "kernel_sha256": "84863ef9e8e1623b35da596cd0976c1c3fd62ca77c516eef71b2ae7e0553dbad",
+      "vm_pid": 1209,
+      "start_unix_ns": 1795948758601363233,
+      "observed_marker_unix_ns": 1795948758654656921,
+      "reaped_unix_ns": 1795948758661366238,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1431990,
+      "disk_before_sha256": "22ba814f9295af7c25cb31432592b448fe007044c948e132231105bb1d9e1913",
+      "disk_after_sha256": "22ba814f9295af7c25cb31432592b448fe007044c948e132231105bb1d9e1913",
+      "uart_sha256": "d791121204ce153ac08cb50c86cda9ef6928b570cd67e4df10551ca885cb118e",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 3 512",
+        "SAFE DATA 0 8aa62c32d7bc82e34836dc1018cdfbeadc2597f783d5fc4d1042a6318b7c3c8c",
+        "SAFE DATA 32 ded36326807bb1c6e687589ec2644a1f6f1ab0e39ce554b412882332c6dd49d1",
+        "SAFE DATA 64 fa543f6aa5e41ba9389c61e20fc35350f66ef5abfa6b86d9dbed5329378a5bec",
+        "SAFE DATA 96 b38a5c48fb566849b53e4629d81f0f77a159a03f50d081dcd4623ed9ab358b6e",
+        "SAFE DATA 128 2a2581065a8601910594116bdbf1b9f241287c20b4735526c8b4b9db57760136",
+        "SAFE DATA 160 e6d2946059098208d86cce2d67739914216df2f6d02d426aeb6250532873afae",
+        "SAFE DATA 192 7b4de4e6adee76ac101286a4afd6a538dea0d79f00846aaeda57914316463133",
+        "SAFE DATA 224 873feba32e4d440b41cd7993bce101de604e9e0b567484b7aaf704b517753d1b",
+        "SAFE DATA 256 c48fb8baa0223211604a0442c6e789f0099438ebc44fde63d67e03cce5084d01",
+        "SAFE DATA 288 1c64ef4ad09947d29fd2cdd53611cc7f0e0f26d8160bc191a2a6ecaa31bc34b5",
+        "SAFE DATA 320 2a4ddbeb4ebf1e071eae21d608136d9a7f87a2a0fe7366e8d1cae129c1be9273",
+        "SAFE DATA 352 954eaa1bc8faf5f7e1db2a2cc850a8c2f0fb12031369f07624b9a078cc6017c9",
+        "SAFE DATA 384 f63160c13a703a9f7d84e4365a21c241da3882056d6690bdb828f4bbf0dae605",
+        "SAFE DATA 416 9991e86c762e6aa1bb600f41d3203dd8b05b9682d6728991406340094898fdbd",
+        "SAFE DATA 448 ccfdf08118c3d5ab3dd243e0492d54730928de07a29f55bc2c1f9adc561abae1",
+        "SAFE DATA 480 68975a646c502009c212df8504652236fe14ff8f6a16e22e5fa6c9d7a3d192d2",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "reader-grant": {
+      "case": "reader-grant",
+      "kernel_sha256": "da6cb0e026ced53aece299238da2cb5cbb4e0e9177f097d8f6e09febfdf1cf9d",
+      "vm_pid": 1360,
+      "start_unix_ns": 1795948761215153225,
+      "observed_marker_unix_ns": 1795948761303546826,
+      "reaped_unix_ns": 1795948761311749328,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432004,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "uart_sha256": "28b5b7ee25aca887afcb12927aed41dfb8430092bbfd8684c76e47e77c01056b",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 2,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -13",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "no-flush": {
+      "case": "no-flush",
+      "kernel_sha256": "bea111727d68b10d288814b4751fae4ad23cd936054da5c66f04383f4143e38c",
+      "vm_pid": 1509,
+      "start_unix_ns": 1795948763853201534,
+      "observed_marker_unix_ns": 1795948763908928960,
+      "reaped_unix_ns": 1795948763915635631,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432038,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "uart_sha256": "2b6f2b1f29bf66f5c528d43161fd87e6084f0e3578a674aab42c3c7591bb7657",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -95",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "failed-data-flush": {
+      "case": "failed-data-flush",
+      "kernel_sha256": "8915a4ea2536a3f1d1c49f35d5fc1c314483fc1fb8e7308b4ca007bd0b5aaaec",
+      "vm_pid": 1659,
+      "start_unix_ns": 1795948766446677569,
+      "observed_marker_unix_ns": 1795948766510114459,
+      "reaped_unix_ns": 1795948766519380446,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432100,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "uart_sha256": "028c2035199f8163661aa4586b3f0417b3d86eed6df844f2e43d5137be4482d0",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 1,
+        "wr_bytes": 512,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 1
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -5",
+        "SAFE QUARANTINED -5",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 1,
+      "whole_disk_compared_bytes": 20992
+    },
+    "failed-data-cold-reader": {
+      "case": "failed-data-cold-reader",
+      "kernel_sha256": "84863ef9e8e1623b35da596cd0976c1c3fd62ca77c516eef71b2ae7e0553dbad",
+      "vm_pid": 1664,
+      "start_unix_ns": 1795948766520690897,
+      "observed_marker_unix_ns": 1795948766570631857,
+      "reaped_unix_ns": 1795948766577211379,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432100,
+      "disk_before_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "disk_after_sha256": "d6f1847cc80bf17120ba5178f5505d79eac33cdd4441da80a046912be840e1c3",
+      "uart_sha256": "90956670178a4f7c61f3fc5bd62dd31dad09ee929a6f8bde6e089198c4d3fca3",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 0",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "failed-commit-flush": {
+      "case": "failed-commit-flush",
+      "kernel_sha256": "8915a4ea2536a3f1d1c49f35d5fc1c314483fc1fb8e7308b4ca007bd0b5aaaec",
+      "vm_pid": 1669,
+      "start_unix_ns": 1795948766578474069,
+      "observed_marker_unix_ns": 1795948766630491634,
+      "reaped_unix_ns": 1795948766639548378,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432194,
+      "disk_before_sha256": "04f36a27221d39ad53178d49a67b1f04263e44de5ff38e4b370c668d4a6ffd5b",
+      "disk_after_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "uart_sha256": "028c2035199f8163661aa4586b3f0417b3d86eed6df844f2e43d5137be4482d0",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 1,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 1
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -5",
+        "SAFE QUARANTINED -5",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 1,
+      "whole_disk_compared_bytes": 20992
+    },
+    "failed-commit-cold-reader": {
+      "case": "failed-commit-cold-reader",
+      "kernel_sha256": "84863ef9e8e1623b35da596cd0976c1c3fd62ca77c516eef71b2ae7e0553dbad",
+      "vm_pid": 1674,
+      "start_unix_ns": 1795948766640967923,
+      "observed_marker_unix_ns": 1795948766700473053,
+      "reaped_unix_ns": 1795948766707261919,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432194,
+      "disk_before_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "disk_after_sha256": "5fcc77e1d6d7a7b30e27ebfa0e1a96d1ec3c5df8d5797e6937c439c5772fe42e",
+      "uart_sha256": "0bd7144fc0dfdac4066b93b8088a653ee4e87f0b84841bda20550d9bfa15e959",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 4,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 512",
+        "SAFE DATA 0 8aa62c32d7bc82e34836dc1018cdfbeadc2597f783d5fc4d1042a6318b7c3c8c",
+        "SAFE DATA 32 ded36326807bb1c6e687589ec2644a1f6f1ab0e39ce554b412882332c6dd49d1",
+        "SAFE DATA 64 fa543f6aa5e41ba9389c61e20fc35350f66ef5abfa6b86d9dbed5329378a5bec",
+        "SAFE DATA 96 b38a5c48fb566849b53e4629d81f0f77a159a03f50d081dcd4623ed9ab358b6e",
+        "SAFE DATA 128 2a2581065a8601910594116bdbf1b9f241287c20b4735526c8b4b9db57760136",
+        "SAFE DATA 160 e6d2946059098208d86cce2d67739914216df2f6d02d426aeb6250532873afae",
+        "SAFE DATA 192 7b4de4e6adee76ac101286a4afd6a538dea0d79f00846aaeda57914316463133",
+        "SAFE DATA 224 873feba32e4d440b41cd7993bce101de604e9e0b567484b7aaf704b517753d1b",
+        "SAFE DATA 256 c48fb8baa0223211604a0442c6e789f0099438ebc44fde63d67e03cce5084d01",
+        "SAFE DATA 288 1c64ef4ad09947d29fd2cdd53611cc7f0e0f26d8160bc191a2a6ecaa31bc34b5",
+        "SAFE DATA 320 2a4ddbeb4ebf1e071eae21d608136d9a7f87a2a0fe7366e8d1cae129c1be9273",
+        "SAFE DATA 352 954eaa1bc8faf5f7e1db2a2cc850a8c2f0fb12031369f07624b9a078cc6017c9",
+        "SAFE DATA 384 f63160c13a703a9f7d84e4365a21c241da3882056d6690bdb828f4bbf0dae605",
+        "SAFE DATA 416 9991e86c762e6aa1bb600f41d3203dd8b05b9682d6728991406340094898fdbd",
+        "SAFE DATA 448 ccfdf08118c3d5ab3dd243e0492d54730928de07a29f55bc2c1f9adc561abae1",
+        "SAFE DATA 480 68975a646c502009c212df8504652236fe14ff8f6a16e22e5fa6c9d7a3d192d2",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "constructed-torn-commit": {
+      "case": "constructed-torn-commit",
+      "kernel_sha256": "0ac3d42015be7d9140612c8b814cca4120e16eed979d7fd357d37200de62060a",
+      "vm_pid": 1824,
+      "start_unix_ns": 1795948769212690967,
+      "observed_marker_unix_ns": 1795948769271518588,
+      "reaped_unix_ns": 1795948769278457117,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432208,
+      "disk_before_sha256": "1de248aabd718dc5c2a28474de84875db54ab0871779602d6b52ec58987d0900",
+      "disk_after_sha256": "1de248aabd718dc5c2a28474de84875db54ab0871779602d6b52ec58987d0900",
+      "uart_sha256": "6c5422fa09ea0c1e0632d42182785ffc4d651e9c6c6f894c475cd06757e22cc3",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 1,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "constructed-bad-active-bank": {
+      "case": "constructed-bad-active-bank",
+      "kernel_sha256": "0ac3d42015be7d9140612c8b814cca4120e16eed979d7fd357d37200de62060a",
+      "vm_pid": 1829,
+      "start_unix_ns": 1795948769279841396,
+      "observed_marker_unix_ns": 1795948769330403479,
+      "reaped_unix_ns": 1795948769337283779,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432244,
+      "disk_before_sha256": "a7e530f0cf9640096fbaef91bcfcb14380b75bf13f5df8c361a5ed7047d81394",
+      "disk_after_sha256": "a7e530f0cf9640096fbaef91bcfcb14380b75bf13f5df8c361a5ed7047d81394",
+      "uart_sha256": "6c5422fa09ea0c1e0632d42182785ffc4d651e9c6c6f894c475cd06757e22cc3",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 2,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    },
+    "unprovisioned": {
+      "case": "unprovisioned",
+      "kernel_sha256": "0ac3d42015be7d9140612c8b814cca4120e16eed979d7fd357d37200de62060a",
+      "vm_pid": 1834,
+      "start_unix_ns": 1795948769338796640,
+      "observed_marker_unix_ns": 1795948769390322759,
+      "reaped_unix_ns": 1795948769397098681,
+      "termination": "SIGKILL",
+      "backing_dev": 2096,
+      "backing_ino": 1432277,
+      "disk_before_sha256": "9e635f518975d1cfaec0334264395043b7539faab201693bb795de7d24ce929b",
+      "disk_after_sha256": "9e635f518975d1cfaec0334264395043b7539faab201693bb795de7d24ce929b",
+      "uart_sha256": "6c5422fa09ea0c1e0632d42182785ffc4d651e9c6c6f894c475cd06757e22cc3",
+      "blockstats_before": {
+        "rd_operations": 0,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "blockstats_after": {
+        "rd_operations": 1,
+        "wr_operations": 0,
+        "wr_bytes": 0,
+        "flush_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "records": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ],
+      "allowed_image_match": 0,
+      "whole_disk_compared_bytes": 20992
+    }
+  }
+}

@@ -43,3 +43,33 @@ CRC covers accidental corruption. A coherent replay of an entire older image or 
 ## Verification / 검증
 
 Record actual process separation, permission denials, device completions and cold-boot file reads. Check the published generation, full payload, untouched sectors and all observed faults against independent input. Label process stops, constructed media corruption and host-only fault models separately. The independent reviewer chooses a new fixture. Physical power removal, board timing and product safety approval require additional evidence. [Acceptance and results](https://github.com/Romanof123/JNOX/issues/483)
+
+Development exercised a 73-byte configuration and its 137-byte replacement. Independent verification exercised an empty initial file and a full 512-byte replacement. Both campaigns observed the old generation after the data-flush cutoff and the new generation after acknowledgment. An injected final-flush error returned an error to the caller and the remounted disk contained the complete successor. Following an uncertain failure, remount and inspect the validated generation and bytes before retrying. [Development observations and first trial](../verification/native-safety-volume/evidence/development/README.en-ko.md)
+
+개발 시험과 독립 시험 모두 게시 전 중단 뒤 이전 파일을, 성공 응답 뒤 새 파일 전체를 읽었다. 마지막 플러시에 실패한 시험에서는 앱이 오류를 받았고 재마운트 뒤 새 파일이 확인됐다. 실패 시 어느 버전이 남았는지는 재마운트 후 세대와 내용으로 확인한다. [Independent results / 독립 판정과 실행 기록](../verification/native-safety-volume/evidence/independent/README.en-ko.md)
+
+## Native application / 네이티브 앱 사용
+
+Enable the `safety-volume` Cargo feature on `jnox-native`. The reference package runs one single-threaded application in slot 0 and the file service in slot 1. It routes IPC with `--ipc-route 0:1` and assigns `--block-write-owner 1` to the writable service. The cold reader uses a read-only service with `--block-read-owner 1`. The client gets a verified generation, byte count and the named file's bytes. A caller using a deadline supplies an absolute monotonic timestamp for the full operation. If it loses the reply to a replacement, it reads back the generation and contents before deciding whether to retry. [SDK implementation](../sdk/native-aarch64/rust/src/safety_volume.rs) · [Runnable caller](../examples/native-safety-volume/src/main.rs)
+
+```rust
+use jnox_native::safety_volume::{Client, MAX_FILE};
+
+fn save_config(deadline_ns: u64, bytes: &[u8]) -> Result<u64, i64> {
+    let mut files = Client::new(1, deadline_ns);
+    files.replace(b"/safe/config", bytes)
+}
+
+fn load_config(deadline_ns: u64, out: &mut [u8; MAX_FILE]) -> Result<(u64, usize), i64> {
+    let mut files = Client::new(1, deadline_ns);
+    files.read(b"/safe/config", out)
+}
+```
+
+Rust 앱은 `safety-volume` 기능을 선택하고 서비스 슬롯으로 IPC 요청을 보낸다. 읽기 성공 시 반환된 길이만큼 버퍼를 사용한다. 교체 성공 시 반환된 세대 번호로 어느 버전이 반영됐는지 확인할 수 있다. 교체 응답이 유실되면 다시 읽어 세대와 내용을 확인한다. 이 프로필의 앱 인터페이스는 위 Rust API다. 일반 POSIX 파일 디스크립터 통합과 복수 클라이언트 동시 접근은 별도 단계다.
+
+With the AArch64 toolchain and QEMU available, run the gate on a new output directory. To supply independent test values, append `--initial FILE --replacement FILE`. Choose two different payloads of 0 through 512 bytes each. Outputs include disk images, per-boot UART and device statistics. [Runner](../verification/native-safety-volume/verify.py) · [Offline provisioning](../verification/native-safety-volume/image.py)
+
+```sh
+flock "$JNOX_LAB_ROOT/run.lock" python3 verification/native-safety-volume/verify.py "$NEW_OUT" --sectors 17
+```
