@@ -160,7 +160,7 @@ static mut KERNEL: [Table; HIGH_TABLES] = [const { Table::EMPTY }; HIGH_TABLES];
 static mut UART: Table = Table::EMPTY;
 #[cfg(jnox_linux_source_rtc)]
 pub(crate) const PL031: usize = 0x0901_0000;
-#[cfg(jnox_native_display)]
+#[cfg(any(jnox_native_display, jnox_boot_ipc_policy))]
 pub(crate) const FW_CFG: usize = 0x0902_0000;
 static mut GIC: Table = Table::EMPTY;
 #[cfg(jnox_native_shell)]

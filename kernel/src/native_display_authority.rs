@@ -1,5 +1,5 @@
 //! Read-only, per-role X11 authorizations provisioned by QEMU virt before boot.
-use super::ramfb::{fw_bytes, fw_select};
+use super::fw_cfg::{fw_bytes, fw_select};
 use crate::native_el0_mmu;
 
 const LIMIT: usize = 256;

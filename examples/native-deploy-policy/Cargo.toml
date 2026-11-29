@@ -1,0 +1,15 @@
+[package]
+name = "native-policy-probe"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+alpha = []
+beta = []
+echo = []
+
+[dependencies]
+jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["sync-ipc"] }
+
+[profile.release]
+panic = "abort"

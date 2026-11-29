@@ -1,0 +1,3 @@
+version 1
+generation 1
+allow alpha echo call

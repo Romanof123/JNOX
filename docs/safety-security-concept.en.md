@@ -6,6 +6,8 @@ This document records candidate hazards and threats for the bench scenario. Once
 
 ## Candidate hazards and threats
 
+For the selected three-process AArch64 profile, a separately deployed signed boot policy sets the permitted synchronous IPC routes. The guest verifies the policy against an immutable package identity, public key, route ceiling and generation floor. Development and independent runs changed the actual permissions of the same application binaries. Board secure boot, key lifecycle and persistent rollback protection remain product requirements. [Policy contract and evidence](deployable-security-policy.en-ko.md)
+
 | ID | Source objectives | Failure or threat and its impact | Planned response |
 | --- | --- | --- | --- |
 | `HAZ-001` | `OBJ-001`, `OBJ-004` | Driver-service load, an interrupt storm, priority inversion, or memory bus contention delays a safety output. | Assign cores, interrupt resources, and CPU budgets. Analyze response time, monitor deadlines, and define the transition to a safe state. |

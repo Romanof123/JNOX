@@ -6,6 +6,7 @@ mod feedback_policy;
 mod proportional_policy;
 
 mod build_native_rom;
+mod build_ipc_policy;
 mod build_native_extension;
 mod build_task_policy;
 #[path = "src/native_env.rs"]
@@ -762,6 +763,10 @@ fn main() {
     let account = selector("JNOX_NATIVE_SERVICE_ACCOUNT");
     let fixed_process = profile.as_deref() == Some("native") && native_image.is_some()
         && matches!(policy.as_deref(), Some("fifo" | "rr")) && threads.is_none();
+    let boot_policy = build_ipc_policy::configure(fixed_process && board == "virt" && policy.as_deref() == Some("fifo")
+        && peer_image.is_some() && peer2_image.is_some() && peer3_image.is_none() && peer4_image.is_none()
+        && ipc_routes.is_some() && mailbox_routes.is_none() && notify_routes.is_none() && loan_route.is_none()
+        && !capabilities && socket_service.is_none() && net_service.is_none());
     assert!(account.is_none() || fixed_process, "service account requires packaged FIFO/RR processes");
     if fixed_process {
         let account = account.as_deref().unwrap_or("65534:65534");
@@ -948,7 +953,8 @@ fn main() {
         Some("native") => {
             assert!((board == "virt" || pi4_native_fixed) && matches!(app.as_deref(), Some("startup-probe" | "process"))
                 && bench == "boot" && trace.is_none() && scenario.is_none()
-                && !env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("CARGO_FEATURE_")),
+                && env::vars_os().all(|(key, _)| !key.to_string_lossy().starts_with("CARGO_FEATURE_")
+                    || (boot_policy && key == "CARGO_FEATURE_BOOT_IPC_POLICY")),
                 "native requires virt or two Pi fixed processes and no benchmark features");
             if app.as_deref() == Some("process") {
                 println!("cargo::rustc-cfg=jnox_native_process");

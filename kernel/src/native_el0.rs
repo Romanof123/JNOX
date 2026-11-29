@@ -449,6 +449,12 @@ mod net_owner;
 #[cfg(jnox_native_display)]
 #[path = "native_ramfb.rs"]
 mod ramfb;
+#[cfg(any(jnox_native_display, jnox_boot_ipc_policy))]
+#[path = "native_fw_cfg.rs"]
+mod fw_cfg;
+#[cfg(jnox_boot_ipc_policy)]
+#[path = "boot_ipc_policy.rs"]
+mod boot_ipc_policy;
 #[cfg(jnox_native_display_five_active)]
 #[path = "native_display_authority.rs"]
 mod display_authority;
@@ -1445,6 +1451,9 @@ fn validated_image(image: &[u8]) -> LoadPlan<'_> {
 }
 
 pub(super) fn run() -> ! {
+    // CPU0 only, before EL0 mappings and while interrupts are masked.
+    #[cfg(jnox_boot_ipc_policy)]
+    boot_ipc_policy::install();
     let frequency: u64;
     unsafe {
         asm!("mrs {}, cntfrq_el0", out(reg) frequency, options(nostack, preserves_flags));
