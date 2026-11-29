@@ -2,6 +2,8 @@
 
 CAP-007 · CHG-077 · REQ-010/011/014 · DES-001/005/007 · VER-010/011/014. [Stage 2b](https://github.com/Romanof123/JNOX/issues/481) · [Read-only predecessor](README.en-ko.md)
 
+[Measured device completions, controls and full-file comparisons / 장치 완료값·거부 사례·파일 전체 실측](evidence/write-flush-01/README.en-ko.md)
+
 | Contract | Selected headless AArch64 virt FIFO profile |
 | --- | --- |
 | Authority | The package grants one slot with `--block-write-owner SLOT` or `--block-read-owner SLOT`. Only the write owner can submit or reap mutations. Rights come from the currently scheduled slot. A peer and a read-only owner receive EACCES before buffer validation or queue access. The write grant requires one writable device. |
