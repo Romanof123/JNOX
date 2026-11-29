@@ -18,6 +18,7 @@ from mosaic_fixture import GEOMETRY, expected_scene
 from qemu_capture import request
 from verify_native_display import PPM
 from diagnostics import ROLES, console, executable_ranges
+from runtime_image import verify_profile
 from tablet import Tablet
 
 WIDTH, HEIGHT = 320, 240
@@ -61,7 +62,48 @@ def sample_stopped_pc(address, code_ranges):
     return None
 
 
-def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, output_dir):
+def wait_frame(qmp, proc, frame, expected, label, allow_switch, tick, receipt, output_dir):
+    first = None
+    switch = time.monotonic() + 5
+    while True:
+        if 4 in tick():
+            raise ValueError("Mosaic exited before its frame was observed")
+        try:
+            request(qmp, "screendump", filename=str(frame), device="screen", head=0)
+        except RuntimeError:
+            # The guest programs ramfb after reset; no surface exists yet.
+            # tick() still enforces the original deadline and exit checks.
+            first = None
+            time.sleep(.1)
+            continue
+        now = time.monotonic()
+        pixels = crop(frame.read_bytes())
+        if pixels == expected:
+            if first is None:
+                first = now
+            if now-first >= .2:
+                _, _, width, height = GEOMETRY
+                capture = f"P6\n{width} {height}\n255\n".encode() + pixels
+                name = f"mosaic-{label}.ppm"
+                if output_dir is not None:
+                    (output_dir / name).write_bytes(capture)
+                receipt["frames"].append({"color": label, "origin": [48,56],
+                                          "matched_pixels": width * height,
+                                          **({"capture": name} if output_dir is not None else {}),
+                                          "sha256": hashlib.sha256(capture).hexdigest()})
+                break
+        else:
+            first = None
+            # A native surface may initially be in front. 'n' uses the
+            # compositor's public focus switch, without an X11 click.
+            if allow_switch and now >= switch:
+                proc.stdin.write(b"n")
+                proc.stdin.flush()
+                switch = now + 5
+        time.sleep(.1)
+
+
+def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, output_dir, rotation=None):
     auth = private.parent / "authority"
     address = private / "qmp"
     uart = private / "uart"
@@ -83,7 +125,10 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
             def tick():
                 if uart.stat().st_size > 1024*1024:
                     raise ValueError("guest console exceeded observation limit")
-                exits = console(uart.read_bytes(), identity, receipt)
+                events = uart.read_bytes()
+                exits = console(events, identity, receipt)
+                if rotation:
+                    rotation.update(events, receipt, exits)
                 diag = receipt["diagnostic"]
                 if "kernel_fault" in diag:
                     raise ValueError("guest reported a native fault")
@@ -92,6 +137,9 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                         and any(name != "fatal-server-error" and not name.startswith("xtrans-") for name in messages)):
                     raise ValueError("server reported fatal startup error")
                 allowed = {0: 0, 1: 0, 2: 72, 3: 0, 4: 114 if mode == "wrong" else 0}
+                if rotation:
+                    allowed[1] = rotation.primary_status
+                    allowed[5] = 0
                 if any(value != allowed[slot] for slot, value in exits.items()):
                     raise ValueError("unexpected guest exit")
                 if proc.poll() is not None:
@@ -114,7 +162,9 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                         raise ValueError("invalid QMP greeting")
                     request(qmp, "qmp_capabilities")
                     request(qmp, "cont")
-                    if mode == "wrong":
+                    if rotation:
+                        rotation.run(qmp, proc, frame, kernel, private, receipt, tick)
+                    elif mode == "wrong":
                         receipt["stage"] = "waiting for Mosaic SetupFailed"
                         while 4 not in tick():
                             time.sleep(.1)
@@ -128,43 +178,7 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                             label = "blue" if changed else "coral"
                             receipt["stage"] = "waiting for " + label + " Mosaic pixels"
                             expected = expected_scene(changed)
-                            first = None
-                            switch = time.monotonic() + 5
-                            while True:
-                                if 4 in tick():
-                                    raise ValueError("Mosaic exited before its frame was observed")
-                                try:
-                                    request(qmp, "screendump", filename=str(frame), device="screen", head=0)
-                                except RuntimeError:
-                                    # The guest programs ramfb after reset; no surface exists yet.
-                                    # tick() still enforces the original deadline and exit checks.
-                                    first = None
-                                    time.sleep(.1)
-                                    continue
-                                now = time.monotonic()
-                                pixels = crop(frame.read_bytes())
-                                if pixels == expected:
-                                    if first is None:
-                                        first = now
-                                    if now-first >= .2:
-                                        _, _, width, height = GEOMETRY
-                                        capture = f"P6\n{width} {height}\n255\n".encode() + pixels
-                                        name = f"mosaic-{label}.ppm"
-                                        (output_dir / name).write_bytes(capture)
-                                        receipt["frames"].append({"color": label, "origin": [48,56],
-                                                                  "matched_pixels": width * height,
-                                                                  "capture": name,
-                                                                  "sha256": hashlib.sha256(capture).hexdigest()})
-                                        break
-                                else:
-                                    first = None
-                                    # A native surface may initially be in front. 'n' uses the
-                                    # compositor's public focus switch, without an X11 click.
-                                    if not changed and now >= switch:
-                                        proc.stdin.write(b"n")
-                                        proc.stdin.flush()
-                                        switch = now + 5
-                                time.sleep(.1)
+                            wait_frame(qmp, proc, frame, expected, label, not changed, tick, receipt, output_dir)
                             receipt["stage"] = "sending tablet input after " + label + " Mosaic pixels"
                             tablet.motion(70, 75)
                             tablet.button(True)
@@ -216,7 +230,10 @@ def observe(kernel, private, mode, timeout, receipt, identity, code_ranges, outp
                 # A fatal heading can arrive before its complete explanation.
                 # Refresh after the stop has synchronized the guest output.
                 if uart.stat().st_size <= 1024*1024:
-                    console(uart.read_bytes(), identity, receipt)
+                    events = uart.read_bytes()
+                    exits = console(events, identity, receipt)
+                    if rotation:
+                        rotation.update(events, receipt, exits)
             raise
         finally:
             if proc.poll() is None:
@@ -253,6 +270,9 @@ def main():
         if slot["slot"] != pid or hashlib.sha256(path.read_bytes()).hexdigest() != identity["elf_sha256"][role]:
             parser.error("packaged role changed")
         code_ranges[role] = executable_ranges(path)
+    if identity.get("xwayland_primary_loss", False) is not False:
+        parser.error("primary-loss diagnostic requires the six-role observer")
+    verify_profile(identity["server_image"], work / "package" / manifest["slots"][1]["elf"], False)
     args.out.mkdir()
     good = True
     with args.lock.open("a") as lock, tempfile.TemporaryDirectory() as temp:

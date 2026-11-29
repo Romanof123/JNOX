@@ -1,7 +1,7 @@
 //! Bounded AF_UNIX engine for the EL0 broker. The broker supplies the authenticated
 //! caller slot. Every operation is nonblocking; only -EAGAIN is eligible for retry.
-pub const CLIENTS: usize = if cfg!(feature = "display-five-active") { 5 } else { 3 };
-const OBJECTS: usize = if cfg!(feature = "display-five-active") { 12 } else { 8 };
+pub const CLIENTS: usize = if cfg!(feature = "xwayland-standby") { 6 } else if cfg!(feature = "display-five-active") { 5 } else { 3 };
+const OBJECTS: usize = if cfg!(any(feature = "display-five-active", feature = "xwayland-standby")) { 12 } else { 8 };
 const FDS: usize = 4;
 const STREAM: u8 = 1;
 const DGRAM: u8 = 2;

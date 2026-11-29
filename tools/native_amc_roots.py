@@ -7,11 +7,11 @@ def private_spaces(name):
     return "native_el0_mmu" in name and "6SPACES" in name
 
 
-def expected_roots(objects, count):
+def expected_roots(objects, count, *, xwayland_standby=False):
     # native_el0_mmu.rs: repr(C) Space begins with a page-aligned root table.
     # SPACE_CAPACITY is the packaged image count and root_id uses ASID pid+1.
     matches = [(address, size) for name, address, size in objects if private_spaces(name)]
-    if len(matches) != 1 or not 1 <= count <= 5:
+    if len(matches) != 1 or not (count == 6 if xwayland_standby else 1 <= count <= 5):
         raise ValueError("missing or ambiguous linked native MMU Space array")
     base, size = matches[0]
     stride, remainder = divmod(size, count)
@@ -21,11 +21,11 @@ def expected_roots(objects, count):
     return [((slot + 1) << 48) | (base + slot * stride) for slot in range(count)]
 
 
-def linked_roots(kernel, count):
+def linked_roots(kernel, count, *, xwayland_standby=False):
     symbols = subprocess.check_output(["aarch64-linux-gnu-nm", "-S", "--defined-only", str(kernel)], text=True)
     objects = []
     for line in symbols.splitlines():
         match = re.fullmatch(r"([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+[bB]\s+(\S+)", line.strip())
         if match and private_spaces(match[3]):
             objects.append((match[3], int(match[1], 16), int(match[2], 16)))
-    return expected_roots(objects, count)
+    return expected_roots(objects, count, xwayland_standby=xwayland_standby)

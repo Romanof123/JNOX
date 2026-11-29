@@ -30,6 +30,17 @@ def select(slots, *, display=None, socket=None, net=None, pubsub=None, routes=()
 
 
 class NativeServiceSlotTests(unittest.TestCase):
+    def test_xwayland_standby_profile(self):
+        routes = [(pid, 3) for pid in (0, 1, 2, 4, 5)]
+        base = dict(slots=6, display=0, socket=3, shared_fd=1, routes=routes,
+                    xwayland_standby=True, tmpfs=[(1, "rw")], tmpfs_x11_dir=1, tmpfs_x11_successor=None)
+        self.assertEqual(select(**base), ((0, 3, [0, 1, 2, 4, 5]), ["55"]))
+        for change in (dict(xwayland_standby=False), dict(display_five_active=True), dict(slots=5),
+                       dict(routes=routes[:-1]), dict(mask=23), dict(tmpfs=[(1, "rw"), (5, "rw")]),
+                       dict(display_standby="2"), dict(tmpfs_x11_successor=0), dict(policy="rr")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                select(**(base | change))
+
     def test_shared_fd_requires_a_local_socket_broker(self):
         base = dict(slots=3, socket=2, routes=[(0, 2), (1, 2)], shared_fd=1)
         for policy in ("fifo", "rr"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package up to five native AArch64 applications for virt or Raspberry Pi 4."""
+"""Package native AArch64 applications for virt or Raspberry Pi 4."""
 import argparse
 import hashlib
 import json
@@ -103,8 +103,8 @@ def topic_vector(parser, grants):
 
 
 def ipc_route(value):
-    if len(value) != 3 or value[1] != ":" or value[0] not in "01234" or value[2] not in "01234":
-        raise argparse.ArgumentTypeError("expected two colon-separated slots 0 through 4")
+    if len(value) != 3 or value[1] != ":" or value[0] not in "012345" or value[2] not in "012345":
+        raise argparse.ArgumentTypeError("expected two colon-separated slots 0 through 5")
     return int(value[0]), int(value[2])
 
 
@@ -167,17 +167,26 @@ def native_service_slots(parser, args, policy, board):
             parser.error("--uart-rx-standby excludes IPC routes, endpoints and services")
     display_standby = args.display_standby
     active = getattr(args, "display_five_active", False)
-    if active or display_standby is not None:
-        if ((active and display_standby is not None) or slots != 5 or display != 0 or broker != 3 or args.shared_fd != 1
+    spare = getattr(args, "xwayland_standby", False)
+    if spare:
+        if (active or display_standby is not None or slots != 6 or policy != "fifo" or board != "virt"
+                or display != 0 or broker != 3 or args.shared_fd != 1 or args.tmpfs_x11_dir != 1
+                or args.tmpfs != [(1, "rw")] or args.tmpfs_x11_successor is not None
+                or any((args.threads, args.uart_rx_irq, args.exec_child, args.rom_file, args.mailbox_route,
+                        args.notify_route, args.loan_route, args.cap_grant, args.cap_route, args.pipes, args.waitset))):
+            parser.error("--xwayland-standby requires six virt FIFO roles, display 0, broker 3, shared descriptors and only X11 writer 1")
+    elif active or display_standby is not None:
+        if (display_standby not in (None, "2") or (active and display_standby is not None)
+                or slots != 5 or display != 0 or broker != 3 or args.shared_fd != 1
                 or any((args.uart_rx_irq, args.exec_child, args.rom_file, args.mailbox_route, args.notify_route,
                         args.loan_route, args.cap_grant, args.cap_route, args.pipes, args.waitset))):
             parser.error("select one five-role profile with owner 0, broker 3, shared FDs and ordinary processes")
     elif slots > 4:
         parser.error("five native processes require --display-standby 2 or --display-five-active")
     if broker == 3:
-        if slots != (5 if active or display_standby else 4) or display != 0 or args.pubsub_service:
+        if slots != (6 if spare else 5 if active or display_standby else 4) or display != 0 or args.pubsub_service:
             parser.error("socket broker 3 requires the selected display profile with owner 0")
-        callers = [0, 1, 2, 4] if active else [0, 1, 2]
+        callers = [0, 1, 2, 4, 5] if spare else [0, 1, 2, 4] if active else [0, 1, 2]
         if sorted(args.ipc_route) != [(pid, 3) for pid in callers]:
             parser.error(f"display/socket package requires exactly the broker routes from slots {callers}")
         mask = str(sum(1 << pid for pid in callers))
@@ -286,6 +295,8 @@ def thread_priorities(value):
 
 def native_schedule(parser, args):
     max_peers = 4 if args.display_standby is not None or getattr(args, "display_five_active", False) else 3
+    if getattr(args, "xwayland_standby", False):
+        max_peers = 5
     if len(args.peer_elf) > (max_peers if args.policy in (["amc"], ["fifo"], ["rr"]) else 2):
         parser.error("too many peer ELFs for the selected policy")
     if (args.peer_elf or args.policy) and not (args.source or args.elf):
@@ -420,6 +431,8 @@ def amc_manifest(source, slots):
 
 def encode_arguments(parser, args):
     vectors = [args.arg, args.peer_arg, args.peer2_arg, args.peer3_arg, args.peer4_arg]
+    if getattr(args, "xwayland_standby", False):
+        vectors.append(args.peer_arg.copy())
     encoded = {}
     for slot, extras in enumerate(vectors):
         if not extras:
@@ -464,6 +477,8 @@ def encode_environment(parser, args, vectors, policy):
         entries[slot][name] = value
 
     encoded = {}
+    if getattr(args, "xwayland_standby", False):
+        entries[5] = entries[1].copy()
     for slot, environment in enumerate(entries):
         if not environment:
             continue
@@ -623,6 +638,7 @@ def main():
                         help="grant the display owner a modern virtio-input absolute tablet on QEMU virt")
     parser.add_argument("--display-service", choices=("0", "1"), action="append", default=[], metavar="SLOT",
                         help="give one ordinary virt FIFO process ramfb scanout and PL011 byte input")
+    parser.add_argument("--xwayland-standby", action="store_true", help="reserve slot 5 for the verified slot 1 image and admit it only after the armed broker cleanup")
     parser.add_argument("--display-five-active", action="store_true", help="start five ordinary display roles with broker 3 and X11 client 4")
     parser.add_argument("--display-standby", choices=("2",), action=SinglePath, metavar="SLOT",
                         help="reserve slot 2 for one display handoff in the five-process local compositor package")
@@ -642,6 +658,8 @@ def main():
                         help="grant this client access to the volatile /tmp service on the selected socket broker")
     parser.add_argument("--tmpfs-x11-dir", type=int, choices=range(5), action=SinglePath, metavar="SLOT",
                         help="provision root-owned /tmp/.X11-unix and authorize this rw client to bind there")
+    parser.add_argument("--tmpfs-x11-successor", type=int, choices=range(3), action=SinglePath, metavar="SLOT",
+                        help="transfer the X11 writer once after broker cleanup in a three-role native package")
     parser.add_argument("--cap-grant", type=cap_grant, action="append", default=[], metavar="OWNER:TARGET:RIGHTS",
                         help="install a mailbox capability (SEND=1, DELEGATE=2); per-owner order is preserved")
     parser.add_argument("--cap-route", type=ipc_route, action="append", default=[], metavar="SRC:DST",
@@ -730,6 +748,18 @@ def main():
     display_slot, service_slot, service_clients = native_service_slots(parser, args, policy, board)
     if args.tmpfs_x11_dir is not None and dict(args.tmpfs).get(args.tmpfs_x11_dir) != "rw":
         parser.error("--tmpfs-x11-dir requires a matching --tmpfs SLOT:rw grant")
+    if args.tmpfs_x11_successor is not None:
+        successor = args.tmpfs_x11_successor
+        if (args.tmpfs_x11_dir is None or len(args.peer_elf) != 2 or not args.shared_fd
+                or args.display_service or args.exec_child or args.rom_file
+                or successor == service_slot or successor in dict(args.tmpfs)
+                or (successor, service_slot) not in args.ipc_route):
+            parser.error("--tmpfs-x11-successor requires three native roles, --shared-fd, an initial X11 writer, and a distinct routed client with no initial tmpfs grant")
+        broker_args = (args.arg, args.peer_arg, args.peer2_arg)[service_slot]
+        mask = str((1 << args.tmpfs_x11_dir) | (1 << successor))
+        if broker_args and broker_args != [mask]:
+            parser.error(f"X11 writer handoff requires broker client mask {mask}")
+        broker_args[:] = [mask]
     if args.tmpfs:
         slots = [slot for slot, _ in args.tmpfs]
         if (board != "virt" or policy not in ("fifo", "rr") or not args.elf or args.threads or
@@ -743,6 +773,10 @@ def main():
             parser.error("--tmpfs requires a socket broker compiled with the tmpfs Cargo feature")
         if args.tmpfs_x11_dir is not None and not re.search(r"\bjnox_tmpfs_x11_init$", broker_symbols, re.M):
             parser.error("--tmpfs-x11-dir requires a broker with X11 directory provisioning")
+        if args.xwayland_standby and not re.search(r"\bjnox_tmpfs_x11_handoff_six$", broker_symbols, re.M):
+            parser.error("--xwayland-standby requires the xwayland-standby broker feature")
+        if args.tmpfs_x11_successor is not None and not re.search(r"\bjnox_tmpfs_x11_handoff$", broker_symbols, re.M):
+            parser.error("--tmpfs-x11-successor requires the x11-writer-handoff broker feature")
     validate_pipes(parser, args, policy, board)
     if args.service_account is not None and (policy not in ("fifo", "rr") or args.threads or not (args.elf or args.source)):
         parser.error("--service-account requires packaged native FIFO/RR processes")
@@ -755,7 +789,7 @@ def main():
         parser.error("--boot-utc-seconds requires ordinary virt FIFO/RR and a signed 64-bit POSIX epoch")
     if args.console_write and (policy not in ("fifo", "rr") or not args.elf or
             len(set(args.console_write)) != len(args.console_write) or
-            max(args.console_write) > len(args.peer_elf) or (4 in args.console_write and not args.display_five_active)):
+            max(args.console_write) > len(args.peer_elf) or (4 in args.console_write and not (args.display_five_active or args.xwayland_standby))):
         parser.error("--console-write requires distinct, packaged native FIFO/RR process slots")
     shell = None
     if args.exec_child or args.rom_file:
@@ -774,7 +808,7 @@ def main():
         if not routes:
             continue
         count = 1 + len(args.peer_elf)
-        maximum = (5 if args.display_standby or args.display_five_active else 4) if kind == "ipc" else 3
+        maximum = (6 if args.xwayland_standby else 5 if args.display_standby or args.display_five_active else 4) if kind == "ipc" else 3
         if board != "virt" or policy not in ("fifo", "rr") or args.threads or not 2 <= count <= maximum:
             parser.error(f"--{kind}-route requires 2..{maximum} native processes under FIFO or RR on virt")
         if len(set(routes)) != len(routes):
@@ -1014,7 +1048,7 @@ def main():
         volume_grants = dict(args.tmpfs)
         env["JNOX_NATIVE_TMPFS_GRANTS"] = "".join(
             "3" if i == args.tmpfs_x11_dir else {"ro": "1", "rw": "2"}.get(volume_grants.get(i), "0")
-            for i in range(5))
+            for i in range(6 if args.xwayland_standby else 5))
         metadata["tmpfs"] = {"service_slot": service_slot, "grants": volume_grants, "mount": "/tmp",
                              "files": 4, "bytes_per_file": 1024, "fd_first": 32, "fds_per_client": 8,
                              "directories_including_root_and_tmp": 6, "directory_entries_including_tmp": 12,
@@ -1022,6 +1056,10 @@ def main():
         if args.tmpfs_x11_dir is not None:
             metadata["tmpfs"]["x11_socket_directory"] = {"path": "/tmp/.X11-unix", "uid": 0, "gid": 0,
                 "mode": "01777", "bind_slot": args.tmpfs_x11_dir}
+        if args.tmpfs_x11_successor is not None:
+            env["JNOX_NATIVE_X11_WRITER_SUCCESSOR"] = str(args.tmpfs_x11_successor)
+            metadata["tmpfs"]["x11_writer_handoff"] = {"primary_slot": args.tmpfs_x11_dir,
+                "successor_slot": args.tmpfs_x11_successor, "broker_slot": service_slot, "max_transfers": 1}
     if args.pipes:
         env["JNOX_NATIVE_PIPES"] = "1"
         fifo_grants = sorted(args.fifo_grant)
@@ -1044,6 +1082,11 @@ def main():
             metadata["pointer_tablet"] = {"device": "virtio-tablet-device", "owner_slot": display_slot,
                                           "transport": "virtio-mmio-modern", "service": 197,
                                           "queue_size": 16, "irq_mode": "polled"}
+        if args.xwayland_standby:
+            env["JNOX_NATIVE_XWAYLAND_STANDBY"] = "5"
+            env["JNOX_NATIVE_X11_WRITER_SUCCESSOR"] = "5"
+            metadata["xwayland_standby"] = {"primary": 1, "standby": 5, "broker": 3, "arming_client": 4,
+                                            "compositor": 0, "tiles": 2, "max_admissions": 1}
         if args.display_five_active:
             env["JNOX_NATIVE_DISPLAY_FIVE_ACTIVE"] = "1"
             metadata["display_five_active"] = {"compositor": 0, "xwayland": 1, "native_client": 2, "broker": 3, "x11_client": 4}
@@ -1078,7 +1121,7 @@ def main():
         metadata["socket_service"] = {"slot": service_slot, "authorized_clients": service_clients}
     if args.shared_fd:
         env["JNOX_NATIVE_SHARED_FD"] = "1"
-        metadata["shared_fd"] = {"broker_slot": service_slot, "client_slots": [0, 1, 2] if args.display_five_active else service_clients,
+        metadata["shared_fd"] = {"broker_slot": service_slot, "client_slots": [0, 1, 2, 5] if args.xwayland_standby else [0, 1, 2] if args.display_five_active else service_clients,
                                  "fd_first": 96, "fds_per_client": 8, "mappings_per_client": 4,
                                  "objects": 4, "max_bytes_per_object": 307200, "in_flight": 8}
     if args.cap_grant or args.cap_route:
@@ -1142,6 +1185,11 @@ def main():
         digest = sha256(user_elf)
         slots = [{"slot": 0, "elf": user_elf.name, "elf_sha256": digest, "input": metadata["input"]}]
         for slot, (peer_input, peer_digest) in enumerate(zip(peer_inputs, peer_digests), 1):
+            if args.xwayland_standby and slot == 5:
+                if peer_digest != slots[1]["elf_sha256"]:
+                    parser.error("slot 5 must reuse the identical verified slot 1 ELF")
+                slots.append({**slots[1], "slot": 5, "dormant_at_boot": True})
+                continue
             suffix = "" if slot == 1 else str(slot)
             peer_elf = out / f"native_peer{suffix}.elf"
             shutil.copyfile(peer_input, peer_elf)
@@ -1303,8 +1351,14 @@ def main():
     if (policy == "amc" or args.uart_rx_standby or args.net_standby is not None
             or args.linux_source_driver == "net-restart"
             or (policy in ("fifo", "rr") and len(slots) >= 4)):
-        for slot, root in zip(slots, linked_roots(kernel_elf, len(slots))):
+        for slot, root in zip(slots, linked_roots(kernel_elf, len(slots), xwayland_standby=args.xwayland_standby)):
             slot["expected_ttbr0_el1"] = root
+            if args.xwayland_standby:
+                slot["asid"] = slot["slot"] + 1
+                slot["public_pid"] = slot["slot"] or len(slots)
+    if args.xwayland_standby:
+        from native_xwayland_layout import record
+        metadata["xwayland_standby"]["memory"] = record(out, kernel_elf, slots)
     (out / "manifest.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"kernel {metadata['kernel_elf_sha256']}  {kernel_elf}")
     print(f"native {digest}  {user_elf}")

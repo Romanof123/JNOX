@@ -75,6 +75,8 @@ pub(super) fn call(pid: usize, op: u64, address: usize, capacity: usize) -> i64 
     let role = match pid {
         1 => 0,
         4 => 1,
+        #[cfg(jnox_native_xwayland_standby)]
+        5 if unsafe { (&*(&raw const super::X11_WRITER)).admitted_successor(pid) } => 0,
         _ => return EACCES,
     };
     if op > 1 || (op == 0 && (address != 0 || capacity != 0)) { return EINVAL; }

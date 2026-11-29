@@ -149,7 +149,7 @@ const _: () = {
         slot += 1;
     }
 };
-const _: () = assert!(COUNT >= 1 && COUNT <= 3 + cfg!(jnox_native_peer3) as usize + cfg!(jnox_native_peer4) as usize);
+const _: () = assert!(COUNT >= 1 && COUNT <= 3 + cfg!(jnox_native_peer3) as usize + cfg!(jnox_native_peer4) as usize + cfg!(jnox_native_xwayland_standby) as usize);
 
 #[derive(Clone, Copy)]
 #[repr(C, align(16))]
@@ -318,7 +318,7 @@ fn count_rx_irq(index: usize) {
 static mut STATES: [TaskState; COUNT] = [TaskState::Absent; COUNT];
 static mut READY: ReadyQueue<COUNT> = ReadyQueue::new();
 static mut CURRENT: usize = 0;
-#[cfg(jnox_native_display_five_active)]
+#[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
 static mut FIRST_SYSCALL: [bool; COUNT] = [false; COUNT];
 static mut IDLE: context::Stack = context::Stack([0; context::STACK_BYTES]);
 
@@ -417,7 +417,7 @@ fn dispatch(frame: &mut NativeFrame) {
 static mut FIXED: Option<Fixed> = None;
 static mut EXIT_STATUS: [i32; COUNT] = [0; COUNT];
 
-#[cfg(jnox_native_display_five_active)]
+#[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
 #[path = "native_display_fault.rs"]
 mod display_fault;
 
@@ -428,6 +428,19 @@ mod process_groups;
 #[cfg(any(jnox_native_sync_ipc, jnox_native_mailbox_ipc, jnox_native_notify_ipc, jnox_native_waitset))]
 #[path = "native_sync_ipc.rs"]
 mod ipc;
+#[cfg(jnox_native_x11_writer_handoff)]
+#[path = "x11_writer_handoff.rs"]
+mod x11_writer_handoff;
+#[cfg(all(jnox_native_x11_writer_handoff, not(jnox_native_xwayland_standby)))]
+static mut X11_WRITER: x11_writer_handoff::Handoff = x11_writer_handoff::Handoff::new(
+    NATIVE_SOCKET_SERVICE,
+    (env!("JNOX_NATIVE_X11_WRITER_PRIMARY").as_bytes()[0] - b'0') as usize,
+    (env!("JNOX_NATIVE_X11_WRITER_SUCCESSOR").as_bytes()[0] - b'0') as usize,
+);
+#[cfg(jnox_native_xwayland_standby)]
+static mut X11_WRITER: x11_writer_handoff::Handoff = x11_writer_handoff::Handoff::new_unarmed(3, 1, 5);
+#[cfg(jnox_native_xwayland_standby)]
+static mut X11_SPARE_DISMISSED: bool = false;
 #[cfg(jnox_native_shared_fd)]
 #[path = "native_shared_fd.rs"]
 mod shared_fd;
@@ -446,7 +459,7 @@ mod net_owner;
 #[cfg(jnox_native_display)]
 #[path = "native_ramfb.rs"]
 mod ramfb;
-#[cfg(jnox_native_display_five_active)]
+#[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
 #[path = "native_display_authority.rs"]
 mod display_authority;
 #[cfg(jnox_native_uart_rx_irq)]
@@ -548,7 +561,7 @@ mod signal_probe;
 
 const NO_PID: u64 = u64::MAX;
 const RECORD_LIMIT: usize = 128;
-const FIXED_COLUMNS: usize = if cfg!(jnox_native_peer4) { 5 } else if cfg!(all(jnox_native_fixed, jnox_native_peer3)) { 4 } else { 3 };
+const FIXED_COLUMNS: usize = if cfg!(jnox_native_xwayland_standby) { 6 } else if cfg!(jnox_native_peer4) { 5 } else if cfg!(all(jnox_native_fixed, jnox_native_peer3)) { 4 } else { 3 };
 const FIELDS: usize = 12 + 3 * FIXED_COLUMNS;
 static mut DECISIONS: [[u64; FIELDS]; RECORD_LIMIT] = [[0; FIELDS]; RECORD_LIMIT];
 static mut RECORDS: usize = 0;
@@ -611,9 +624,9 @@ fn start_fixed() -> usize {
         _ => fail(9),
     };
     let now = counter();
-    #[cfg(not(any(jnox_native_shell, jnox_native_uart_rx_standby, jnox_native_display_standby, jnox_linux_source_net_restart)))]
+    #[cfg(not(any(jnox_native_shell, jnox_native_uart_rx_standby, jnox_native_display_standby, jnox_native_xwayland_standby, jnox_linux_source_net_restart)))]
     unsafe { FIXED = Fixed::new(&config, mode, now) };
-    #[cfg(any(jnox_native_uart_rx_standby, jnox_native_display_standby, jnox_linux_source_net_restart))]
+    #[cfg(any(jnox_native_uart_rx_standby, jnox_native_display_standby, jnox_native_xwayland_standby, jnox_linux_source_net_restart))]
     unsafe { FIXED = Fixed::new_with_standby(&config, mode, now) };
     #[cfg(jnox_native_shell)]
     unsafe { FIXED = Fixed::new_shell(&config, mode, now) };
@@ -679,6 +692,14 @@ fn fixed_event(now: u64, action: Action, reason: u64, frame: Option<&NativeFrame
         ipc::boundary(p, now, exiting);
     }
     if p.event(now, action) != Some(true) { fail(9) }
+    #[cfg(jnox_native_xwayland_standby)]
+    if matches!(action, Action::Exit) && p.dormant(5) && unsafe { (&*(&raw const X11_WRITER)).canceled() } {
+        // Never leave an unadmitted process on the broker's live mask.
+        ipc::boundary(p, now, Some(5));
+        p.dismiss(5);
+        unsafe { X11_SPARE_DISMISSED = true; EXIT_STATUS[5] = -125; }
+        if p.event(now, Action::Poll) != Some(true) { fail(9); }
+    }
     #[cfg(jnox_linux_source_net_restart)]
     if matches!(action, Action::Exit) {
         const SPARE: usize = 2;
@@ -766,7 +787,7 @@ fn fixed_dispatch(now: u64, action: Action, reason: u64, f: &mut NativeFrame) {
 }
 
 fn finish_fixed() -> ! {
-    #[cfg(jnox_native_display_five_active)]
+    #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
     display_fault::report();
     #[cfg(jnox_native_capability_ipc)]
     ipc::caps::report(1);
@@ -797,6 +818,11 @@ fn finish_fixed() -> ! {
     #[cfg(jnox_native_shell)]
     spawn::report();
     for (pid, status) in unsafe { EXIT_STATUS }.into_iter().enumerate() {
+        #[cfg(jnox_native_xwayland_standby)]
+        if pid == 5 && unsafe { X11_SPARE_DISMISSED } {
+            event(b"DISMISSED", pid, None);
+            continue;
+        }
         #[cfg(jnox_linux_source_net_restart)]
         if pid == 2 && unsafe { jnox_linux_net_restart_scheduler[2] } == 2 {
             event(b"DISMISSED", pid, None);
@@ -1057,7 +1083,7 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         || f.esr & 0xffff != 0x4a01 || !native_el0_mmu::user_return_pc(f.elr as usize)
         || !(STACK_BOTTOM as u64..=STACK_TOP as u64).contains(&f.sp_el0) || f.sp_el0 % 16 != 0
     {
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         if from_el0 {
             let pid = unsafe { CURRENT };
             event(b"TRAP", pid, Some(((f.esr >> 26) & 63) as i64));
@@ -1077,11 +1103,16 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         { linux_net::restart_exit(unsafe { CURRENT }, -1); }
         fail(2);
     }
-    #[cfg(jnox_native_display_five_active)]
+    #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
     unsafe {
         // Single-vCPU profile; EL1 masks interrupts while handling this frame.
         if !FIRST_SYSCALL[CURRENT] {
             FIRST_SYSCALL[CURRENT] = true;
+            #[cfg(jnox_native_xwayland_standby)]
+            {
+                if native_el0_mmu::space_id(CURRENT) != Some(ttbr) { fail(9); }
+                event(b"ENTRY_TTBR", CURRENT, Some(ttbr as i64));
+            }
             event(b"ENTERED", CURRENT, None);
         }
     }
@@ -1100,12 +1131,12 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     }
     let exit = f.x[8] == 1;
     if exit && f.x[0] as i32 as i64 as u64 != f.x[0] {
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         {
             display_fault::retire(f, ttbr);
             return;
         }
-        #[cfg(not(jnox_native_display_five_active))]
+        #[cfg(not(any(jnox_native_display_five_active, jnox_native_xwayland_standby)))]
         fail(3);
     }
     #[cfg(jnox_native_batch)]
@@ -1184,20 +1215,40 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     let mut deadline = None;
     let result = match f.x[8] {
         1 => 0,
+        #[cfg(jnox_native_xwayland_standby)]
+        204 if f.x[0] == 4 => unsafe {
+            if CURRENT != 4 { -13 } else { (&mut *(&raw mut X11_WRITER)).arm(f.x[1], f.x[2]) }
+        },
+        #[cfg(jnox_native_x11_writer_handoff)]
+        204 if f.x[0] == 3 => unsafe {
+            let rc = (&mut *(&raw mut X11_WRITER)).acknowledge(CURRENT, f.x[1], f.x[2]);
+            #[cfg(jnox_native_xwayland_standby)]
+            if rc == 0 && policy().dormant(5) {
+                policy().launch(5);
+                event(b"X11_ADMITTED", 5, None);
+            }
+            rc
+        },
         #[cfg(jnox_native_tmpfs)]
         204 => {
             let pid = unsafe { CURRENT };
             let grants = env!("JNOX_NATIVE_TMPFS_GRANTS").as_bytes();
+            let boot_mask = || grants.iter().enumerate()
+                .fold(0i64, |mask, (i, g)| mask | (i64::from(g - b'0') << (2 * i)));
+            #[cfg(jnox_native_x11_writer_handoff)]
+            let allowed = unsafe { (&*(&raw const X11_WRITER)).grants(boot_mask()) & (3 << (2 * pid)) != 0 };
+            #[cfg(not(jnox_native_x11_writer_handoff))]
+            let allowed = grants[pid] != b'0';
             if f.x[0] == 1 || f.x[0] == 2 {
-                if grants[pid] == b'0' { -13 }
+                if !allowed { -13 }
                 else if f.x[2] > 256 { -22 }
                 else if native_el0_mmu::user_range(f.x[1] as usize, f.x[2] as usize, f.x[0] == 2) { 0 }
                 else { -14 }
             } else if f.x[..3] != [0, 0, 0] { -22 }
-            else if pid == NATIVE_SOCKET_SERVICE {
-                grants.iter().enumerate().fold(0i64, |mask, (i, g)| mask | (i64::from(g - b'0') << (2 * i)))
-            }
-            else if grants[pid] == b'0' { -13 } else { NATIVE_SOCKET_SERVICE as i64 }
+            // The broker initializes the directory from the boot layout even
+            // if the primary died before the broker's first instruction.
+            else if pid == NATIVE_SOCKET_SERVICE { boot_mask() }
+            else if !allowed { -13 } else { NATIVE_SOCKET_SERVICE as i64 }
         }
         #[cfg(all(jnox_native_fixed, any(jnox_native_shell, jnox_native_shared_fd)))]
         210 => signals::action(unsafe { CURRENT }, f.x[0], f.x[1] as usize, f.x[2] as usize, f.x[3]),
@@ -1214,7 +1265,7 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         }
         #[cfg(jnox_native_fixed)]
         209 => signal_probe::call(unsafe { CURRENT }, policy(), f.x[0], f.x[1], f.x[2]),
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         199 => display_authority::call(unsafe { CURRENT }, f.x[0], f.x[1] as usize, f.x[2] as usize),
         #[cfg(jnox_native_fixed)]
         206 => process_groups::service(policy(), unsafe { CURRENT }, f),
@@ -1364,7 +1415,7 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
             let status = f.x[0] as i32;
             head(9, f.x[0]);
             unsafe { EXIT_STATUS[pid] = status };
-            #[cfg(jnox_native_display_five_active)]
+            #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
             event(b"RETIRED", pid, Some(i64::from(status)));
             Action::Exit
         } else if let Some(target) = deadline {
@@ -1463,14 +1514,16 @@ pub(super) fn run() -> ! {
         (PEER3, env!("JNOX_PACKAGED_PEER3_SHA256")),
         #[cfg(jnox_native_peer4)]
         (PEER4, env!("JNOX_PACKAGED_PEER4_SHA256")),
+        #[cfg(jnox_native_xwayland_standby)]
+        (PEER, env!("JNOX_PACKAGED_PEER_SHA256")),
     ];
     for (pid, (_, digest)) in images.iter().enumerate() {
-        uart_write(match pid { 0 => b"NATIVE EL0 ELF ", 1 => b"NATIVE EL0 PEER ELF ", 2 => b"NATIVE EL0 PEER2 ELF ", 3 => b"NATIVE EL0 PEER3 ELF ", _ => b"NATIVE EL0 PEER4 ELF " });
+        uart_write(match pid { 0 => b"NATIVE EL0 ELF ", 1 => b"NATIVE EL0 PEER ELF ", 2 => b"NATIVE EL0 PEER2 ELF ", 3 => b"NATIVE EL0 PEER3 ELF ", 4 => b"NATIVE EL0 PEER4 ELF ", _ => b"NATIVE EL0 PEER5 ELF " });
         uart_write(digest.as_bytes());
         uart_write(b"\n");
     }
     let plans: [LoadPlan<'_>; COUNT] = core::array::from_fn(|pid| {
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         event(b"VALIDATE", pid, None);
         validated_image(images[pid].0)
     });
@@ -1480,7 +1533,7 @@ pub(super) fn run() -> ! {
     #[cfg(not(jnox_native_threads))]
     let stack_bottom = STACK_BOTTOM;
     let layouts: [native_stack::Layout; COUNT] = core::array::from_fn(|pid| {
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         event(b"STACK", pid, None);
         native_stack::build_env(NATIVE_ARGV_EXTRAS[pid], NATIVE_ENV[pid], !cfg!(jnox_native_process),
             stack_bottom, STACK_TOP, &mut buffers[pid]).unwrap_or_else(|| fail(19))
@@ -1495,7 +1548,7 @@ pub(super) fn run() -> ! {
         context::configure_timer_ppi();
         asm!("dsb sy", "isb", options(nostack, preserves_flags));
         native_el0_mmu::install_processes(&plans, &tails).unwrap_or_else(|_| fail(6));
-        #[cfg(jnox_native_display_five_active)]
+        #[cfg(any(jnox_native_display_five_active, jnox_native_xwayland_standby))]
         display_authority::initialize();
         #[cfg(jnox_native_net_service)]
         virtio_net::init().unwrap_or_else(|errno| {

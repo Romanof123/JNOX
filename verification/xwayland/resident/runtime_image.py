@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from primary_loss_receipt import has_fixture_symbol, validate_fixture, validate_record
 
 REQUIRED = {"dix_main", "InitNativeAuthorization", "XkmReadFile", "jnox_selected_xkb_identify",
             "jnox_socket_broker", "wl_display_connect", "xwl_shm_create_pixmap"}
@@ -66,10 +67,20 @@ def code_symbols(elf):
     return code
 
 
-def derive(source, dest, expected):
+def verify_profile(record, elf, primary_loss):
+    fixture = record.get("primary_loss")
+    if primary_loss:
+        if not isinstance(fixture, dict) or fixture.get("server_elf_sha256") != record["original_sha256"]:
+            raise ValueError("missing or mismatched primary-loss link provenance")
+        validate_record(fixture, elf)
+    elif "primary_loss" in record or has_fixture_symbol(elf):
+        raise ValueError("primary-loss fixture requires its diagnostic profile")
+
+
+def derive(source, dest, expected, fixture=None):
     data = source.read_bytes()
     if sha(data) != expected:
-        raise ValueError("server differs from the normal verified Xwayland build receipt")
+        raise ValueError("server differs from its verified Xwayland build receipt")
     expected_layout = layout(data)
     with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         original, derived = Path(temp) / "original", Path(temp) / "derived"
@@ -79,20 +90,28 @@ def derive(source, dest, expected):
         symbols = code_symbols(original)
         if layout(runtime) != expected_layout or code_symbols(derived) != symbols:
             raise ValueError("derived ELF changed native loads, entry, ABI note or code symbols")
+        record = dict(original_sha256=expected, original_bytes=len(data), runtime_sha256=sha(runtime),
+                      runtime_bytes=len(runtime), code_symbols=len(symbols), **expected_layout)
+        if fixture is not None:
+            record["primary_loss"] = fixture
+        verify_profile(record, derived, fixture is not None)
     if len(runtime) > 8 * 1024 * 1024:
         raise ValueError("derived ELF exceeds the native package file limit")
     with dest.open("xb") as output:
         output.write(runtime)
-    return dict(original_sha256=expected, original_bytes=len(data), runtime_sha256=sha(runtime),
-                runtime_bytes=len(runtime), code_symbols=len(symbols), **expected_layout)
+    return record
 
 
-def from_receipt(server_dir, dest):
+def from_receipt(server_dir, dest, *, primary_loss=False):
     target = "hw/xwayland/Xwayland"
     fields = (server_dir / "Xwayland.sha256").read_text().split()
     if len(fields) != 2 or fields[1] != target:
         raise ValueError("unexpected server link receipt")
-    return derive(server_dir / "xwayland-build" / target, dest, fields[0])
+    source = server_dir / "xwayland-build" / target
+    if not primary_loss and ((server_dir / "primary-loss.json").exists() or has_fixture_symbol(source)):
+        raise ValueError("primary-loss server cannot enter an ordinary package")
+    fixture = validate_fixture(server_dir, source) if primary_loss else None
+    return derive(source, dest, fields[0], fixture)
 
 
 if __name__ == "__main__":

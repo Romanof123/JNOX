@@ -16,6 +16,7 @@ tmpfs_modes = {
     "--tmpfs-rw": "rw", "--tmpfs-ro": "ro", "--tmpfs-unset": "unset",
     "--tmpfs-paths": "rw", "--tmpfs-paths-ro": "ro",
     "--tmpfs-roles": "x11-writer", "--tmpfs-cold": "cold",
+    "--tmpfs-x11-handoff": "successor",
 }
 if mode and (len(mode) != 1 or mode[0] not in {
         "--seals", "--clockres", "--interfaces", "--signals", "--signal-default",
@@ -78,6 +79,10 @@ if mode:
         expected = 89 if paths else 88
         grant = "ro" if selection == "ro" else "rw"
         package_options = ["--arg", selection, "--tmpfs", "0:" + grant]
+        if mode == ["--tmpfs-x11-handoff"]:
+            source = repo / "verification/xwayland/tmpfs/handoff.c"
+            package_options = ["--arg", "successor", "--tmpfs", "1:rw",
+                               "--tmpfs-x11-dir", "1", "--tmpfs-x11-successor", "0"]
         if selection != "unset":
             package_options += ["--boot-utc-seconds", "1700000000"]
     elif mode in (["--signals"], ["--signal-default"]):
@@ -112,13 +117,19 @@ if mode == ["--tmpfs-roles"]:
              "--display-service", "0", "--socket-service", "3", "--shared-fd",
              "--ipc-route", "0:3", "--ipc-route", "1:3", "--ipc-route", "2:3",
              "--tmpfs", "1:ro", "--tmpfs-x11-dir", "0"]
+elif mode == ["--tmpfs-x11-handoff"]:
+    peers = ["--peer-elf", elf, "--peer-arg", "primary", "--peer-priority", "6",
+             "--peer-elf", broker, "--peer2-arg", "3", "--peer-priority", "8",
+             "--socket-service", "2", "--shared-fd", "--ipc-route", "0:2", "--ipc-route", "1:2"]
 subprocess.run([sys.executable, "tools/build_native_el0.py", "--board", "virt", "--policy", "fifo",
                 "--priority", "7", "--elf", elf, *peers, *package_options, "--out", package], check=True)
-if mode and mode[0] in ("--tmpfs-paths", "--tmpfs-paths-ro", "--tmpfs-roles", "--tmpfs-cold"):
+if mode and mode[0] in ("--tmpfs-paths", "--tmpfs-paths-ro", "--tmpfs-roles", "--tmpfs-cold", "--tmpfs-x11-handoff"):
     from tmpfs_boot import capture
     roles = [(selection, expected), ("broker", 0)]
     if mode == ["--tmpfs-roles"]:
         roles = [("writer", 88), ("reader", 88), ("denied", 88), ("broker", 0)]
+    elif mode == ["--tmpfs-x11-handoff"]:
+        roles = [("successor", 92), ("primary", 91), ("broker", 0)]
     capture(qemu, package/"kernel.elf", elf, broker, out, mode[0], roles)
     sys.exit(0)
 uart = out/"picolibc-uart.bin"

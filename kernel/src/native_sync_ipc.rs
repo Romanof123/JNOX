@@ -153,6 +153,10 @@ fn drain(fixed: &mut Fixed, mut live: Option<(usize, &mut NativeFrame)>) {
         if let Some(value) = extra { frame.x[2] = value; }
         if let Some(pid) = caller {
             frame.x[3] = pid as u64;
+            #[cfg(jnox_native_x11_writer_handoff)]
+            if status == 0 && word == 0 {
+                frame.x[2] = unsafe { (&mut *(&raw mut super::X11_WRITER)).delivery_word(id, pid) };
+            }
             #[cfg(jnox_native_display_standby)]
             if id == super::NATIVE_SOCKET_SERVICE && status == 0 && word == 0 {
                 // Token zero identifies an authenticated peer-death delivery.
@@ -169,6 +173,8 @@ fn drain(fixed: &mut Fixed, mut live: Option<(usize, &mut NativeFrame)>) {
 }
 
 fn advance(now: u64, exiting: Option<usize>) {
+    #[cfg(jnox_native_x11_writer_handoff)]
+    if let Some(pid) = exiting { unsafe { (&mut *(&raw mut super::X11_WRITER)).exit(pid); } }
     // Each family expires waits against the same sampled time. Its exit
     // operation includes that expiry before teardown.
     macro_rules! update {

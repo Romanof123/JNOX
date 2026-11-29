@@ -236,6 +236,29 @@ impl Mount {
         let fs = &mut self.banks[self.live];
         fs.handles[id] = [0; FDS]; fs.reap(); self.clients[id] = Exchange::EMPTY;
     }
+    #[cfg(any(feature = "xwayland-standby", all(feature = "x11-writer-handoff", not(feature = "display-five-active"))))]
+    #[cfg_attr(not(feature = "xwayland-standby"), no_mangle)]
+    #[cfg_attr(feature = "xwayland-standby", export_name = "jnox_tmpfs_x11_handoff_six")]
+    #[inline(never)]
+    pub(super) fn jnox_tmpfs_x11_handoff(&mut self, writer: &mut Option<usize>, old: usize,
+                                         successor: usize) -> Result<(), i64> {
+        if successor >= CLIENTS || *writer != Some(old) || successor == old
+            || self.rights >> (2 * old) & 3 != 3 || self.rights >> (2 * successor) & 3 != 0 {
+            return Err(-22);
+        }
+        let status: i64;
+        unsafe { asm!("svc #0x4a01", in("x8") 204u64, inout("x0") 3u64 => status,
+                      inout("x1") old => _, inout("x2") successor => _, options(nostack)) };
+        match status {
+            0 => {
+                self.rights = (self.rights & !(3 << (2 * old))) | (3 << (2 * successor));
+                *writer = Some(successor);
+                Ok(())
+            }
+            -3 => Ok(()), // The successor exited while this cleanup was in progress.
+            error => Err(error),
+        }
+    }
     fn trial(&mut self) -> usize {
         let (a, b) = self.banks.split_at_mut(1);
         if self.live == 0 { b.copy_from_slice(a); } else { a.copy_from_slice(b); }
