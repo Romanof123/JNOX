@@ -164,3 +164,6 @@ pub mod raw_ethernet;
 
 #[cfg(all(feature = "tmpfs", target_arch = "aarch64"))]
 pub mod tmpfs;
+
+#[cfg(all(feature = "block", target_arch = "aarch64"))]
+pub mod block;

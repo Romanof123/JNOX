@@ -16,7 +16,7 @@ def write_json(path, value):
         stream.write("\n")
 
 
-def boot(qemu, kernel, directory, expected, display):
+def boot(qemu, kernel, directory, expected, display, devices=()):
     directory.mkdir()
     uart = directory / "uart.bin"
     cmd = [str(qemu), "-machine", "virt,gic-version=2", "-cpu", "cortex-a72", "-smp", "1",
@@ -25,6 +25,7 @@ def boot(qemu, kernel, directory, expected, display):
            "-kernel", str(kernel)]
     if display:
         cmd += ["-device", "ramfb"]
+    cmd.extend(devices)
     write_json(directory / "launch.json", cmd)
     with (directory / "stderr.txt").open("xb") as err:
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=err)
