@@ -32,3 +32,21 @@ For replacement, both current commits must be identical, valid and refer to a va
 커밋은 비활성 데이터 쓰기·플러시, 커밋 A 쓰기·플러시, 커밋 B 쓰기·플러시 후에만 성공을 반환한다. 한 사본만 유효하거나 A가 B보다 정확히 한 세대 앞서면 유효한 내용을 읽을 수 있지만 해당 파일의 후속 교체는 거부한다. 선택된 데이터가 손상되면 이전 버전을 정상으로 제공하지 않는다. 인접 파일 영역은 변경하지 않는다. CRC는 우발적 손상 검출용이며, 매체 전체의 일관된 이전 상태 재생이나 두 메타데이터 사본의 동시 손상에 대한 가용성은 보장하지 않는다.
 
 The acceptance uses independent data, a separate file client and block owner, abrupt QEMU termination at a publication boundary, cold remount, constructed torn copies and full disk comparison. Record actual exits, file bytes and flush counts, preserving the distinction between emulator interruption and constructed corruption. Physical power loss, storage failure modes, real-time interference, recovery deadlines and product safety acceptance require product-specific evidence.
+
+## Application access / 앱 사용
+
+Use the existing Rust `jnox-native` feature `safety-volume` with the same service slot and IPC route as v1. The broker recognizes the directory from sector 0. A package with a writable block grant can change a healthy file using its exact provisioned name. Up to 512 bytes are transferred per named operation. A read requires at most four sector reads (directory, A, B and payload). Replacement adds three whole-sector writes and three device flush completions. These operation counts bound work and do not establish a wall-clock response-time limit. [Client SDK and single-file packaging](safety-volume-reference.en-ko.md)
+
+```rust
+use jnox_native::safety_volume::{Client, MAX_FILE};
+
+fn read_calibration(deadline_ns: u64, out: &mut [u8; MAX_FILE]) -> Result<(u64, usize), i64> {
+    Client::new(1, deadline_ns).read(b"/safe/calibration", out)
+}
+
+fn save_config(deadline_ns: u64, bytes: &[u8]) -> Result<u64, i64> {
+    Client::new(1, deadline_ns).replace(b"/safe/config", bytes)
+}
+```
+
+각 경로의 세대는 독립적이다. 활성 데이터, 두 커밋 사본과 디렉터리를 확인한 뒤에만 읽기 결과를 내보낸다. 성공한 교체는 세 개의 쓰기와 세 번의 플러시를 완료한다. 손상된 사본을 재작성하는 정비 기능과 런타임 파일 생성·삭제는 후속 기능이다.

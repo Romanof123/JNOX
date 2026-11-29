@@ -31,6 +31,10 @@ fn check_error(result: Result<(), i64>, expected: i64) -> Result<(), i64> {
 }
 
 fn run(mode: &[u8]) -> Result<(), i64> {
+    let (path, mode): (&[u8], &[u8]) = match mode.strip_prefix(b"cal-") {
+        Some(command) => (b"/safe/calibration", command),
+        None => (PATH, mode),
+    };
     let mut client = Client::new(1, u64::MAX);
     check_error(block::capacity().map(|_| ()), -13)?;
     report(format_args!("SAFE RAW -13"))?;
@@ -41,7 +45,7 @@ fn run(mode: &[u8]) -> Result<(), i64> {
     }
     match mode {
         b"read" => {
-            let (generation, length) = client.read(PATH, &mut buf)?;
+            let (generation, length) = client.read(path, &mut buf)?;
             report(format_args!("SAFE READ {generation} {length}"))?;
             for (part, bytes) in buf[..length].chunks(32).enumerate() {
                 let mut hex = Line { bytes: [0; 128], used: 0 };
@@ -51,20 +55,20 @@ fn run(mode: &[u8]) -> Result<(), i64> {
             }
         }
         b"replace" => {
-            let generation = client.replace(PATH, REPLACEMENT)?;
+            let generation = client.replace(path, REPLACEMENT)?;
             report(format_args!("SAFE ACK {generation}"))?;
         }
         b"corrupt" => {
-            check_error(client.read(PATH, &mut buf).map(|_| ()), -74)?;
+            check_error(client.read(path, &mut buf).map(|_| ()), -74)?;
             if buf.iter().any(|&b| b != 0xa5) { return Err(-5); }
             report(format_args!("SAFE ERROR -74"))?;
         }
-        b"deny" | b"noflush" | b"ioerr" => {
-            let expected = match mode { b"deny" => -13, b"noflush" => -95, _ => -5 };
-            check_error(client.replace(PATH, REPLACEMENT).map(|_| ()), expected)?;
+        b"deny" | b"noflush" | b"ioerr" | b"degraded" => {
+            let expected = match mode { b"deny" => -13, b"noflush" => -95, b"degraded" => -30, _ => -5 };
+            check_error(client.replace(path, REPLACEMENT).map(|_| ()), expected)?;
             report(format_args!("SAFE ERROR {expected}"))?;
             if mode == b"ioerr" {
-                check_error(client.read(PATH, &mut buf).map(|_| ()), -5)?;
+                check_error(client.read(path, &mut buf).map(|_| ()), -5)?;
                 if buf.iter().any(|&b| b != 0xa5) { return Err(-5); }
                 report(format_args!("SAFE QUARANTINED -5"))?;
             }
@@ -79,7 +83,7 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     if argc != 2 || argv.is_null() { return 121; }
     let role = unsafe { *argv.add(1) };
     if role.is_null() { return 121; }
-    let Some(len) = (0..=7).find(|&i| unsafe { *role.add(i) } == 0) else { return 121; };
+    let Some(len) = (0..=12).find(|&i| unsafe { *role.add(i) } == 0) else { return 121; };
     let mode = unsafe { core::slice::from_raw_parts(role, len) };
     // The resident broker keeps running, so the kernel's final all-slots-exited
     // report is not a terminal marker for this workload.

@@ -7,7 +7,9 @@ use jnox_safety_volume::{Block, Volume};
 
 struct Device {
     #[cfg(feature = "cut-test")]
-    stop_after_data_flush: bool,
+    stop_at_flush: u8,
+    #[cfg(feature = "cut-test")]
+    completed_flushes: u8,
 }
 
 fn complete(mut reap: impl FnMut() -> Result<usize, i64>, expected: usize) -> Result<(), i64> {
@@ -43,9 +45,15 @@ impl Block for Device {
         block::submit_flush()?;
         complete(block::reap_mutation, 0)?;
         #[cfg(feature = "cut-test")]
-        if self.stop_after_data_flush {
+        if self.stop_at_flush != 0 {
+            self.completed_flushes += 1;
+            if self.completed_flushes != self.stop_at_flush { return Ok(()); }
             extern "C" { fn write(fd: i32, data: *const u8, len: usize) -> isize; }
-            let mark = b"SAFE CUT DATA_FLUSHED\n";
+            let mark: &[u8] = if self.stop_at_flush == 2 {
+                b"SAFE CUT COMMIT_A_FLUSHED\n"
+            } else {
+                b"SAFE CUT DATA_FLUSHED\n"
+            };
             if unsafe { write(1, mark.as_ptr(), mark.len()) } != mark.len() as isize { return Err(-5); }
             // Diagnostic builds stop exactly between the verified flush and
             // commit submission until the verifier terminates this VM.
@@ -156,12 +164,14 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
         b"rw" => true,
         b"ro" => false,
         #[cfg(feature = "cut-test")]
-        b"cut" => true,
+        b"cut" | b"c2" => true,
         _ => return 124,
     };
     let mut volume = Volume::mount(Device {
         #[cfg(feature = "cut-test")]
-        stop_after_data_flush: role == b"cut",
+        stop_at_flush: match role { b"cut" => 1, b"c2" => 2, _ => 0 },
+        #[cfg(feature = "cut-test")]
+        completed_flushes: 0,
     });
     let mut session = Session { request: None, generation: None, available: 0, path: [0; MAX_PATH], bytes: [0; MAX_FILE] };
     loop {

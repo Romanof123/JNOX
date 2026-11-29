@@ -26,6 +26,8 @@ Stage 2b adds an explicit grant for whole-sector writes and a device flush. Its 
 
 The safety file reference builds on this transport. It defines acknowledgment, crash outcomes and integrity errors for whole-file replacement of one named configuration on a disposable device. [Reference design and verification](safety-volume-reference.en-ko.md)
 
+The JNOX directory profile adds two to four provisioned files, independent generations and two commit copies per file. [Native power-safe directory and recovery rules](safety-volume-directory.en-ko.md)
+
 Select a medium before freezing the format. For a qualified managed block device, start with a dedicated data partition and a journaled filesystem such as ext4 through a maintained implementation. This enables host-side inspection and a familiar recovery toolchain. Protect the firmware partition from writes. For raw NOR/NAND, choose a flash-aware backend only after documenting erase geometry, bad-block/ECC ownership, wear and endurance. A network filesystem is a later mount with its own availability contract.
 
 The namespace and filesystem own names, rights and recovery. A separate block service exposes bounded reads, writes, capacity, logical block size, completion and an explicit cache flush. The native Rust driver owns MMIO/interrupt/DMA or an isolated Linux carrier owns the controller and exports that same block contract. Exactly one domain owns each writable volume. Bound grants, request sizes, DMA mappings, timeouts and restart generations. If the carrier also hosts the filesystem, expose a file-service adapter and grant it sole volume ownership. Never mount the same writable partition in both domains.
