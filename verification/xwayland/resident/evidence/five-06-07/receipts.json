@@ -1,0 +1,244 @@
+{
+  "source_revision": "5bad89663d06b35740c7c4554dc04a414027c343",
+  "original_development_server_sha256": "01d600a7c0eb3c3c1117f81b1b6590278a25a39ccc0cbf060dc98d6086dfadc4",
+  "packages": [
+    {
+      "id": "five-06",
+      "profile": "input-diagnostics",
+      "kernel_sha256": "e7ce4124441aab68ac0f258e8c89fe4161a87aaf5cb795ee65a5aaa62c295617",
+      "workload_manifest_sha256": "28d40c00844257ea967bdc9feb6e54efc4f6dd4ec0663e5c60af3dd14fe57fcf",
+      "server_image_manifest_sha256": "522c0738d2c87390b67c80562533e31344561d62eef13bd00d5fb511b3b64cff",
+      "role_order": [
+        "compositor",
+        "xwayland",
+        "tiles",
+        "broker",
+        "mosaic"
+      ],
+      "elf_sha256": {
+        "compositor": "afe7374eef0966220002d365cfcd2082229a26ae8e64f897c4c310999af1aa9d",
+        "xwayland": "75489da04759ea05a4cdb974a8792278a8cf673ce180433ce4216a48e26778ef",
+        "tiles": "37ee0a62f04aea2005332c73a22060dd77765a22e3ec0e35aa31050ab1af1615",
+        "broker": "a3b6b78704bb8ede223547667b706671802b1eb8e9c6b8ecbeec6f078cd122b9",
+        "mosaic": "b088ac255bb6b238046e854049242400c1da6c870d46e2994bce739243515058"
+      },
+      "runs": [
+        {
+          "id": "observations",
+          "wrong": {
+            "observer_receipt_sha256": "3de18fae834909a69ad7c438dad00081258769096c3e248ff0b633c5a06b9942",
+            "stage": "complete",
+            "exits": {
+              "1": 0,
+              "4": 114
+            },
+            "terminal_exits": {},
+            "mosaic_status": "authorization-denied"
+          },
+          "matching": {
+            "observer_receipt_sha256": "89fabfe3016427ef4d054252cd2c3758ecb9df2df21b9503774c6c00ade8317f",
+            "stage": "complete",
+            "exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "terminal_exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "frames": [
+              {
+                "color": "coral",
+                "matched_pixels": 38400,
+                "ppm_sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+                "rgb24_sha256": "ad258a40711dd343a45f2f424db3e5e1637655060f3486b3740c39f65e578053"
+              },
+              {
+                "color": "blue",
+                "matched_pixels": 38400,
+                "ppm_sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+                "rgb24_sha256": "5fe0515348755371bc409b5d8bd546a3257bc157a4c7c5cad1a33d6f10f7d615"
+              }
+            ],
+            "input_hops": [
+              "XWL_ENTER_QUEUED",
+              "XWL_CURSOR_ACK",
+              "TABLET_PRESS",
+              "TARGET_XWL",
+              "BINDINGS 01",
+              "ENQUEUED",
+              "FLUSHED",
+              "MOSAIC_BUTTON",
+              "MOSAIC_ACCEPTED",
+              "MOSAIC_DRAW_SENT"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-07",
+      "profile": "normal",
+      "kernel_sha256": "8817dbd0841823c2ee195824df4748793fc27e44f415f3639aac5ebedb438741",
+      "workload_manifest_sha256": "1a65018fcd4b5a8885aadc3192b6c684f5bee1a62a689c902aa3c0028c4d578c",
+      "server_image_manifest_sha256": "522c0738d2c87390b67c80562533e31344561d62eef13bd00d5fb511b3b64cff",
+      "role_order": [
+        "compositor",
+        "xwayland",
+        "tiles",
+        "broker",
+        "mosaic"
+      ],
+      "elf_sha256": {
+        "compositor": "5219a9f6b54a78224cbbc67689f91aa3c70a7f45d4b37aed3860c0f2ead8d0de",
+        "xwayland": "75489da04759ea05a4cdb974a8792278a8cf673ce180433ce4216a48e26778ef",
+        "tiles": "37ee0a62f04aea2005332c73a22060dd77765a22e3ec0e35aa31050ab1af1615",
+        "broker": "08dbad8d698841f38a73ee083b4432538c4989aa8052840cd86eeab7e036b619",
+        "mosaic": "664d52b4478f95bde4b30675aca91549f0ef7215083ee19b87372878e668afc3"
+      },
+      "runs": [
+        {
+          "id": "observations",
+          "wrong": {
+            "observer_receipt_sha256": "3d3d7b67f7423636de861c92fddb701c40d6395d203ecd46a914f6f46ef51fcc",
+            "stage": "complete",
+            "exits": {
+              "1": 0,
+              "4": 114
+            },
+            "terminal_exits": {},
+            "mosaic_status": "authorization-denied"
+          },
+          "matching": {
+            "observer_receipt_sha256": "d992c5096bb8b66b2a1f8754721da96417e07ba86f8d8a4e781ef35e68d67ebc",
+            "stage": "complete",
+            "exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "terminal_exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "frames": [
+              {
+                "color": "coral",
+                "matched_pixels": 38400,
+                "ppm_sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+                "rgb24_sha256": "ad258a40711dd343a45f2f424db3e5e1637655060f3486b3740c39f65e578053"
+              },
+              {
+                "color": "blue",
+                "matched_pixels": 38400,
+                "ppm_sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+                "rgb24_sha256": "5fe0515348755371bc409b5d8bd546a3257bc157a4c7c5cad1a33d6f10f7d615"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cold-repeat-1",
+          "wrong": {
+            "observer_receipt_sha256": "3d3d7b67f7423636de861c92fddb701c40d6395d203ecd46a914f6f46ef51fcc",
+            "stage": "complete",
+            "exits": {
+              "1": 0,
+              "4": 114
+            },
+            "terminal_exits": {},
+            "mosaic_status": "authorization-denied"
+          },
+          "matching": {
+            "observer_receipt_sha256": "0a5d674ceeeefc3bfd5251acf8e756cb1322e32976d1eb125011ef7716bb5eee",
+            "stage": "complete",
+            "exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "terminal_exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "frames": [
+              {
+                "color": "coral",
+                "matched_pixels": 38400,
+                "ppm_sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+                "rgb24_sha256": "ad258a40711dd343a45f2f424db3e5e1637655060f3486b3740c39f65e578053"
+              },
+              {
+                "color": "blue",
+                "matched_pixels": 38400,
+                "ppm_sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+                "rgb24_sha256": "5fe0515348755371bc409b5d8bd546a3257bc157a4c7c5cad1a33d6f10f7d615"
+              }
+            ]
+          }
+        },
+        {
+          "id": "cold-repeat-2",
+          "wrong": {
+            "observer_receipt_sha256": "3d3d7b67f7423636de861c92fddb701c40d6395d203ecd46a914f6f46ef51fcc",
+            "stage": "complete",
+            "exits": {
+              "1": 0,
+              "4": 114
+            },
+            "terminal_exits": {},
+            "mosaic_status": "authorization-denied"
+          },
+          "matching": {
+            "observer_receipt_sha256": "a94c93e7068e432156fb46ad5b2bf1f1b3bf0dd7b1f0c25379e12a73e4b0b36b",
+            "stage": "complete",
+            "exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "terminal_exits": {
+              "0": 0,
+              "1": 0,
+              "2": 72,
+              "3": 0,
+              "4": 0
+            },
+            "frames": [
+              {
+                "color": "coral",
+                "matched_pixels": 38400,
+                "ppm_sha256": "8dad4a991fe4b5655b4b96d01db1fda83abb3abc2007611c40c8feb531eccd95",
+                "rgb24_sha256": "ad258a40711dd343a45f2f424db3e5e1637655060f3486b3740c39f65e578053"
+              },
+              {
+                "color": "blue",
+                "matched_pixels": 38400,
+                "ppm_sha256": "67ece280b7b957a1f71294793fab012f28b97dd56179befe0539cd5cba88c627",
+                "rgb24_sha256": "5fe0515348755371bc409b5d8bd546a3257bc157a4c7c5cad1a33d6f10f7d615"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

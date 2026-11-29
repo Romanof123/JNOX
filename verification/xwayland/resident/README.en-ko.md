@@ -1,5 +1,7 @@
 # Launching the five-process X11 guest / 다섯 프로세스 X11 게스트 실행
 
+[Normal guest passed three cold pairs, diagnostic guest passed one / 일반 게스트 세 쌍과 입력 진단 게스트 한 쌍의 인증·출력·종료 측정](evidence/five-06-07/README.en-ko.md)
+
 [Two observed Mosaic frames, authentication and teardown result / 실제 Mosaic 화면 두 장과 인증·종료 결과](evidence/five-02/README.en-ko.md)
 
 [Resident server heap, event storage and pixel buffers / 상주 서버 힙·이벤트 저장 공간·픽셀 버퍼](memory.en-ko.md)
