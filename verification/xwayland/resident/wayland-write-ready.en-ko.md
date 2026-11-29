@@ -1,5 +1,7 @@
 # Resume a pending Wayland write / 보류된 Wayland 송신 재개
 
+[Measured host controls, ten ordinary cold pairs and a planned rotation / 호스트 검사·일반 콜드 부팅 열 쌍·계획 교체 측정](evidence/write-ready-01/README.en-ko.md)
+
 CHG-340 · REQ-015/024 · DES-009/013 · VER-015/024 · [Guest X11 acceptance #448](https://github.com/Romanof123/JNOX/issues/448)
 
 The normal five-process guest can stall after Xwayland processes the first button. In one failed boot, the server's active pointer had processed button 1 and its Wayland write-wait flag was set. The existing port probed writability for 5 ms before flushing, then entered the server event loop with only a read notification on that socket. Draining the peer's receive queue can make the socket writable without making it readable. [Failed guest measurement](evidence/press-lifetime-01/README.en-ko.md)

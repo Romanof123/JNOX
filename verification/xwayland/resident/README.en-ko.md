@@ -1,5 +1,7 @@
 # Launching the five-process X11 guest / 다섯 프로세스 X11 게스트 실행
 
+[Corrected ordinary build, ten cold pairs and two fresh Mosaic captures / 수정 후 일반 게스트 콜드 부팅 열 쌍과 실제 Mosaic 화면](evidence/write-ready-01/README.en-ko.md)
+
 [Candidate fix for a pending Wayland write / Wayland 송신 대기 처리 수정안](wayland-write-ready.en-ko.md)
 
 [Fresh public-source build, four normal cold pairs and one diagnostic pair / 공개 소스 클린 빌드의 일반 부팅 네 쌍과 입력 추적 한 쌍](evidence/public-08/README.en-ko.md)
