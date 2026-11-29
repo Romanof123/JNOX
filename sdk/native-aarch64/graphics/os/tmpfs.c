@@ -39,6 +39,10 @@ mode_t umask(mode_t mode)
 }
 int open(const char *path, int flags, ...)
 {
+#ifdef JNOX_PACKAGED_ROOT
+    /* Both backends contain only regular files and directories. */
+    flags &= ~O_NOFOLLOW;
+#endif
     switch (flags & O_ACCMODE) {
     case O_RDONLY: case O_WRONLY: case O_RDWR: break;
     default: return complete(-22);
@@ -149,7 +153,11 @@ static long metadata(int op, int fd, const char *path, struct stat *result)
     s.st_dev = 1; s.st_mode = mode; s.st_nlink = links; s.st_size = size; s.st_ino = ino;
     if ((uint32_t)s.st_ino != ino) return -75;
     s.st_uid = rc == 1 ? 0 : getuid(); s.st_gid = rc == 1 ? 0 : getgid(); s.st_blksize = 64;
+#ifdef JNOX_PACKAGED_ROOT
     if (S_ISREG(mode)) s.st_blocks = rc == 1 ? (size + 511) / 512 : 2;
+#else
+    s.st_blocks = S_ISREG(mode) ? 2 : 0; /* Fixed 1024-byte data slot, in 512-byte units. */
+#endif
     struct timespec *times[] = {&s.st_atim, &s.st_mtim, &s.st_ctim};
     for (unsigned i = 0; i < 3; ++i) {
         int64_t sec; uint32_t micros;

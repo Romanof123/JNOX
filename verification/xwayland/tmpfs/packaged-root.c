@@ -14,11 +14,12 @@ int main(void)
     const char *image = "/sample.bin", *copy = "/tmp/sample.bin";
     struct stat path, opened, ram;
     unsigned char buf[96] = {0}, second;
-    int src = open(image, O_RDONLY);
+    int src = open(image, O_RDONLY | O_NOFOLLOW);
     CHECK(src >= 0 && stat(image, &path) == 0 && fstat(src, &opened) == 0, 161);
     CHECK(path.st_ino == opened.st_ino && S_ISREG(path.st_mode) &&
           (path.st_mode & 0777) == 0444 && path.st_uid == 0 && path.st_gid == 0 &&
-          path.st_nlink == 1 && path.st_size >= 65 && path.st_size <= 1024, 162);
+          path.st_nlink == 1 && path.st_size >= 65 && path.st_size <= 1024 &&
+          path.st_blocks == (path.st_size + 511) / 512, 162);
     CHECK(open(image, O_RDWR) == -1 && errno == EROFS, 163);
     CHECK(write(src, buf, 1) == -1 && errno == EBADF, 164);
     CHECK(fchmod(src, 0666) == -1 && errno == EROFS, 165);
@@ -33,8 +34,8 @@ int main(void)
     CHECK(alias >= 0 && fresh >= 0 && read(src, buf, 2) == 2, 172);
     CHECK(lseek(alias, 0, SEEK_CUR) == 2 && read(fresh, &second, 1) == 1 && second == buf[0], 173);
     CHECK(close(alias) == 0 && close(fresh) == 0 && lseek(src, 0, SEEK_SET) == 0, 174);
-    int dst = open(copy, O_RDWR | O_CREAT | O_EXCL, 0600);
-    CHECK(dst >= 0 && fstat(dst, &ram) == 0 && ram.st_ino != path.st_ino, 175);
+    int dst = open(copy, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+    CHECK(dst >= 0 && fstat(dst, &ram) == 0 && ram.st_ino != path.st_ino && ram.st_blocks == 2, 175);
     CHECK(rename(copy, image) == -1 && errno == EXDEV, 176);
     CHECK(link(copy, image) == -1 && errno == EXDEV, 177);
     ssize_t n;

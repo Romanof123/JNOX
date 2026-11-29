@@ -10,6 +10,7 @@ parser.add_argument("--prefix", type=pathlib.Path, required=True)
 parser.add_argument("--cc", default="clang")
 parser.add_argument("--ar", default="llvm-ar")
 parser.add_argument("--native-xauthority", action="store_true")
+parser.add_argument("--packaged-root", action="store_true")
 args = parser.parse_args()
 here = pathlib.Path(__file__).resolve().parent
 sdk = here.parent.parent
@@ -20,6 +21,7 @@ native = sdk / "include"
 overlay = prefix / "include/jnox-wayland"
 flags = [args.cc, "--target=aarch64-none-elf", "-std=c11", "-O2", "-ffreestanding",
          "-fno-stack-protector", "-ffunction-sections", "-fdata-sections", "-nostdlibinc"]
+root_flags = ["-DJNOX_PACKAGED_ROOT"] if args.packaged_root else []
 with tempfile.TemporaryDirectory() as temp:
     out = pathlib.Path(temp)
     def compile(name, source, options):
@@ -30,12 +32,12 @@ with tempfile.TemporaryDirectory() as temp:
             "-D__wrap_fcntl=jnox_transport_fcntl"])
     compile("native.o", here / "native.c", ["-I", native])
     compile("sleep.o", here / "sleep.c", ["-I", native])
-    compile("public.o", here / "public.c", ["-I", here, "-isystem", prefix / "include"])
+    compile("public.o", here / "public.c", [*root_flags, "-I", here, "-isystem", prefix / "include"])
     compile("pause.o", here / "sync-pause.c", ["-isystem", prefix / "include", "-iquote", native])
     compile("identity.o", here / "identity.c", ["-isystem", prefix / "include", "-iquote", native])
     compile("sysconf.o", here / "sysconf.c", ["-isystem", prefix / "include", "-iquote", native])
     compile("credentials.o", here / "credentials.c", ["-isystem", prefix / "include", "-iquote", native])
-    compile("tmpfs.o", here / "tmpfs.c", ["-isystem", prefix / "include", "-iquote", native])
+    compile("tmpfs.o", here / "tmpfs.c", [*root_flags, "-isystem", prefix / "include", "-iquote", native])
     compile("signals.o", here / "signals.c", ["-isystem", prefix / "include", "-iquote", native])
     compile("sync.o", here / "sync.c", ["-isystem", prefix / "include", "-iquote", native, "-mno-outline-atomics"])
     subprocess.run([args.ar, "rcs", out / "libjnox-wayland-os.a", out / "socket.o",

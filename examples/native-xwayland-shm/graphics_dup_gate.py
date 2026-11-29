@@ -31,7 +31,8 @@ manifest = json.loads((runtime/"manifest.json").read_bytes())
 for name in ("libc.a", "libm.a"):
     if hashlib.sha256((prefix/"lib"/name).read_bytes()).hexdigest() != manifest["artifacts"]["target/lib/"+name]:
         raise ValueError("Picolibc graphics archive mismatch: "+name)
-subprocess.run([sys.executable,os_port/"install.py","--prefix",prefix],check=True)
+overlay_options = ["--packaged-root"] if mode == ["--tmpfs-packaged-root"] else []
+subprocess.run([sys.executable,os_port/"install.py","--prefix",prefix,*overlay_options],check=True)
 cross = configparser.ConfigParser(interpolation=None)
 cross.read(runtime/"jnox.ini")
 cc = ast.literal_eval(cross["binaries"]["c"])
