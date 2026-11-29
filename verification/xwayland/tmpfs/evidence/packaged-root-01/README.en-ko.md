@@ -1,5 +1,7 @@
 # Packaged root and RAM on AArch64 virt / 패키지 루트와 RAM 실측
 
+[Independent verdict with a 1,024-byte input and post-exit slot reclamation / 1,024바이트 입력과 종료 후 슬롯 회수 독립 검증](independent.en-ko.md)
+
 The final measured source `cd0747a2ffb33b1325f0fe89a426aa4f29a21caa` added mount identity to the earlier namespace guest. Two cold QEMU processes booted kernel SHA-256 `285fd3c90d86d21057acdb8e2e3e8e739383c83c8368ee99072b83f48337dc84`. Each returned 91/90/90/0 and the same 143-byte readback. C required matching stat/fstat device and inode on the two regular files and both mount roots. The image reported device 2 and RAM reported device 1. On each boot C exclusively created the RAM file. It was still named when the Rust reader exited at the end of the first boot. [Guest assertions](../../packaged-root.c)
 
 최종 소스의 같은 커널을 새 QEMU 프로세스에서 두 번 부팅했다. 각 부팅에서 C의 경로 조회와 열린 FD 조회가 루트 디렉터리·패키지 파일에는 장치 2, RAM 마운트 디렉터리·복사본에는 장치 1과 동일한 inode를 반환했다. 첫 부팅에서 남긴 RAM 파일 이름을 두 번째 부팅에서도 배타적으로 새로 만들었고, 원본 143바이트를 두 번 모두 대조했다.
