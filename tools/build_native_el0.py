@@ -17,6 +17,7 @@ from native_extension_program import parse_program
 from native_amc_roots import linked_roots
 from native_hierarchy import parse_topology, unique_keys
 from native_lottery_admission import forecast
+from native_policy_package import emit_identities, policy_options
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK = ROOT / "sdk/native-aarch64"
@@ -599,6 +600,11 @@ def main():
     parser.add_argument("--deadline-switch-cap", type=unsigned_decimal, action="append", default=[])
     parser.add_argument("--ipc-route", type=ipc_route, action="append", default=[], metavar="CALLER:SERVER",
                         help="grant a directed synchronous call right between native FIFO/RR processes")
+    parser.add_argument("--policy-pubkey", type=Path, action=SinglePath,
+                        help="opt into externally installed, Ed25519-signed IPC policy with this 32-byte raw public key")
+    parser.add_argument("--policy-app-name", action="append", default=[], help="immutable identity for each ELF in slot order")
+    parser.add_argument("--policy-generation-floor", type=unsigned_decimal, action=SinglePath,
+                        help="immutable lowest accepted signed policy generation (default 1)")
     parser.add_argument("--mailbox-route", type=ipc_route, action="append", default=[], metavar="CALLER:OWNER",
                         help="grant a send right to another native FIFO/RR process's mailbox")
     parser.add_argument("--notify-route", type=ipc_route, action="append", default=[], metavar="SENDER:OWNER",
@@ -659,6 +665,7 @@ def main():
     parser.add_argument("--pubsub-publish", type=topic_grant, action="append", default=[], metavar="SLOT:MASK")
     parser.add_argument("--pubsub-subscribe", type=topic_grant, action="append", default=[], metavar="SLOT:MASK")
     args = parser.parse_args()
+    policy_trust = policy_options(parser, args)
     if args.linux_source_net_restart_pending_test and args.linux_source_driver != "net-restart":
         parser.error("--linux-source-net-restart-pending-test requires --linux-source-net-restart")
     if args.linux_source_net_rx_irq_rearm_test and args.linux_source_driver != "net-rx-irq":
@@ -908,6 +915,8 @@ def main():
     inputs[input_name] = input_digest
     user_command = None if args.elf else ["sh", str(SDK / "build.sh"), str(app_input), str(user_elf)]
     kernel_command = [sys.executable, "tools/build_kernel.py", "--arch", "aarch64"]
+    if policy_trust is not None:
+        kernel_command.append("--boot-ipc-policy")
     if args.kernel_profile != "release":
         kernel_command.extend(["--kernel-profile", args.kernel_profile])
     kernel_target = read_registry(ROOT)["aarch64"]
@@ -915,7 +924,7 @@ def main():
     metadata = {
         "kernel_build": {
             "cargo_profile": args.kernel_profile, "target": kernel_target,
-            "cargo_command": cargo_command(kernel_target, args.kernel_profile),
+            "cargo_command": cargo_command(kernel_target, args.kernel_profile, policy_trust is not None),
             "artifact": kernel_artifact.as_posix(),
             "config_sha256": {p: sha256(ROOT / p) for p in
                               ("kernel/Cargo.toml", "kernel/.cargo/config.toml", "kernel/Cargo.lock")},
@@ -1171,6 +1180,8 @@ def main():
             if slot == 2 and service:
                 var = "JNOX_NATIVE_DEADLINE_SERVICE_ELF"
             env[var], env[var + "_SHA256"] = str(peer_elf), peer_digest
+        if policy_trust is not None:
+            metadata["external_ipc_policy"] = emit_identities(out, args, slots, policy_trust, env)
         if args.linux_source_net_restart_pending_test:
             metadata["linux_source_net_restart"]["pending_retirement_test"] = {
                 "scope": "EL1 only",

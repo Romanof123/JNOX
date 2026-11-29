@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[dependencies]
+jnox-ipc-policy-verifier = { path = "ipc-policy-verifier", optional = true }
+
 [features]
+boot-ipc-policy = ["dep:jnox-ipc-policy-verifier"]
 pi4-stream-v1 = []
 sched-bench = []
 # Cooperative FCFS takes precedence over all other benches.

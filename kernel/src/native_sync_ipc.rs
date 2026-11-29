@@ -7,13 +7,22 @@ use super::{Action, CLOCK_DOMAIN, COUNT, CURRENT, FRAMES, Fixed, NativeFrame, fa
 mod endpoints;
 #[cfg(jnox_native_sync_ipc)]
 static mut ENDPOINTS: endpoints::SyncIpc<COUNT> = {
+    #[cfg(not(jnox_boot_ipc_policy))]
     let state = endpoints::SyncIpc::new(super::NATIVE_IPC_ROUTES);
+    #[cfg(jnox_boot_ipc_policy)]
+    let state = endpoints::SyncIpc::new([0; COUNT]);
     #[cfg(jnox_native_socket_service)]
     let state = state.register_broker(super::NATIVE_SOCKET_SERVICE);
     #[cfg(jnox_native_pubsub_service)]
     let state = state.register_broker(super::NATIVE_PUBSUB_SERVICE);
     state
 };
+
+#[cfg(jnox_boot_ipc_policy)]
+pub(super) fn install_boot_routes(routes: [u8; COUNT]) {
+    // Called once with IRQs masked, before any slot can enqueue a request.
+    unsafe { ENDPOINTS = endpoints::SyncIpc::new(routes) };
+}
 
 #[cfg(jnox_native_mailbox_ipc)]
 #[path = "mailbox_ipc.rs"]

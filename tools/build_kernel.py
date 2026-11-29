@@ -17,9 +17,10 @@ def add_kernel_profile(parser):
                         help="Cargo kernel profile: compact release (default) or speed")
 
 
-def cargo_command(target, profile):
+def cargo_command(target, profile, boot_ipc_policy=False):
     selection = ["--release"] if profile == "release" else ["--profile", profile]
-    return ["cargo", "build", "--locked", *selection, "-j1", "--target", target]
+    features = ["--features", "boot-ipc-policy"] if boot_ipc_policy else []
+    return ["cargo", "build", "--locked", *selection, *features, "-j1", "--target", target]
 
 
 def read_registry(root):
@@ -39,6 +40,7 @@ def read_registry(root):
 def main(argv=None, *, root=ROOT, environ=None, run=subprocess.run):
     parser = argparse.ArgumentParser(description=__doc__)
     add_kernel_profile(parser)
+    parser.add_argument("--boot-ipc-policy", action="store_true", help="build the signed native IPC policy verifier")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--list-arches", action="store_true",
                            help="list implemented architecture names, one per line")
@@ -62,7 +64,7 @@ def main(argv=None, *, root=ROOT, environ=None, run=subprocess.run):
         parser.error(f"CARGO_BUILD_TARGET={env['CARGO_BUILD_TARGET']!r} conflicts with "
                      f"architecture {arch!r}, which requires {target!r}")
     env["JNOX_ARCH"] = arch
-    command = cargo_command(target, args.kernel_profile)
+    command = cargo_command(target, args.kernel_profile, args.boot_ipc_policy)
     try:
         result = run(command, cwd=root / "kernel", env=env)
     except OSError as exc:
