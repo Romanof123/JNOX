@@ -291,6 +291,10 @@ pub(super) fn service(stamp: u64, frame: &mut NativeFrame) -> Action {
             _ => unreachable!(),
         }
     };
+    #[cfg(jnox_boot_ipc_policy)]
+    if op == 21 && result == Err(-13) {
+        super::boot_ipc_policy::denied_call(id, frame.x[0] as usize);
+    }
     frame.x[0] = i64::from(result.err().unwrap_or(0)) as u64;
     #[cfg(jnox_native_net_service)]
     if matches!(op, 38 | 39) && result.is_ok() { frame.x[0] = transferred; }

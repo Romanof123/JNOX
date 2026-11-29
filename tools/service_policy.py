@@ -44,10 +44,15 @@ class Identities:
     @classmethod
     def load(cls, path):
         data = json.loads(read_small(path, 65536).decode("ascii"), object_pairs_hook=unique_object)
-        if not isinstance(data, dict) or set(data) != {"schema", "apps", "ipc_ceiling", "manifest_sha256"}:
-            raise ValueError("unexpected identity manifest fields")
-        if type(data["schema"]) is not int or data["schema"] != 1:
+        if not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] not in (1, 2):
             raise ValueError("unknown identity manifest schema")
+        fields = {"schema", "apps", "ipc_ceiling", "manifest_sha256"}
+        if data["schema"] == 2:
+            fields.add("audit_reader_slot")
+            if type(data.get("audit_reader_slot")) is not int or data["audit_reader_slot"] not in (0, 1, 2):
+                raise ValueError("invalid audit observer slot")
+        if set(data) != fields:
+            raise ValueError("unexpected identity manifest fields")
         apps = data["apps"]
         if not isinstance(apps, list) or len(apps) != 3:
             raise ValueError("expected exactly three ordered package applications")
@@ -74,7 +79,7 @@ class Identities:
             ceiling.add(tuple(route))
         if routes != [[0, 2], [1, 2]]:
             raise ValueError("unsupported v1 package ceiling; expected slots 0 and 1 to service 2")
-        bound = {key: data[key] for key in ("schema", "apps", "ipc_ceiling")}
+        bound = {key: data[key] for key in fields - {"manifest_sha256"}}
         digest = sha256(json.dumps(bound, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")).digest()
         if data["manifest_sha256"] != digest.hex():
             raise ValueError("identity manifest digest mismatch")

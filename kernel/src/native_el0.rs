@@ -1201,6 +1201,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         1 => 0,
         #[cfg(jnox_native_block_read)]
         212 => virtio_blk::call(unsafe { CURRENT }, f.x[0], f.x[1], f.x[2]),
+        #[cfg(jnox_boot_ipc_policy)]
+        213 => boot_ipc_policy::observe(unsafe { CURRENT }, f),
         #[cfg(jnox_native_tmpfs)]
         204 => {
             let pid = unsafe { CURRENT };

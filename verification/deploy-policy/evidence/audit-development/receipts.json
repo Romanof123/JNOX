@@ -1,0 +1,225 @@
+{
+  "source": "e094bf539683a79ea4afa75d0777887f1661c4cb",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "package_identity": "2fcb8cf910ec8cc5c542717ba801da7e3ff6c4fb31a86b7801b4940e29823333",
+  "kernel_sha256": "9d6a4f3302b04f5bedb8c87c998896dc61300a6be900412074f73028909c5910",
+  "apps": {
+    "alpha": "6303b1130b859b467f391f18f0332bf1b09d4790a1a0f8b32e852ba09a8973a6",
+    "beta": "9f2a0fe6593d38f21668e98020bd03fc835ff098e735af5cc5c3a4cbef61bac7",
+    "echo": "3460ab6ec4f8d6f72a1249d603ba1135e4f0e71a1aa7287906877dd3089334c8"
+  },
+  "tree": "580c206261abda84b7e3f97c5472ec5ac45f4098",
+  "model_tests": 4,
+  "package_tests": 2,
+  "host_policy_tests": 4,
+  "denial_probes_per_boot": [
+    6,
+    5
+  ],
+  "before_service_call": {
+    "capacity": 8,
+    "oldest_sequence": 4,
+    "newest_sequence": 11,
+    "lost": 3,
+    "observed_event_fields": [
+      "sequence",
+      "caller_slot",
+      "target_slot",
+      "operation"
+    ],
+    "observed_events": [
+      [
+        4,
+        0,
+        1,
+        21
+      ],
+      [
+        5,
+        0,
+        1,
+        21
+      ],
+      [
+        6,
+        0,
+        1,
+        21
+      ],
+      [
+        7,
+        1,
+        0,
+        21
+      ],
+      [
+        8,
+        1,
+        0,
+        21
+      ],
+      [
+        9,
+        1,
+        0,
+        21
+      ],
+      [
+        10,
+        1,
+        0,
+        21
+      ],
+      [
+        11,
+        1,
+        0,
+        21
+      ]
+    ],
+    "denied_observer_slots": [
+      0,
+      2
+    ]
+  },
+  "audit_boots": [
+    {
+      "case": "operator-permitted",
+      "installed_sha256": "f0885ef6d56464758aa459716a4d332175c86ea36064d64ff83977abd384b8a6",
+      "uart_sha256": "b73ec52ff48a3815add6d3f2770d0d4571476f12f69edbcde18301210949b484",
+      "operator_state": "active 13 0 4 0",
+      "package_identity_matches": true,
+      "bounds_and_loss_after_service_call": [
+        4,
+        11,
+        3
+      ],
+      "operator_service_result": "reply"
+    },
+    {
+      "case": "operator-no-route",
+      "installed_sha256": "a53e8cd38f2e7fabcfb11bd0a17d3e3da49997dcdda6696275f5c1c64982ab3d",
+      "uart_sha256": "c7aaca6a8bc2bbe2e570a7ec4e442e16bcb56452cb464992fb17041054c45c47",
+      "operator_state": "active 14 0 0 0",
+      "package_identity_matches": true,
+      "bounds_and_loss_after_service_call": [
+        5,
+        12,
+        4
+      ],
+      "operator_service_result": "EACCES"
+    },
+    {
+      "case": "missing-input",
+      "installed_sha256": null,
+      "uart_sha256": "ef82cae525e9b517a452518df8bc489476e63388b0d1bdd6554ef75f6e1f666d",
+      "operator_state": "restricted 1",
+      "package_identity_matches": true,
+      "bounds_and_loss_after_service_call": [
+        5,
+        12,
+        4
+      ],
+      "operator_service_result": "EACCES"
+    },
+    {
+      "case": "authentication-failed",
+      "installed_sha256": "37a580fd7454a7981fc9dcca6460f851c752896393ef5795aa28351e46ff121d",
+      "uart_sha256": "b2b00e3212bec10151c9cb450c7cd8c6ecc37f9fa72359583b9c26adeccb6bad",
+      "operator_state": "restricted 5",
+      "package_identity_matches": true,
+      "bounds_and_loss_after_service_call": [
+        5,
+        12,
+        4
+      ],
+      "operator_service_result": "EACCES"
+    }
+  ],
+  "baseline_boots": [
+    {
+      "case": "alpha-only",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "16695e5c1f13212e77fd2df6b194c0f6d37d4a5faa182871ed13e2a411466611",
+      "active_generation": 2
+    },
+    {
+      "case": "beta-only",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "5d62ec18889faab1836fbd0264c287630784be5000536f1d7d676c61b9f03aa6",
+      "active_generation": 3
+    },
+    {
+      "case": "both",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "c29e26525d506e57d121c23ccada3cba687a5b47746e59884f83e3c9b3c494cf",
+      "active_generation": 4
+    },
+    {
+      "case": "deny-all",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "95d575be798f9dc6d82795069ece9562aed3d5ad695183c25d7ae0a9572fa46a",
+      "active_generation": 5
+    },
+    {
+      "case": "absent",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "partial",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "oversize",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "damaged-signature",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "untrusted-signer",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "wrong-profile",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "unknown-version",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "over-ceiling",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "below-floor",
+      "kernel_sha256": "43869f8fd74e2228bfdb7eae77feba985d38e20fb67b9235c1b9fac5b502131b",
+      "uart_sha256": "a837b20deb153fe011293398e69188fae2f30d9798d97ce3019a781530ba7861",
+      "active_generation": null
+    },
+    {
+      "case": "static-control",
+      "kernel_sha256": "f7d60c776c71817f491209ec6a320d55aeadb39f516f0b48a1796f10efcef616",
+      "uart_sha256": "5a078e281c4ce0b745be0d89e0e407b39b8f0ab219112241312edae66c0f085e",
+      "active_generation": null
+    }
+  ]
+}
