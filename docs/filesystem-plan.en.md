@@ -4,7 +4,11 @@
 
 ## Current boundary
 
-The Pi 4 FAT boot package contains kernel8.img for the firmware loader. The direct model loader also accepts a raw image. Neither path exercises a running J-NOX process opening a mounted file. EVD-050 concerns a control workload and host capture routes. Target pathname resolution, writable media, crash recovery and durability require their own evidence. [Control evidence](evidence/evd-050.en.md)
+The Pi 4 FAT boot package contains kernel8.img for the firmware loader. The direct model loader also accepts a raw image. EVD-050 covers the control workload and host capture routes. The AArch64 virt guest below provides separate evidence for pathname lookup and volatile file access. Persistent media, crash recovery and physical durability remain open. [Control evidence](evidence/evd-050.en.md)
+
+## Using the Stage 1 native SDK
+
+To serve a flat JNOXROM1 image at `/` alongside writable RAM at `/tmp`, build the EL0 broker with Cargo feature `packaged-root` and set `JNOX_NAMESPACE_ROM` to the absolute image path. Install the matching Picolibc overlay with `install.py --packaged-root --prefix "$PREFIX"`. In a Rust application select the SDK's `tmpfs` Cargo feature and build with `build-rust.sh --tmpfs`. Route each authorized slot to the broker and set its `--tmpfs SLOT:ro` or `SLOT:rw` grant. Both grants can read packaged files. An rw grant additionally permits changes under `/tmp`. C can call `open("/sample.bin", O_RDONLY)` and Rust can call `File::open(b"/sample.bin")`. [Full example, limits and guest command](../verification/xwayland/tmpfs/packaged-root.en-ko.md) · [Two cold boots and measured readback](../verification/xwayland/tmpfs/evidence/packaged-root-01/README.en-ko.md)
 
 ## First usable service
 

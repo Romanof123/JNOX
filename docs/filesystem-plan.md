@@ -4,7 +4,11 @@
 
 ## 현재 범위
 
-Pi 4용 FAT 부팅 패키지에는 펌웨어가 읽을 kernel8.img를 담는다. 모델의 직접 로더도 원시 이미지를 받는다. 실행 중인 J-NOX 프로세스가 마운트된 파일을 여는 동작은 별도 검증이 필요하다. EVD-050은 제어 작업과 호스트 수집 경로에 관한 자료다. 대상의 경로 해석·쓰기·복구·영속성을 검증하는 근거는 아직 없다. [제어 실험](evidence/evd-050.md)
+Pi 4용 FAT 부팅 패키지에는 펌웨어가 읽을 kernel8.img를 담으며 모델의 직접 로더도 원시 이미지를 받는다. EVD-050은 제어 작업과 호스트 수집 경로를 다룬다. 아래 AArch64 virt 게스트에서 실행 중인 네이티브 앱의 경로 조회와 휘발성 파일 접근을 별도로 검증했다. 영속 매체, 장애 복구와 실물 저장 장치의 내구성은 후속 단계에 남아 있다. [제어 실험](evidence/evd-050.md)
+
+## 1단계 네이티브 SDK 사용법
+
+패키지의 JNOXROM1 이미지를 `/`, 휘발성 RAM을 `/tmp`에서 함께 쓰려면 EL0 브로커의 Cargo 기능 `packaged-root`를 선택하고 `JNOX_NAMESPACE_ROM`에 이미지의 절대 경로를 지정한다. C 앱에는 `install.py --packaged-root --prefix "$PREFIX"`로 설치한 Picolibc 오버레이를 사용한다. Rust 앱은 SDK의 Cargo 기능 `tmpfs`를 선택한 뒤 `build-rust.sh --tmpfs`로 빌드한다. 허용할 슬롯에 브로커 IPC 경로와 `--tmpfs SLOT:ro` 또는 `SLOT:rw` 권한을 지정한다. 두 권한 모두 패키지 파일을 읽고, rw는 `/tmp` 아래 파일을 만들고 쓸 수 있다. C에서는 `open("/sample.bin", O_RDONLY)`, Rust에서는 `File::open(b"/sample.bin")`으로 같은 파일을 연다. [전체 예제·한도·게스트 실행 명령](../verification/xwayland/tmpfs/packaged-root.en-ko.md) · [두 차례 콜드 부팅과 수신 데이터 실측](../verification/xwayland/tmpfs/evidence/packaged-root-01/README.en-ko.md)
 
 ## 첫 서비스
 
