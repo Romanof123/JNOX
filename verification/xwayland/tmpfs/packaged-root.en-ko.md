@@ -2,6 +2,8 @@
 
 CAP-007 · CHG-077 · REQ-010/011/014 · VER-010/011/014. [Stage 1 / 1단계](https://github.com/Romanof123/JNOX/issues/459)
 
+[First failure and corrected guest measurements / 최초 실패와 수정 게스트 실측](evidence/packaged-root-01/README.en-ko.md)
+
 | Existing public behavior | Selected change and failure response |
 | --- | --- |
 | The shell bootstrap reads an eight-entry JNOXROM1 image by basename in its own FD range. [Shell evidence](../../../docs/evidence/native-pipe-ipc-release.en-ko.md) | An opt-in broker serves the same image format at absolute root paths through the ordinary C and Rust file APIs. A package producer owns the image. An application cannot register mounts. |

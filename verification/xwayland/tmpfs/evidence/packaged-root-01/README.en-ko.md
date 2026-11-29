@@ -1,0 +1,19 @@
+# Packaged root and RAM on AArch64 virt / 패키지 루트와 RAM 실측
+
+For CAP-007 Stage 1, one native C process copied a 143-byte file from `/sample.bin` to `/tmp/sample.bin`. A second, read-only Rust process compared both files and returned every RAM byte over its granted console. A third routed Rust process without mount rights was denied access to both paths. The host reconstructed the bytes and compared them with the original fixture. The source and readback SHA-256 were both `985f19128703afeee38d22797c0cae5f450cc290a6a5b9253dd908420e9032ff`. [Compact machine-readable observations](receipts.json) · [Reproduction and contract](../../packaged-root.en-ko.md)
+
+| Source and run | Kernel SHA-256 | Observed result |
+| --- | --- | --- |
+| First namespace build `5caafd5e3210ccbda1884dbae92bbe4eef1cc73f` | `89aa93fe7d3ea19605c979f2be2dde381f05bf793487a142191c9fbf71ae34e4` | PID 0 exited 167 at the C cross-mount rename assertion. The observer stopped on this first unexpected status. |
+| Corrected namespace build `da0516b269fe9dc52f4fb35ad6510d638be9cc58` | `86abd3effc344104df627bedafdac378f9164adbf56073109cd9871016a37a08` | C writer 91, Rust reader 90, ungranted Rust caller 90, broker 0. The default fixture included NUL and crossed the 64-byte service transfer limit. |
+| Existing volatile four-role gate at the same corrected source | `e7bcb47f15cf2458bd2658153fc89890eb21b4b5f2354bc730d53dec485ea8ee` | Writer 88, read-only reader 88, ungranted caller 88, broker 0. |
+
+Source inspection after the first failure found the broker's native cross-mount error 18 missing from the Picolibc errno translator, whose default is EIO. The package-specific C overlay now maps 18 to EXDEV. The corrected guest exercised link and rename in both directions, rejected image mutation, opened both backends with O_NOFOLLOW, and checked image versus RAM block counts. All boots used a single Cortex-A72 CPU on QEMU virt, GICv2 and the native FIFO profile.
+
+Both default graphics SDK configurations rebuilt to their existing public pins. The ordinary #474 profile produced `b4a91dcb62111bc9852b54a29db4bc2c0be17eaa5c176ed7e90cc47c8bde9901`. Layering the sole SDK change from recovery #476 (`d071556438a5e774fd9b522e487ac989d4b9901f`, O_NOFOLLOW) onto the candidate SDK produced `e4cca1e65223b687464c214d46451eb8dcc7f30a581433fc3c374fb09a87b889`. This comparison built the two SDK archives. The namespace and existing four-role RAM workloads supplied the guest observations.
+
+The #379 shell packager produced identical child names, file records and all 8,192 image bytes before and after the shared format change for the selected binary and empty entries. The actual broker build script accepted the canonical image and rejected eight inputs. These covered two invalid image lengths, the reserved `tmp` mount name, a slash in `tmp/child`, a parent component, a duplicate basename, an invalid extent offset and nonzero padding. No rejected case emitted an image snapshot.
+
+단일 Cortex-A72 QEMU 가상 머신에서 C 앱이 패키지의 143바이트를 RAM으로 복사했다. 읽기 전용 Rust 앱이 두 경로를 따로 열어 대조하고 RAM에서 읽은 바이트 전부를 반환했다. 원본과 수신본의 SHA-256이 같았고, 마운트 권한이 없는 세 번째 앱은 두 경로 모두 거부됐다. 최초 게스트는 마운트 간 rename 검사에서 167로 종료했다. SDK의 네이티브 오류 18 변환 누락을 고친 소스는 91/90/90/0으로, 같은 소스의 기존 RAM 회귀 시험은 88/88/88/0으로 종료했다.
+
+수정된 C 게스트는 양쪽 마운트의 O_NOFOLLOW, 링크·이름 변경의 EXDEV, 읽기 전용 이미지 변경 거부를 확인했다. #474와 #476의 기존 SDK를 각각 재구성해 공개 지문과 일치시켰다. 두 입력에 대한 기존 셸의 파일 레코드와 이미지 전 바이트가 유지됐고, 패키지 생성 시 잘못된 입력 8개를 모두 거부했다. 이번 관측 범위는 QEMU에서의 읽기 전용 루트와 휘발성 파일 접근이다. 재부팅 휘발성은 기존 두 번의 콜드 부팅 기록에서 다루며, 영속 볼륨과 실물 복구는 후속 단계에 남아 있다.
