@@ -12,9 +12,10 @@ The seeded 31-sector image had three directory slots in the order `calibration`,
 | Corrupt the active bank, or give B a newer generation than A | Config returned EBADMSG and the caller's sentinel buffer stayed intact. A fresh guest reading calibration from the same disk with the damaged config payload still returned its 209 original bytes. A read-only service denied replacement with EACCES. |
 | Legacy format | A provisioned JNXSAFE1 config opened at generation 1. Replacing it used two writes and two flushes before returning generation 2. A new reader recovered all 303 bytes from the same disk. Six v1 and five v2 model test groups ran before the guest campaign. |
 
-Reproduce with a new output directory under the lab's serialized execution lock.
+For reproduction, check out GitHub commit `1dc6be752b9813b92a5296ca14d5fa29ab4cd742` in a separate checkout and use a fresh output directory under the lab's execution lock. The public commit and the locally measured commit `5dddd20b412c189ec342cbb52d9ad7766da43255` share Git tree `8bdcd5472d39f4e46c8a31775bfedcf386d2b06f`. 아래 공개 커밋의 전체 소스 트리는 개발 측정에 사용한 로컬 커밋과 동일하다. [Public reproduction source / 공개 재현 소스](https://github.com/Romanof123/JNOX/commit/1dc6be752b9813b92a5296ca14d5fa29ab4cd742)
 
 ```sh
+git checkout --detach 1dc6be752b9813b92a5296ca14d5fa29ab4cd742
 flock "$JNOX_LAB_ROOT/run.lock" python3 verification/native-safety-volume/verify_directory.py "$NEW_OUT" --seed 486d9aba --count 3 --sectors 31
 ```
 

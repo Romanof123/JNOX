@@ -1,0 +1,332 @@
+{
+  "source": "5dddd20b412c189ec342cbb52d9ad7766da43255",
+  "emulator": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "slot_names": [
+    "calibration",
+    "spare",
+    "fixture-id",
+    "config"
+  ],
+  "seed_hex": "373748612d69763438362d6b3031",
+  "sector_count": 47,
+  "input_sha256": {
+    "initial.bin": "f129ba5031e562b33a4b34e8a6ddbb8b5e9740211c1fe936dc215a1d03baf1bf",
+    "calibration.bin": "52067a91c4120c3bfb4201ca704fd74f29d1c1ea9ab5d75a9153462dcda4f244",
+    "successor.bin": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+    "provisioned.raw": "d5901072178fcc78d4e4dcd77f860e0ee6149ebf8ee390d565397cb9aba540fc"
+  },
+  "app_sha256": "a99c627f37b533919f3ffbb0b9c0cf78ade3a9e2b5abc2c94ada57f0b9052abf",
+  "broker_sha256": "7cad72b391ac5d38f20df33f6702fa12525358c21af1dada1de98e2de76096ab",
+  "cut_broker_sha256": "6295090425e3a2ce7c9f117370791907e6c752a8d0910acbf21e1a3b208d5004",
+  "aggregate": {
+    "verdict": "pass",
+    "host_core_tests_passed": 11,
+    "guest_boots_passed": 29,
+    "guest_reads_compared": 14,
+    "total_decoded_read_bytes": 4876,
+    "whole_disk_bytes_compared_per_boot": 24064,
+    "guard_lbas_inclusive": [
+      17,
+      46
+    ],
+    "guard_bytes": 15360,
+    "guard_sha256": "d2e9523a299cb83b3eabbf28fc7df2f2d7fdfdbbfc9d24ccf93bb903501f141e",
+    "directory_sha256": "f31737e55e83b7df638b174f692e50a69ce8a13a48d4aa183829df259108919d",
+    "failed_writes": 0,
+    "failed_flushes": 0,
+    "vm_sigkill_count": 29,
+    "client_completion_markers": 28,
+    "pre_ack_cut_markers": 1,
+    "kernel_exit_records": 0
+  },
+  "cases": {
+    "config-writer": {
+      "path": "/safe/config",
+      "outcome": "acknowledged",
+      "generation": 2,
+      "writes": 3,
+      "flushes": 3,
+      "postimage_sha256": "e28f5e888dc6c6f7307eb2a67e7f2f5a270c19261e5e9839e1d11ab952865cc3",
+      "uart_sha256": "af07d951a89507c54a868b8ccd6fe16f41db814420b61f9ae2eabd7e9ab5809b"
+    },
+    "config-reader": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "e28f5e888dc6c6f7307eb2a67e7f2f5a270c19261e5e9839e1d11ab952865cc3",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "config-unchanged-calibration": {
+      "path": "/safe/calibration",
+      "outcome": "read",
+      "bytes": 257,
+      "sha256": "52067a91c4120c3bfb4201ca704fd74f29d1c1ea9ab5d75a9153462dcda4f244",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "e28f5e888dc6c6f7307eb2a67e7f2f5a270c19261e5e9839e1d11ab952865cc3",
+      "uart_sha256": "f42dc0ca91d8356ac07b4ecb8250345f2920126845a33582642f27b167eb152c"
+    },
+    "calibration-writer": {
+      "path": "/safe/calibration",
+      "outcome": "acknowledged",
+      "generation": 2,
+      "writes": 3,
+      "flushes": 3,
+      "postimage_sha256": "f4a9fa8d69d1bb2e59839f8d3e2ed5f83b730d4b118e827b1ed5e017d3ba1cd7",
+      "uart_sha256": "af07d951a89507c54a868b8ccd6fe16f41db814420b61f9ae2eabd7e9ab5809b"
+    },
+    "calibration-reader": {
+      "path": "/safe/calibration",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "f4a9fa8d69d1bb2e59839f8d3e2ed5f83b730d4b118e827b1ed5e017d3ba1cd7",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "calibration-unchanged-config": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 3,
+      "sha256": "f129ba5031e562b33a4b34e8a6ddbb8b5e9740211c1fe936dc215a1d03baf1bf",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "f4a9fa8d69d1bb2e59839f8d3e2ed5f83b730d4b118e827b1ed5e017d3ba1cd7",
+      "uart_sha256": "df7c99c0828f22e687e2abbbc9a45719ab34141b1a4fe683c3d2dc5ca0d5e902"
+    },
+    "cut-after-a": {
+      "path": "/safe/config",
+      "outcome": "barrier_after_commit_a_flush",
+      "writes": 2,
+      "flushes": 2,
+      "postimage_sha256": "355e7ea4636166c350e36b5a55bc001f5393619c421677536de664df4fe07810",
+      "uart_sha256": "09f651e540cdf4d4ce25cddd7dbe4fe7c5e24fb25d90ccc6b8fabaee20f1cf4c"
+    },
+    "cut-reader": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "355e7ea4636166c350e36b5a55bc001f5393619c421677536de664df4fe07810",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "cut-neighbor": {
+      "path": "/safe/calibration",
+      "outcome": "read",
+      "bytes": 257,
+      "sha256": "52067a91c4120c3bfb4201ca704fd74f29d1c1ea9ab5d75a9153462dcda4f244",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "355e7ea4636166c350e36b5a55bc001f5393619c421677536de664df4fe07810",
+      "uart_sha256": "f42dc0ca91d8356ac07b4ecb8250345f2920126845a33582642f27b167eb152c"
+    },
+    "cut-degraded-replace": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -30,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "355e7ea4636166c350e36b5a55bc001f5393619c421677536de664df4fe07810",
+      "uart_sha256": "71fe5029e1008f089b067f96abdc1820762ad5bbd4418a95081fcc2abe69ea3e"
+    },
+    "surviving-copy-a": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "1c0d775158ebd27f1e786a38988040baf5de0a7286800c6769b9b9ce1a3dbe3c",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "degraded-replace-a": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -30,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "1c0d775158ebd27f1e786a38988040baf5de0a7286800c6769b9b9ce1a3dbe3c",
+      "uart_sha256": "71fe5029e1008f089b067f96abdc1820762ad5bbd4418a95081fcc2abe69ea3e"
+    },
+    "surviving-copy-b": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "3e842a27702d88df47deb7b515a5da3e12ca643c2d9b921c3a1c8ef929bbf3ad",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "degraded-replace-b": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -30,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "3e842a27702d88df47deb7b515a5da3e12ca643c2d9b921c3a1c8ef929bbf3ad",
+      "uart_sha256": "71fe5029e1008f089b067f96abdc1820762ad5bbd4418a95081fcc2abe69ea3e"
+    },
+    "corrupt-selected-payload": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -74,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "d173c719d68676cdc5d2b07774a317f390b1dc1c6cedfd09505adf0c989fb4ed",
+      "uart_sha256": "5cfb4c34208dbeec9c71ad945b4374f8841ba29b99e4fae5ab894a5281a52027"
+    },
+    "corrupt-selected-unchanged-neighbor": {
+      "path": "/safe/calibration",
+      "outcome": "read",
+      "bytes": 257,
+      "sha256": "52067a91c4120c3bfb4201ca704fd74f29d1c1ea9ab5d75a9153462dcda4f244",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "d173c719d68676cdc5d2b07774a317f390b1dc1c6cedfd09505adf0c989fb4ed",
+      "uart_sha256": "f42dc0ca91d8356ac07b4ecb8250345f2920126845a33582642f27b167eb152c"
+    },
+    "reject-reversed-generations": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -74,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "7bde74670fee423adedcc4ed4f3375c8618e7fb423fb1466c2d721909a9c708b",
+      "uart_sha256": "5cfb4c34208dbeec9c71ad945b4374f8841ba29b99e4fae5ab894a5281a52027"
+    },
+    "reader-rights": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -13,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "d5901072178fcc78d4e4dcd77f860e0ee6149ebf8ee390d565397cb9aba540fc",
+      "uart_sha256": "4bbbe57627a61ff3023eab4e09a76c56c34695cd6e681c2145a7a0d4c06aefe0"
+    },
+    "v1-initial": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 3,
+      "sha256": "f129ba5031e562b33a4b34e8a6ddbb8b5e9740211c1fe936dc215a1d03baf1bf",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "af04ba75d1e3ac5fb56ad5492163c35edfcd92da75b1effb812a7eb52b076b4f",
+      "uart_sha256": "df7c99c0828f22e687e2abbbc9a45719ab34141b1a4fe683c3d2dc5ca0d5e902"
+    },
+    "v1-writer": {
+      "path": "/safe/config",
+      "outcome": "acknowledged",
+      "generation": 2,
+      "writes": 2,
+      "flushes": 2,
+      "postimage_sha256": "57bbac0b4d9b6ac74225cd0097613f5dc3c1ff849a15fdc3c7180f26dd3b9a2e",
+      "uart_sha256": "af07d951a89507c54a868b8ccd6fe16f41db814420b61f9ae2eabd7e9ab5809b"
+    },
+    "v1-reader": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "57bbac0b4d9b6ac74225cd0097613f5dc3c1ff849a15fdc3c7180f26dd3b9a2e",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "extra-same-generation-disagreement": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -74,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "9bf24f7124db5f2430cd01d60d52b609394870346a985469c36c1c2d421f753f",
+      "uart_sha256": "5cfb4c34208dbeec9c71ad945b4374f8841ba29b99e4fae5ab894a5281a52027"
+    },
+    "extra-generation-gap": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -74,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "33a6ea194f28a26c7ce9036dcde0f2dcc88f398e93422f04a4cd755f3cd4976e",
+      "uart_sha256": "5cfb4c34208dbeec9c71ad945b4374f8841ba29b99e4fae5ab894a5281a52027"
+    },
+    "extra-both-invalid": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -74,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "3e853003a8066aab9b418cc2aa1b2329538d20b1d6020a2da3406b0775753da5",
+      "uart_sha256": "5cfb4c34208dbeec9c71ad945b4374f8841ba29b99e4fae5ab894a5281a52027"
+    },
+    "extra-single-old-read": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 3,
+      "sha256": "f129ba5031e562b33a4b34e8a6ddbb8b5e9740211c1fe936dc215a1d03baf1bf",
+      "generation": 1,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "6f5e1362fe9035d08c1bee0346a15c423789ad4c179236205e2e12651e1d809d",
+      "uart_sha256": "df7c99c0828f22e687e2abbbc9a45719ab34141b1a4fe683c3d2dc5ca0d5e902"
+    },
+    "extra-single-old-write": {
+      "path": "/safe/config",
+      "outcome": "error",
+      "errno": -30,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "6f5e1362fe9035d08c1bee0346a15c423789ad4c179236205e2e12651e1d809d",
+      "uart_sha256": "71fe5029e1008f089b067f96abdc1820762ad5bbd4418a95081fcc2abe69ea3e"
+    },
+    "extra-healthy-neighbor-write": {
+      "path": "/safe/calibration",
+      "outcome": "acknowledged",
+      "generation": 2,
+      "writes": 3,
+      "flushes": 3,
+      "postimage_sha256": "01a225fbdd0d78ed50a23c74ea428d1252500420480eaf94011afbdffe087bbb",
+      "uart_sha256": "af07d951a89507c54a868b8ccd6fe16f41db814420b61f9ae2eabd7e9ab5809b"
+    },
+    "extra-healthy-neighbor-read": {
+      "path": "/safe/calibration",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "01a225fbdd0d78ed50a23c74ea428d1252500420480eaf94011afbdffe087bbb",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    },
+    "extra-degraded-config-remains-readable": {
+      "path": "/safe/config",
+      "outcome": "read",
+      "bytes": 512,
+      "sha256": "1c7454fdb5783a77693d566de1ea54b3f3ba558f48aae8f782c199c84e355143",
+      "generation": 2,
+      "writes": 0,
+      "flushes": 0,
+      "postimage_sha256": "01a225fbdd0d78ed50a23c74ea428d1252500420480eaf94011afbdffe087bbb",
+      "uart_sha256": "fd9795fa60f996d2d4124c52fd3c255d82960ff865baa579c212abe08ce21cd7"
+    }
+  }
+}
