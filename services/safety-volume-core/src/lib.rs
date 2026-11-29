@@ -3,6 +3,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod directory;
+use directory::Directory;
+
 pub const SECTOR_BYTES: usize = 512;
 pub const FILE_PATH: &[u8] = b"/safe/config";
 type Sector = [u8; SECTOR_BYTES];
@@ -38,6 +41,7 @@ fn crc32c(bytes: &[u8]) -> u32 {
     !crc
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct Record {
     generation: u64,
     length: usize,
@@ -64,55 +68,86 @@ impl Record {
         Ok(record)
     }
 
-    fn encode(&self, sector: &mut Sector) {
+    fn fields(&self, magic: &[u8; 8], sector: &mut Sector) {
         sector.fill(0);
-        sector[..8].copy_from_slice(MAGIC);
+        sector[..8].copy_from_slice(magic);
         sector[8..16].copy_from_slice(&self.generation.to_le_bytes());
         sector[16..20].copy_from_slice(&(self.length as u32).to_le_bytes());
         sector[20] = self.bank();
         sector[24..28].copy_from_slice(&self.data_crc.to_le_bytes());
+    }
+
+    fn seal(sector: &mut Sector) {
         let crc = crc32c(&sector[..508]);
         sector[508..].copy_from_slice(&crc.to_le_bytes());
+    }
+
+    fn encode(&self, sector: &mut Sector) {
+        self.fields(MAGIC, sector);
+        Self::seal(sector);
     }
 }
 
 pub struct Volume<B> {
     block: B,
     uncertain: bool,
+    directory: Option<Directory>,
 }
 
 impl<B: Block> Volume<B> {
     /// Validate an explicitly provisioned medium. No block writes occur here.
     pub fn mount(mut block: B) -> Result<Self, i64> {
-        if block.capacity()? < 3 {
-            return Err(ENOSPC);
-        }
-        let mut volume = Self { block, uncertain: false };
-        volume.load(&mut [0; SECTOR_BYTES])?;
-        Ok(volume)
+        let capacity = block.capacity()?;
+        if capacity < 3 { return Err(ENOSPC); }
+        let mut scratch = [0; SECTOR_BYTES];
+        block.read(0, &mut scratch)?;
+        let directory = if &scratch[..8] == directory::MAGIC {
+            Some(Directory::decode(&scratch, capacity)?)
+        } else {
+            let record = Record::decode(&scratch)?;
+            Self::read_payload(&mut block, 1, &record, &mut scratch)?;
+            None
+        };
+        Ok(Self { block, directory, uncertain: false })
     }
 
-    fn load(&mut self, scratch: &mut Sector) -> Result<Record, i64> {
+    fn read_payload(block: &mut B, base: u64, record: &Record, scratch: &mut Sector) -> Result<(), i64> {
+        block.read(base + u64::from(record.bank()), scratch)?;
+        if crc32c(scratch) != record.data_crc || scratch[record.length..].iter().any(|&b| b != 0) {
+            return Err(EBADMSG);
+        }
+        Ok(())
+    }
+
+    fn load(&mut self, path: &[u8], scratch: &mut Sector) -> Result<(Record, bool), i64> {
         if self.uncertain {
             return Err(EIO);
         }
         self.block.read(0, scratch)?;
-        let record = Record::decode(scratch)?;
-        self.block.read(1 + u64::from(record.bank()), scratch)?;
-        if crc32c(scratch) != record.data_crc || scratch[record.length..].iter().any(|&b| b != 0) {
-            return Err(EBADMSG);
-        }
-        Ok(record)
+        let (record, healthy, data_base) = if let Some(directory) = &self.directory {
+            if Directory::decode(scratch, self.block.capacity()?)? != *directory { return Err(EBADMSG); }
+            let slot = directory.lookup(path)?;
+            let base = slot.base();
+            self.block.read(base, scratch)?;
+            let a = slot.decode(scratch);
+            self.block.read(base + 1, scratch)?;
+            let (record, healthy) = directory::select(a, slot.decode(scratch))?;
+            (record, healthy, base + 2)
+        } else {
+            (Record::decode(scratch)?, true, 1)
+        };
+        Self::read_payload(&mut self.block, data_base, &record, scratch)?;
+        Ok((record, healthy))
     }
 
     /// Copy a fully validated, zero-padded sector and return its generation
     /// and logical file length. On error the caller's buffer stays untouched.
     pub fn read(&mut self, path: &[u8], out: &mut [u8; SECTOR_BYTES]) -> Result<(u64, usize), i64> {
-        if path != FILE_PATH {
+        if self.directory.is_none() && path != FILE_PATH {
             return Err(ENOENT);
         }
         let mut scratch = [0; SECTOR_BYTES];
-        let record = self.load(&mut scratch)?;
+        let (record, _) = self.load(path, &mut scratch)?;
         out.copy_from_slice(&scratch);
         Ok((record.generation, record.length))
     }
@@ -120,14 +155,15 @@ impl<B: Block> Volume<B> {
     /// Replace the whole named file. The returned generation is acknowledged
     /// only after both flushes. Any uncertain mutation closes this handle.
     pub fn replace(&mut self, path: &[u8], data: &[u8]) -> Result<u64, i64> {
-        if path != FILE_PATH {
+        if self.directory.is_none() && path != FILE_PATH {
             return Err(ENOENT);
         }
         if data.len() > SECTOR_BYTES {
             return Err(EFBIG);
         }
         let mut scratch = [0; SECTOR_BYTES];
-        let current = self.load(&mut scratch)?;
+        let (current, healthy) = self.load(path, &mut scratch)?;
+        if !healthy { return Err(-30); }
         let generation = current.generation.checked_add(1).ok_or(EOVERFLOW)?;
         if !self.block.flush_supported()? {
             return Err(EOPNOTSUPP);
@@ -136,12 +172,18 @@ impl<B: Block> Volume<B> {
         scratch[..data.len()].copy_from_slice(data);
         let next = Record { generation, length: data.len(), data_crc: crc32c(&scratch) };
 
+        let slot = self.directory.as_ref().map(|dir| dir.lookup(path)).transpose()?;
+        let data_base = slot.map_or(1, |s| s.base() + 2);
         self.uncertain = true;
-        self.block.write(1 + u64::from(next.bank()), &scratch)?;
+        self.block.write(data_base + u64::from(next.bank()), &scratch)?;
         self.block.flush()?;
-        next.encode(&mut scratch);
-        self.block.write(0, &scratch)?;
+        if let Some(s) = slot { s.encode(&next, &mut scratch); } else { next.encode(&mut scratch); }
+        self.block.write(slot.map_or(0, |s| s.base()), &scratch)?;
         self.block.flush()?;
+        if let Some(s) = slot {
+            self.block.write(s.base() + 1, &scratch)?;
+            self.block.flush()?;
+        }
         self.uncertain = false;
         Ok(generation)
     }
@@ -149,3 +191,5 @@ impl<B: Block> Volume<B> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod directory_tests;

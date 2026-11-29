@@ -60,7 +60,7 @@ class Packages:
         if key not in self.cache:
             grant = "write" if writable else "read"
             dest = self.out / f"package-{mode}-{role}-{grant}"
-            broker = "barrier-broker" if role == "cut" else "broker"
+            broker = "barrier-broker" if role in ("cut", "c2") else "broker"
             subprocess.run([sys.executable, "tools/build_native_el0.py", "--board", "virt",
                             "--policy", "fifo", "--elf", self.out / "app.elf", "--arg", mode,
                             "--priority", "7", "--peer-elf", self.out / f"{broker}.elf",
@@ -100,9 +100,9 @@ def guest_lines(uart, mode):
 def verify_rows(rows, mode, generation=None, contents=None):
     # The broker stays resident. The kernel's full-package exit summary may
     # never be printed. This is the client's last checked userspace action.
-    if mode != "cut" and rows and rows[-1] == "SAFE COMPLETE 120":
+    if mode not in ("cut", "cut-a") and rows and rows[-1] == "SAFE COMPLETE 120":
         rows = rows[:-1]
-    elif mode not in ("cut", "replace"):
+    elif mode not in ("cut", "cut-a", "replace"):
         raise ValueError("missing client completion marker")
     expected = ["SAFE RAW -13"]
     if mode != "corrupt":
@@ -121,10 +121,10 @@ def verify_rows(rows, mode, generation=None, contents=None):
         return
     if mode == "replace":
         expected.append(f"SAFE ACK {generation}")
-    elif mode == "cut":
-        expected.append("SAFE CUT DATA_FLUSHED")
+    elif mode in ("cut", "cut-a"):
+        expected.append("SAFE CUT DATA_FLUSHED" if mode == "cut" else "SAFE CUT COMMIT_A_FLUSHED")
     else:
-        code = {"deny": -13, "corrupt": -74, "noflush": -95, "ioerr": -5}[mode]
+        code = {"deny": -13, "corrupt": -74, "noflush": -95, "ioerr": -5, "degraded": -30}[mode]
         expected.append(f"SAFE ERROR {code}")
         if mode == "ioerr":
             expected.append("SAFE QUARANTINED -5")
@@ -187,6 +187,8 @@ def boot(qemu, kernel, directory, disk, mode, writable, io_counts,
                         while proc.poll() is None and time.monotonic() < deadline:
                             rows = guest_lines(uart, mode)
                             if mode == "cut" and "SAFE CUT DATA_FLUSHED" in rows:
+                                break
+                            if mode == "cut-a" and "SAFE CUT COMMIT_A_FLUSHED" in rows:
                                 break
                             if mode == "replace" and f"SAFE ACK {generation}" in rows:
                                 break
