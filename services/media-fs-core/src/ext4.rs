@@ -65,6 +65,7 @@ pub struct Ext4 {
     inodes_per_group: u64,
     inode_size: u64,
     groups: u64,
+    first_unreserved_inode: u64,
 }
 
 struct Group {
@@ -86,6 +87,7 @@ struct Extent {
 struct Inode {
     kind: u16,
     size: u64,
+    may_overwrite: bool,
     extents: [Extent; 4],
 }
 
@@ -129,7 +131,8 @@ impl Ext4 {
         let groups = (blocks - first).div_ceil(bpg);
         if inodes != groups * ipg || le16(&sb, 0xce) != 0 { return Err(BAD); }
         let fs = Self { block_size: bs, blocks, first_block: first, blocks_per_group: bpg,
-            inodes, inodes_per_group: ipg, inode_size, groups };
+            inodes, inodes_per_group: ipg, inode_size, groups,
+            first_unreserved_inode: u64::from(le32(&sb, 0x54)) };
         let mut reader = Reader::new(disk, blocks * (bs / SECTOR as u64));
         if fs.inode(&mut reader, 2)?.kind != DIRECTORY { return Err(BAD); }
         Ok(fs)
@@ -177,9 +180,13 @@ impl Ext4 {
         io.allocated(group.inode_bitmap * self.block_size, index)?;
         let mut raw = [0u8; 128];
         io.copy(group.inode_table.start * self.block_size + index * self.inode_size, &mut raw)?;
-        let kind = le16(&raw, 0) & 0xf000;
+        let mode = le16(&raw, 0);
+        let kind = mode & 0xf000;
         if kind != REGULAR && kind != DIRECTORY { return Err(UNSUPPORTED); }
         if le32(&raw, 0x14) != 0 || le16(&raw, 0x1a) == 0 { return Err(BAD); }
+        // The mount profile excludes the ext_attr feature and external ACL
+        // blocks. Such a pointer must never alias writable file data.
+        if le32(&raw, 0x68) != 0 || le16(&raw, 0x76) != 0 { return Err(BAD); }
         let size = u64::from(le32(&raw, 4)) | (u64::from(le32(&raw, 0x6c)) << 32);
         if size.div_ceil(self.block_size) > 1u64 << 32 { return Err(BAD); }
         let flags = le32(&raw, 0x20);
@@ -190,7 +197,9 @@ impl Ext4 {
             if size == 0 || size % self.block_size != 0 { return Err(BAD); }
             if size / self.block_size > MAX_DIR_BLOCKS { return Err(UNSUPPORTED); }
         }
-        let mut inode = Inode { kind, size, extents: [Extent::default(); 4] };
+        let may_overwrite = mode & 0o222 != 0 && mode & 0o6000 == 0 && flags & 0x30 == 0
+            && le16(&raw, 0x1a) == 1;
+        let mut inode = Inode { kind, size, may_overwrite, extents: [Extent::default(); 4] };
         let tree = &raw[0x28..0x64];
         if flags & EXTENTS == 0 {
             if size == 0 && tree.iter().all(|&b| b == 0) { return Ok(inode); }
@@ -256,24 +265,32 @@ impl Ext4 {
         found.ok_or(-2)
     }
 
-    pub fn read_at<D: Disk>(&self, disk: &mut D, components: &[&[u8]], offset: u64,
-        out: &mut [u8]) -> Result<(u64, usize), i64>
-    {
+    fn find_file<D: Disk>(&self, io: &mut Reader<D>, components: &[&[u8]]) -> Result<(u64, Inode), i64> {
         if components.is_empty() { return Err(-21); }
-        if components.len() > 8 || out.len() > SECTOR { return Err(-22); }
-        let mut io = Reader::new(disk, self.blocks * (self.block_size / SECTOR as u64));
-        let mut inode = self.inode(&mut io, 2)?;
+        if components.len() > 8 { return Err(-22); }
+        let mut number = 2;
+        let mut inode = self.inode(io, number)?;
         for name in components {
             if name.is_empty() || name.len() > 255 || *name == b"." || *name == b".."
                 || name.contains(&b'/') || name.contains(&0) { return Err(-22); }
             if inode.kind != DIRECTORY { return Err(-20); }
-            let (number, hint) = self.lookup(&mut io, &inode, name)?;
-            inode = self.inode(&mut io, number)?;
+            let (next, hint) = self.lookup(io, &inode, name)?;
+            number = next;
+            inode = self.inode(io, number)?;
             if hint != 0 && hint != (if inode.kind == DIRECTORY { 2 } else { 1 }) {
                 return Err(BAD);
             }
         }
         if inode.kind != REGULAR { return Err(-21); }
+        Ok((number, inode))
+    }
+
+    pub fn read_at<D: Disk>(&self, disk: &mut D, components: &[&[u8]], offset: u64,
+        out: &mut [u8]) -> Result<(u64, usize), i64>
+    {
+        if out.len() > SECTOR { return Err(-22); }
+        let mut io = Reader::new(disk, self.blocks * (self.block_size / SECTOR as u64));
+        let (_, inode) = self.find_file(&mut io, components)?;
         let count = inode.size.saturating_sub(offset).min(out.len() as u64) as usize;
         let mut staged = [0u8; SECTOR];
         let mut done = 0;
@@ -289,6 +306,64 @@ impl Ext4 {
         }
         out[..count].copy_from_slice(&staged[..count]);
         Ok((inode.size, count))
+    }
+
+    /// Writes through the native block owner may only touch an initialized,
+    /// uniquely owned data block. The allocation bitmap alone cannot reveal
+    /// two inodes cross-linked to one physical extent.
+    fn check_owner<D: Disk>(&self, io: &mut Reader<D>, owner: u64, block: u64) -> Result<(), i64> {
+        if self.first_unreserved_inode != 11 || self.groups > 32 { return Err(UNSUPPORTED); }
+        let bs = self.block_size;
+        for group_index in 0..self.groups {
+            let group = self.group(io, group_index)?;
+            let inode_base = group_index * self.inodes_per_group + 1;
+            let bitmap_bytes = self.inodes_per_group.div_ceil(8);
+            let mut bitmap = [0; SECTOR];
+            for start in (0..bitmap_bytes).step_by(SECTOR) {
+                let count = (bitmap_bytes - start).min(SECTOR as u64) as usize;
+                io.copy(group.inode_bitmap * bs + start, &mut bitmap[..count])?;
+                for (j, &bits) in bitmap[..count].iter().enumerate() {
+                    let mut used = bits;
+                    while used != 0 {
+                        let local = (start + j as u64) * 8 + u64::from(used.trailing_zeros());
+                        used &= used - 1;
+                        if local >= self.inodes_per_group { continue; }
+                        let number = inode_base + local;
+                        if number == owner { continue; }
+                        if number < self.first_unreserved_inode && number != 2 {
+                            // No bad-block list, journal, quota or resize inode
+                            // block mappings are supported by this write profile.
+                            let mut reserved = [0u8; 128];
+                            io.copy(group.inode_table.start * bs + local * self.inode_size, &mut reserved)?;
+                            if le32(&reserved, 0x1c) != 0 || le32(&reserved, 0x68) != 0
+                                || reserved[0x28..0x64].iter().any(|&b| b != 0) {
+                                return Err(UNSUPPORTED);
+                            }
+                            continue;
+                        }
+                        let inode = self.inode(io, number)?;
+                        if inode.extents.iter().any(|e| (e.physical..e.physical + e.length).contains(&block)) {
+                            return Err(BAD);
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    pub fn writable_sector<D: Disk>(&self, disk: &mut D, components: &[&[u8]], file_sector: u64)
+        -> Result<(u64, u64), i64>
+    {
+        let mut io = Reader::new(disk, self.blocks * (self.block_size / SECTOR as u64));
+        let (number, inode) = self.find_file(&mut io, components)?;
+        if !inode.may_overwrite { return Err(-13); }
+        if file_sector >= inode.size.div_ceil(SECTOR as u64) { return Err(-34); }
+        let sectors_per_block = self.block_size / SECTOR as u64;
+        let physical = inode.block(file_sector / sectors_per_block).ok_or(UNSUPPORTED)?;
+        self.data_block(&mut io, physical)?;
+        self.check_owner(&mut io, number, physical)?;
+        Ok((inode.size, physical * sectors_per_block + file_sector % sectors_per_block))
     }
 }
 
@@ -342,6 +417,7 @@ mod tests {
             d.put16(BS + 56, 0xef53);
             d.put16(BS + 58, 1);
             d.put32(BS + 76, 1);
+            d.put32(BS + 84, 11);
             d.put16(BS + 88, 128);
             d.put32(BS + 96, 0x42);
             d.put32(2 * BS, 3);
@@ -351,7 +427,7 @@ mod tests {
             d.put16(4 * BS, 0x0802);
             d.ino(ROOT, DIRECTORY, BS as u32, 1);
             d.extent(ROOT + 52, 0, 7, 1);
-            d.ino(FILE, REGULAR, 3500, 3);
+            d.ino(FILE, REGULAR | 0o644, 3500, 3);
             d.extent(FILE + 52, 0, 8, 1);
             d.extent(FILE + 64, 2, 9, 1);
             d.extent(FILE + 76, 3, 10, 0x8001);
@@ -421,5 +497,32 @@ mod tests {
             disk.put32(offset, value);
             assert!(matches!(Ext4::mount(&mut disk), Err(e) if e == error));
         }
+    }
+
+    #[test]
+    fn writable_sectors_require_initialized_extents_and_a_unique_regular_owner() {
+        let path = &[b"payload".as_slice()];
+        let mut disk = Image::fixture();
+        let fs = Ext4::mount(&mut disk).unwrap();
+        assert_eq!(fs.writable_sector(&mut disk, path, 1), Ok((3500, 17)));
+        assert_eq!(fs.writable_sector(&mut disk, path, 4), Ok((3500, 18)));
+        assert_eq!(fs.writable_sector(&mut disk, path, 2), Err(UNSUPPORTED)); // hole
+        assert_eq!(fs.writable_sector(&mut disk, path, 6), Err(UNSUPPORTED)); // unwritten
+        assert_eq!(fs.writable_sector(&mut disk, path, u64::MAX), Err(-34));
+        disk.put32(FILE + 32, EXTENTS | 0x10);
+        assert_eq!(fs.writable_sector(&mut disk, path, 0), Err(-13));
+        disk.put32(FILE + 32, EXTENTS | 0x20);
+        assert_eq!(fs.writable_sector(&mut disk, path, 0), Err(-13));
+        disk.put32(FILE + 32, EXTENTS);
+        disk.put16(FILE, REGULAR | 0o444);
+        assert_eq!(fs.writable_sector(&mut disk, path, 0), Err(-13));
+        disk.put16(FILE, REGULAR | 0o644);
+        disk.put32(FILE + 52 + 8, 7); // Root directory owns this block.
+        assert_eq!(fs.writable_sector(&mut disk, path, 0), Err(BAD));
+        disk.put32(FILE + 52 + 8, 8);
+        disk.put16(4 * BS, 0x1802); // New allocated inode 13 also references block 8.
+        disk.ino(FILE + 128, REGULAR | 0o644, 512, 1);
+        disk.extent(FILE + 128 + 52, 0, 8, 1);
+        assert_eq!(fs.writable_sector(&mut disk, path, 0), Err(BAD));
     }
 }

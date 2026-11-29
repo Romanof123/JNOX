@@ -132,3 +132,19 @@ fn geometry_must_fit_the_table_and_backing_device() {
     word(&mut d.boot, 36, 500);
     assert_eq!(Fat32::mount(&mut d).err(), Some(BAD));
 }
+
+#[test]
+fn writable_mapping_requires_unique_data_clusters_and_mutable_attribute() {
+    let mut d = Image::new();
+    let fs = Fat32::mount(&mut d).unwrap();
+    assert_eq!(fs.writable_sector(&mut d, FILE, 0), Ok((528, DATA + 2)));
+    assert_eq!(fs.writable_sector(&mut d, FILE, 1), Ok((528, DATA + 4)));
+    assert_eq!(fs.writable_sector(&mut d, FILE, 2), Err(-34));
+    d.directory[11] |= 1;
+    assert_eq!(fs.writable_sector(&mut d, FILE, 0), Err(-13));
+    d.directory[11] &= !1;
+    entry(&mut d.directory[64..], b"SIDE    BIN", 0x20, 6, 512);
+    assert_eq!(fs.writable_sector(&mut d, FILE, 1), Err(BAD));
+    entry(&mut d.directory[..], b"FILE    BIN", 0x20, 2, 512);
+    assert_eq!(fs.writable_sector(&mut d, FILE, 0), Err(BAD)); // directory cluster
+}
