@@ -20,6 +20,8 @@ To serve a flat JNOXROM1 image at `/` alongside writable RAM at `/tmp`, build th
 
 ## Optional persistent storage
 
+An ordinary Rust app can request pathname reads through the optional standard-media service. The package selects a FAT32, exFAT or ext4 profile. Check the accepted names, feature flags and operations for the specific volume. [Standard removable media](removable-media.en-ko.md) · [Existing-file writes](https://github.com/Romanof123/JNOX/issues/487) · [Allocation and namespace operations](https://github.com/Romanof123/JNOX/issues/488)
+
 The Stage 2a native block reader gives one packaged Rust slot read-only sector access on single-CPU AArch64 virt. Its guest gate exercises the first, middle and final sectors and the rejection paths on a disposable disk. [Device contract, SDK and run command](../verification/native-block/README.en-ko.md)
 
 Stage 2b adds an explicit grant for whole-sector writes and a device flush. Its gate changes the middle and final sectors, starts a fresh read-only VM on the same disk, and compares the entire image with a host-prepared reference. [Write and flush contract, SDK and gate](../verification/native-block/write-flush.en-ko.md)

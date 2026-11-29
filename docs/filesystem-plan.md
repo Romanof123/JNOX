@@ -20,6 +20,8 @@ Pi 4용 FAT 부팅 패키지에는 펌웨어가 읽을 kernel8.img를 담으며 
 
 ## 선택형 영속 저장소
 
+범용 미디어 서비스는 FAT32·exFAT·ext4 중 패키지가 선택한 형식의 파일을 경로로 읽는다. 각 형식에서 지원하는 이름과 기능 플래그를 확인한다. [범용 미디어 계획·개발 안내](removable-media.en-ko.md) · [기존 파일 쓰기](https://github.com/Romanof123/JNOX/issues/487) · [공간 할당과 이름 관리](https://github.com/Romanof123/JNOX/issues/488)
+
 2a 단계에서는 단일 CPU AArch64 virt에서 명시적으로 허가된 Rust 앱 한 개가 가상 블록 장치의 섹터를 읽는다. 일회용 디스크의 첫·중간·마지막 섹터와 잘못된 접근의 거부를 게스트에서 검사한다. [장치 계약·SDK·실행 명령](../verification/native-block/README.en-ko.md)
 
 2b 단계에서는 섹터 단위 쓰기와 장치 플러시에 별도 권한을 부여한다. 중간·마지막 섹터를 바꾼 뒤 같은 디스크로 새 읽기 전용 VM을 실행하고, 디스크 전체를 호스트가 준비한 예상 이미지와 대조한다. [쓰기·플러시 계약, SDK와 실행 명령](../verification/native-block/write-flush.en-ko.md)
