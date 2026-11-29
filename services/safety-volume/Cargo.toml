@@ -1,0 +1,14 @@
+[package]
+name = "jnox-native-safety-volume-service"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+cut-test = []
+
+[dependencies]
+jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["block", "safety-volume"] }
+jnox-safety-volume = { path = "../safety-volume-core" }
+
+[profile.release]
+panic = "abort"
