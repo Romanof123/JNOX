@@ -1,0 +1,121 @@
+{
+  "source": "cfb6f2b7c9106b67cba3e2375a7edd88ad71e738",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "sector_bytes": 512,
+  "capacity": 113,
+  "disk_bytes": 57856,
+  "disk_sha256": "7753b768c51283751c20478ed8ecbe74e03c1753686312d810af89809b873de3",
+  "sectors": [
+    {
+      "lba": 0,
+      "sha256": "0e6f9b67261fc078db5bbc0646a1d8b3f24e670e4e6907bdf1bfbbba1f6d0f8c",
+      "completion": [
+        0,
+        512,
+        1,
+        1,
+        0,
+        513,
+        0
+      ],
+      "guest_bytes_base64": "mmpkHTkioubexGAWu3wqCpo+UWbuzCB69vJsZ1hH/CbBrTr+4UY+NFSsacdWHlyXBSfSpuAeECLYlHPANmK2Q1ShUJMknCOtcmmaIqKKHawuMMTR8q4ptnyw+Gr3o53hGoNdF9NsNaWf0pZPfWF8HPstehLHjI9BKVl5ZpXS6HIVYF/Qxa6WV9sA5dmnhn8YZY6ZYoh8qu63lxyBzX27o0RPnj7jriT6PSNKJCdwBeS0JX7L4FNQyhBTmS8dVu9Mh4gHDlY0kaJfPLstNlEv81MxEstbIRtxtEk3bXO+sbxA1t/TLsP4yqgFr7VuZ8QMjseKJvjc42Ff/H9O1fUHZc+iMFxbxtRPZK3aBjiB4h+7bhXHY8CxbxrDJgqwF7Zuwe4R8/PKm1GDEbmgEpfEtEQghfQKmCZeZBF9/EDHmaTHQCZ8tluwgVNc+A1HGfuyYi9t8BNIHUHNwg2STtwdJhpdjZSfj+cwTqQ2HHtrk0jsuamqn1UFadSX2pap1PVCW6rq8svE8KmYcqmcKAseOOLiu7d3wg4Is3lfcUT2e8ugH+p48gExGC8Zy0AS25qn3k2okk9rNzHWOun8pCDfvzOqqA4cdu4MdSi2AhM7sZWFCcfFfR0A3coamDQ2ZUbr1kTQuEOnYed+acRwLcQfEvwuDuQ4acdgaXlJlNSNyq8="
+    },
+    {
+      "lba": 56,
+      "sha256": "74d3f6dea473f536a0ebc9beaadf4ee2980a58659613a33e2f27875130d281eb",
+      "completion": [
+        56,
+        512,
+        2,
+        2,
+        0,
+        513,
+        0
+      ],
+      "guest_bytes_base64": "3zJozG4YRDq8pONm35hggqPoP6qrzD/e6dSqps5hNJKf8BqBVhJI7qsGgf7Nk717Pr2JoVj++IdQE9vQjA++JNSV7mQo3bhU8J2njVRtqRBYVXni32Svmgqy6ptwbwaewqH5E0oPaozOWo0lE/BqWNilffPdRnRIq7fKmT81CUNmgn5I+gW5H0RphW4rGc5ckWf/Y0Ypl8SpqYsSRpauEn7sD0IdU+dZraTxm5m4DTqhF+l36ceYv/sB7SCG3c3TsCvZWNrVFo4h0XnpLe2B1+w17vUbgjXK9skdgooLVvuxUmVCuMFacpnez+63rSgWF8Ii079qWZiFOT7p1i84QP7WaqBv5q/1WGJGgORRK91FYq7ZWL+ZQ3rbJE1YYMUaQwASW4i534JFKdWKH/tI9jxMjdEyp+Pqw0wnrKSCMKGFvm8LBbvbrwxTH9KyiU+TOMPWzrMQrvqoGlozofL1gisnFwAlYyNjTEdk/2l90CDwVRZIJ44hX4Yvr4mUjsRKzj+D/pkMSsaAsOVI6GuLZR0bwFTzkjYUJkjXqbKinGfh37DHfNmS6hzEqBPR+G+OCtaHpLcYJ2p8dMciIwOJcB6ss90J7QWQt5e5DvInrNBU5IQYD05RJuoC4Qd9ZyTJ+GDFnYTdPqMImHPJvHDkjzwBESAKTSPO8fhr/Z2QiYI="
+    },
+    {
+      "lba": 112,
+      "sha256": "c380c1897ca117e3d1df72bb71bda93df0d100e31e8b8fc92dbc34d27eefb6c9",
+      "completion": [
+        112,
+        512,
+        3,
+        3,
+        0,
+        513,
+        0
+      ],
+      "guest_bytes_base64": "QWRSX0Z+t/urBAgGqvy3xqZUVYcCvIQKngZ7xJ0ek1o5bBT9gSqYwO5kKs+OYrXDsolsss9WNTCUcyosPA0dTgpaEJ75iK22xYgA/oRvXHcepsHldKlOgZ47EcMB/IpClSglebG0hY/fxZeuCIZYneEKmiOpWhnIkm7MQO7ZVUTEhSmUQQFT8gImbiA++5EAoUFeyL0fnNBiUImAXeJKTUOfT2k81HgHxtRkAK2i4t4f0fx18Bc1Fz4XUd+yFzVug5DOXDc7W5q/dJubzXqxy1YMmCrp4Tai2UxHMoFpTesUNw2lrvjXeIfrV/b0w+fXHpV9SEfVizmmlFJy/vodaEfxUyPtpGm1owZRPlpDIlOI8pqT/zgj3dycG9K8OdRjjTTUz/5M957PSNlijUZOhHChvd0NiswuHdDLqt+g45S3VeJxlQg85Mmit+SMakLByWdBRvQ1Ef8TZ0lZSuWeUK/J+RltrTB+0PlzmmLDqXsgyS5wUdqm+UV1CeaiI/SRAjjEo5BdX9zszWkos0px9hJC73n78Z/ToaQn6g2d5P+pXY9KOsqO2npUiQc720zW3gD+pB0RkLUGzE5LUkwAWSvdf1wZCkbhLLY0WnNxfxpH7YBcYlEDWm4PGCNeOexuw78joh0aLAZ6DtX/RcEscxgTrIDKZ/b/Ha0bKe/IjOo="
+    }
+  ],
+  "controls": {
+    "read-only": {
+      "exits": [
+        [
+          0,
+          92
+        ],
+        [
+          1,
+          93
+        ]
+      ],
+      "uart_sha256": "900501f867118188d0323ec4559891bc2235983e3eae869cf518b51a9aa10e93"
+    },
+    "absent": {
+      "exits": [
+        [
+          0,
+          92
+        ],
+        [
+          1,
+          94
+        ]
+      ],
+      "uart_sha256": "44ea2fb5f0aa872204e7be689575b74c95c8e2fb466fcf9f27831558d962f335"
+    },
+    "writable": {
+      "exits": [
+        [
+          0,
+          92
+        ],
+        [
+          1,
+          95
+        ]
+      ],
+      "uart_sha256": "4a89a3e003ba9250f3ab2848073f422f53770fead45aba6ec42f9ced0a829c95"
+    },
+    "disabled": {
+      "exits": [
+        [
+          0,
+          96
+        ],
+        [
+          1,
+          96
+        ]
+      ],
+      "uart_sha256": "aaad932a3b25858abbde54419113d72209ad24c985762b9df62cd0ce6824398f"
+    }
+  },
+  "rejected_range": [
+    113,
+    -34,
+    0,
+    0
+  ],
+  "kernel_sha256": "603c05fae071b0e75d58e0cc19cd8fd15c03d96de93c5531ce4fadb18ebcb2a8",
+  "disabled_kernel_sha256": "a04b10088d89e00a7835a8a40ac2b8f87e8606805d7b6daf3f756e64fa96f061",
+  "caller_sha256": "1638459bb07248868e644aaeed96db2f07aa70879b7531d7d26a6f3597db455c",
+  "legacy": {
+    "workload": "native-argv-rust: sum 240 256 'east sensor'",
+    "exit": 43,
+    "uart_sha256": "0bdbc671d439a9d17764049182f96a14a8e4392b3ceab03e933f616d7b7adf05",
+    "kernel_sha256": "637e826181054787b48b0cd2b61832432883b47bf10214e6253ed7866d1cc4aa"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "profile": {"machine": "virt,gic-version=2", "cpu": "cortex-a72", "vcpus": 1, "accelerator": "tcg", "scheduler": "fifo"},
+  "first_trial_source": "62abd36d79c40430f8d1c0dbeab51daa38026bf0",
+  "first_trial_all_four_boots_passed": true,
+  "source": "cfb6f2b7c9106b67cba3e2375a7edd88ad71e738",
+  "kernel_sha256": "e02595935adfe7c872be323c80573483f34623c0e66dc3ce6180c5585aa02acc",
+  "rust_caller_sha256": "b6a19fc2ab1b7800226ee3a388aa3fb31a02924f0e1e43f9dc49efd085f3b334",
+  "seed_hex": "a10479f023",
+  "capacity_sectors": 17,
+  "sector_bytes": 512,
+  "disk_sha256_before": "db38a17e096a139b27db7e5f44aa1d19ce65262d16d535af43d53c4ae78a7bd6",
+  "disk_sha256_after": "db38a17e096a139b27db7e5f44aa1d19ce65262d16d535af43d53c4ae78a7bd6",
+  "readback_bytes_compared": 1536,
+  "completion_fields": ["lba", "caller_length", "avail_idx", "used_idx", "used_id", "used_length", "device_status"],
+  "completions": [[0, 512, 1, 1, 0, 513, 0], [8, 512, 2, 2, 0, 513, 0], [16, 512, 3, 3, 0, 513, 0]],
+  "invalid_lba": {"lba": 17, "status": -34, "submitted_before": 0, "submitted_after": 0},
+  "read_only_slot_exits": [92, 93],
+  "absent": {"owner_error": -19, "slot_exits": [92, 94]},
+  "writable": {"owner_error": -30, "slot_exits": [92, 95]},
+  "disabled": {"kernel_sha256": "0685bcef103f0632c05ce7da2ec57dd979ef38a2329e63e6c1be8fe4b54cd86c", "slot_exits": [96, 96]},
+  "host_tests_passed": 6
+}

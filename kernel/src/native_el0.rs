@@ -440,6 +440,9 @@ mod spawn;
 #[cfg(jnox_native_net_service)]
 #[path = "native_virtio_net.rs"]
 mod virtio_net;
+#[cfg(jnox_native_block_read)]
+#[path = "native_virtio_blk.rs"]
+mod virtio_blk;
 #[cfg(jnox_native_net_service)]
 #[path = "native_net_owner.rs"]
 mod net_owner;
@@ -632,6 +635,10 @@ fn fixed_event(now: u64, action: Action, reason: u64, frame: Option<&NativeFrame
     let before = Before {
         pid: p.current(), wake: p.next_wake(), expiry: p.expiry().unwrap_or_else(|_| fail(10)),
     };
+    #[cfg(jnox_native_block_read)]
+    if matches!(action, Action::Exit) && before.pid == Some(virtio_blk::OWNER) {
+        virtio_blk::retire();
+    }
     #[cfg(all(jnox_native_fixed, any(jnox_native_shell, jnox_native_shared_fd)))]
     if matches!(action, Action::Exit) { signals::retire(before.pid.unwrap_or_else(|| fail(9))); }
     #[cfg(jnox_native_net_service)]
@@ -1075,6 +1082,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         if unsafe { CURRENT } == 0 { linux_net::release_on_exit(); }
         #[cfg(jnox_linux_source_net_restart)]
         { linux_net::restart_exit(unsafe { CURRENT }, -1); }
+        #[cfg(jnox_native_block_read)]
+        if unsafe { CURRENT } == virtio_blk::OWNER { virtio_blk::retire(); }
         fail(2);
     }
     #[cfg(jnox_native_display_five_active)]
@@ -1184,6 +1193,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     let mut deadline = None;
     let result = match f.x[8] {
         1 => 0,
+        #[cfg(jnox_native_block_read)]
+        212 => virtio_blk::call(unsafe { CURRENT }, f.x[0], f.x[1], f.x[2]),
         #[cfg(jnox_native_tmpfs)]
         204 => {
             let pid = unsafe { CURRENT };

@@ -577,6 +577,15 @@ fn main() {
     }
     println!("cargo::rustc-check-cfg=cfg(jnox_native_display)");
     let display_service = selector("JNOX_NATIVE_DISPLAY_SERVICE");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_block_read)");
+    if let Some(owner) = selector("JNOX_NATIVE_BLOCK_READ_OWNER") {
+        assert!(matches!(owner.as_str(), "0" | "1") && profile.as_deref() == Some("native")
+            && board == "virt" && policy.as_deref() == Some("fifo") && peer_image.is_some()
+            && peer2_image.is_none() && threads.is_none() && socket_service.is_none()
+            && display_service.is_none(), "block read requires one owner in a two-process headless virt FIFO package");
+        println!("cargo::rustc-cfg=jnox_native_block_read");
+        println!("cargo::rustc-env=JNOX_NATIVE_BLOCK_READ_OWNER={owner}");
+    }
     println!("cargo::rustc-check-cfg=cfg(jnox_native_pointer_tablet)");
     if let Some(value) = selector("JNOX_NATIVE_POINTER_TABLET") {
         assert!(value == "1" && display_service.is_some(), "tablet requires a native display service");
