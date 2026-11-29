@@ -4,6 +4,8 @@ CAP-007 · CHG-077 · REQ-010/011/014 · DES-001/005/007 · VER-010/011/014. [St
 
 [Four boot configurations and complete sector readback / 네 가지 부팅과 섹터 실측](evidence/read-only-01/README.en-ko.md)
 
+The separate writable profile adds sector writes, negotiated device flush and a cold readback. [Write grant, SDK and gate / 쓰기 권한과 콜드 부팅 검증](write-flush.en-ko.md)
+
 | Boundary | AArch64 virt contract |
 | --- | --- |
 | Owner | An opt-in two-process FIFO package selects a single native EL0 owner slot. The other process gets EACCES before device discovery or buffer validation. The normal headless profile has no block grant. |

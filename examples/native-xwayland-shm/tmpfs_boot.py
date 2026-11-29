@@ -16,7 +16,7 @@ def write_json(path, value):
         stream.write("\n")
 
 
-def boot(qemu, kernel, directory, expected, display, devices=()):
+def boot(qemu, kernel, directory, expected, display, devices=(), validate_complete=None):
     directory.mkdir()
     uart = directory / "uart.bin"
     cmd = [str(qemu), "-machine", "virt,gic-version=2", "-cpu", "cortex-a72", "-smp", "1",
@@ -43,6 +43,10 @@ def boot(qemu, kernel, directory, expected, display, devices=()):
                         raise RuntimeError(f"unexpected exit in {directory.name}: PID {pid} = {status}")
                     observed[pid] = status
                 if observed == expected:
+                    if validate_complete is not None:
+                        if proc.poll() is not None:
+                            raise RuntimeError(f"QEMU exited before completion validation in {directory.name}")
+                        validate_complete(raw)
                     return observed
                 if proc.poll() is not None:
                     raise RuntimeError(f"QEMU exited {proc.returncode}; observed {observed}")

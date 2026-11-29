@@ -1,0 +1,184 @@
+{
+  "source": "20d93fd10b9465b98d6bde9e9e83256fcdaae59a",
+  "fixture": {
+    "capacity_sectors": 17,
+    "preimage_sha256": "3b2e6b19876de451874fd47d57776e2e919531c073d566a1bcd4c3a98de09888",
+    "postimage_sha256": "a223783aa05fe084c87b6eb2884f2ae94fc07cdb5004dc9772ef2ae968f7072c",
+    "generated_input_seed_hex": "ab481f29",
+    "payload_sha256": {
+      "middle.bin": "cd1a170748e43cad5e2fee3b995068237a88a93bf707fbe6ddead07a42f3ff06",
+      "last.bin": "a8408ff6c3e33aa6bca653dce5eae01103b144cf38ff3117e169b867a340f5d6"
+    }
+  },
+  "kernel_sha256": {
+    "writer": "cb67ae900ddb4debc30825d348ebf7b22510a7930de9afac321a66527562588f",
+    "cold-reader": "16de8e1bf792911bd723522d4921dbc96617776fe98072f238e4baecc9dbd06a",
+    "read-grant": "2d10d96440bf2c7be75421ad6f85a4a75f802a10da50301ea47f7c05c631e800",
+    "no-flush": "ed5becb6217d6f8b3c1dee9689de069dc50c9803d24d7425b7f841754149b7ea"
+  },
+  "writer": {
+    "exits": {
+      "0": 113,
+      "1": 112
+    },
+    "observed_records": [
+      "NATIVE BLOCK DENIED -13 -13 -13",
+      "NATIVE BLOCK CAP 17",
+      "NATIVE BLOCK FEATURE 1",
+      "NATIVE BLOCK WRANGE 17 -34 0 0",
+      "NATIVE BLOCK BUSY -16 1 1 0",
+      "NATIVE BLOCK WRITE 8 512 1 1 0 1 0",
+      "NATIVE BLOCK WRITE 16 512 2 2 0 1 0",
+      "NATIVE BLOCK FLUSH 0 3 3 0 1 0"
+    ],
+    "postimage_sha256": "a223783aa05fe084c87b6eb2884f2ae94fc07cdb5004dc9772ef2ae968f7072c"
+  },
+  "cold_readback": {
+    "capacity_sectors": 17,
+    "verified_sectors": [
+      0,
+      8,
+      16
+    ],
+    "verified_bytes": 1536,
+    "disk_sha256": "a223783aa05fe084c87b6eb2884f2ae94fc07cdb5004dc9772ef2ae968f7072c"
+  },
+  "cold_exits": {
+    "0": 92,
+    "1": 93
+  },
+  "cold_disk_sha256": "a223783aa05fe084c87b6eb2884f2ae94fc07cdb5004dc9772ef2ae968f7072c",
+  "unchanged_sectors": 15,
+  "complete_disk_bytes_compared_after_each_boot": 8704,
+  "controls": {
+    "read-grant": {
+      "exits": {
+        "0": 113,
+        "1": 114
+      },
+      "observed_records": [
+        "NATIVE BLOCK DENIED -13 -13 -13",
+        "NATIVE BLOCK READER 17 -13 -13 -13 0 0"
+      ],
+      "disk_sha256": "3b2e6b19876de451874fd47d57776e2e919531c073d566a1bcd4c3a98de09888"
+    },
+    "read-only-medium": {
+      "exits": {
+        "0": 113,
+        "1": 116
+      },
+      "observed_records": [
+        "NATIVE BLOCK DENIED -13 -13 -13",
+        "NATIVE BLOCK OPEN -30"
+      ],
+      "disk_sha256": "3b2e6b19876de451874fd47d57776e2e919531c073d566a1bcd4c3a98de09888"
+    },
+    "no-flush": {
+      "exits": {
+        "0": 113,
+        "1": 115
+      },
+      "observed_records": [
+        "NATIVE BLOCK DENIED -13 -13 -13",
+        "NATIVE BLOCK NOFLUSH 17 -95 0 0 0"
+      ],
+      "disk_sha256": "3b2e6b19876de451874fd47d57776e2e919531c073d566a1bcd4c3a98de09888"
+    }
+  },
+  "caller_sha256": {
+    "writer": "0e16842999b1a679c93e15f140f57ac9ba1f90ec3bd7072132d02c3f48a86e9f",
+    "cold_reader": "8aad1705d46d90564e72dcac0ae3ba61ac50eae75c3245632485d2f3bd0c4766"
+  },
+  "regression_478": {
+    "read_only": {
+      "capacity_sectors": 17,
+      "sector_bytes": 512,
+      "sectors": [
+        0,
+        8,
+        16
+      ],
+      "read_lengths": [
+        512,
+        512,
+        512
+      ],
+      "completions": [
+        [
+          0,
+          512,
+          1,
+          1,
+          0,
+          513,
+          0
+        ],
+        [
+          8,
+          512,
+          2,
+          2,
+          0,
+          513,
+          0
+        ],
+        [
+          16,
+          512,
+          3,
+          3,
+          0,
+          513,
+          0
+        ]
+      ],
+      "rejected_range": [
+        17,
+        -34,
+        0,
+        0
+      ],
+      "disk_sha256_before": "db38a17e096a139b27db7e5f44aa1d19ce65262d16d535af43d53c4ae78a7bd6",
+      "disk_sha256_after": "db38a17e096a139b27db7e5f44aa1d19ce65262d16d535af43d53c4ae78a7bd6",
+      "exits": {
+        "0": 92,
+        "1": 93
+      },
+      "kernel_sha256": "16de8e1bf792911bd723522d4921dbc96617776fe98072f238e4baecc9dbd06a",
+      "caller_sha256": "8aad1705d46d90564e72dcac0ae3ba61ac50eae75c3245632485d2f3bd0c4766"
+    },
+    "host": {
+      "capacity_sectors": 17,
+      "verified_sectors": [
+        0,
+        8,
+        16
+      ],
+      "verified_bytes": 1536,
+      "disk_sha256": "db38a17e096a139b27db7e5f44aa1d19ce65262d16d535af43d53c4ae78a7bd6"
+    },
+    "controls": {
+      "absent": {
+        "exits": {
+          "0": 92,
+          "1": 94
+        },
+        "open_error": -19
+      },
+      "writable": {
+        "exits": {
+          "0": 92,
+          "1": 95
+        },
+        "open_error": -30
+      },
+      "disabled": {
+        "exits": {
+          "0": 96,
+          "1": 96
+        },
+        "kernel_sha256": "ed4e1301899dbc59ed5fd04fd737c875d4c88245267440cf008553f568b84bab"
+      }
+    }
+  }
+}
