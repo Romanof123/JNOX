@@ -70,9 +70,13 @@ def check(image, receipt_path, readbacks, seed):
         disk_hash = digest.hexdigest()
         if receipt.get("disk_sha256_before") != disk_hash or receipt.get("disk_sha256_after") != disk_hash:
             raise ValueError("disk SHA-256 must match before launch, after launch and at verification")
+        sampled = set()
         for index in indices:
             disk.seek(index * SECTOR_BYTES)
             expected = disk.read(SECTOR_BYTES)
+            if expected in sampled:
+                raise ValueError("first, middle and last disk sectors must have distinct contents")
+            sampled.add(expected)
             with (readbacks / f"sector-{index}.bin").open("rb") as readback:
                 observed = readback.read(SECTOR_BYTES + 1)
             if len(expected) != SECTOR_BYTES or expected != observed:

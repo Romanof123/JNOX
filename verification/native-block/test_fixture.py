@@ -36,6 +36,18 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(result["verified_sectors"], [0, 3, 6])
         self.assertEqual(result["verified_bytes"], 1536)
 
+    def test_sampled_sectors_must_be_distinguishable(self):
+        for original, alias in ((0, 3), (0, 6), (3, 6)):
+            blocks = self.blocks.copy()
+            blocks[alias] = blocks[original]
+            data = b"".join(blocks)
+            self.disk.write_bytes(data)
+            for index in self.result["sectors"]:
+                (self.readbacks / f"sector-{index}.bin").write_bytes(blocks[index])
+            digest = hashlib.sha256(data).hexdigest()
+            with self.subTest(original=original, alias=alias), self.assertRaisesRegex(ValueError, "distinct"):
+                self.verify(disk_sha256_before=digest, disk_sha256_after=digest)
+
     def test_geometry_order_and_lengths(self):
         for changes in ({"capacity_sectors": 8}, {"sector_bytes": 1024},
                         {"sectors": [0, 3, 3]}, {"sectors": [0, 3]}, {"sectors": [0, 6, 3]},
