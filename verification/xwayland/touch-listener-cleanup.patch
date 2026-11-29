@@ -1,0 +1,38 @@
+--- a/dix/touch.c
++++ b/dix/touch.c
+@@ -909,12 +909,9 @@ TouchListenerGone(XID resource)
+ {
+     TouchPointInfoPtr ti;
+     DeviceIntPtr dev;
+-    InternalEvent *events = InitEventList(GetMaximumEventsNum());
++    InternalEvent *events = NULL;
+     int i, j, k, nev;
+ 
+-    if (!events)
+-        FatalError("TouchListenerGone: couldn't allocate events\n");
+-
+     for (dev = inputInfo.devices; dev; dev = dev->next) {
+         if (!dev->touch)
+             continue;
+@@ -928,6 +925,11 @@ TouchListenerGone(XID resource)
+                 if (CLIENT_BITS(ti->listeners[j].listener) != resource)
+                     continue;
+ 
++                if (!events) {
++                    events = InitEventList(GetMaximumEventsNum());
++                    if (!events)
++                        FatalError("TouchListenerGone: couldn't allocate events\n");
++                }
+                 nev = GetTouchOwnershipEvents(events, dev, ti, XIRejectTouch,
+                                               ti->listeners[j].listener, 0);
+                 for (k = 0; k < nev; k++)
+@@ -938,7 +940,8 @@ TouchListenerGone(XID resource)
+         }
+     }
+ 
+-    FreeEventList(events, GetMaximumEventsNum());
++    if (events)
++        FreeEventList(events, GetMaximumEventsNum());
+ }
+ 
+ int
