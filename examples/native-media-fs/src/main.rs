@@ -74,12 +74,55 @@ fn read_file(client: &mut Client, path: &[u8], root_file: bool) -> Result<(), i6
     }
 }
 
+fn patch_bytes() -> Result<[u8; 43], i64> {
+    let text = option_env!("JNOX_MEDIA_WRITE_HEX").ok_or(-22i64)?.as_bytes();
+    let mut data = [0u8; 43];
+    if text.len() != data.len() * 2 { return Err(-22); }
+    for (byte, pair) in data.iter_mut().zip(text.chunks_exact(2)) {
+        let digit = |c: u8| char::from(c).to_digit(16).map(|n| n as u8).ok_or(-22i64);
+        *byte = digit(pair[0])? << 4 | digit(pair[1])?;
+    }
+    Ok(data)
+}
+
+fn write_fixture(client: &mut Client, mode: &[u8]) -> Result<(), i64> {
+    let bytes = patch_bytes()?;
+    if mode == b"noflush" {
+        if client.write_at(FILE, 509, &bytes) != Err(-95) { return Err(-5); }
+        return report(format_args!("MEDIA NOFLUSH -95"));
+    }
+    let mut observed = [0xa5; 43];
+    if mode == b"flusherr" {
+        if client.write_at(FILE, 509, &bytes) != Err(-5) { return Err(-5); }
+        report(format_args!("MEDIA FLUSHERR -5"))?;
+        if client.read_at(FILE, 509, &mut observed) != Err(-5) || observed != [0xa5; 43] ||
+            client.write_at(FILE, 509, &bytes) != Err(-5) { return Err(-5); }
+        return report(format_args!("MEDIA QUARANTINE -5 -5"));
+    }
+    if client.write_at(b"/media/NONE.BIN", 0, &bytes) != Err(-2) { return Err(-5); }
+    report(format_args!("MEDIA WRITE MISSING -2"))?;
+    let (size, n) = client.read_at(FILE, 509, &mut observed)?;
+    if n != bytes.len() || observed == bytes { return Err(-5); }
+    if client.write_at(FILE, size - 1, &bytes) != Err(-27) { return Err(-5); }
+    report(format_args!("MEDIA WRITE GROW -27"))?;
+    if client.write_at(FILE, 509, &bytes)? != bytes.len() { return Err(-5); }
+    report(format_args!("MEDIA WRITE 509 43"))?;
+    if client.read_at(FILE, 509, &mut observed)? != (size, bytes.len()) || observed != bytes {
+        return Err(-5);
+    }
+    let mut hex = Line { bytes: [0; 112], used: 0 };
+    for b in observed { write!(hex, "{b:02x}").map_err(|_| -5i64)?; }
+    let text = core::str::from_utf8(&hex.bytes[..hex.used]).map_err(|_| -5i64)?;
+    report(format_args!("MEDIA WRITE READBACK 509 {text}"))
+}
+
 fn run(mode: &[u8]) -> Result<(), i64> {
     if block::capacity() != Err(-13) { return Err(-5); }
     report(format_args!("MEDIA RAW -13"))?;
     let mut client = Client::new(1, u64::MAX);
     match mode {
         b"read" => read_fixture(&mut client)?,
+        b"write" | b"noflush" | b"flusherr" => write_fixture(&mut client, mode)?,
         b"reject" => {
             let mut sentinel = [0xa5; 512];
             let error = client.read_at(FILE, 0, &mut sentinel).err().ok_or(-5i64)?;
@@ -96,7 +139,7 @@ pub unsafe extern "C" fn main(argc: i32, argv: *const *const u8) -> i32 {
     if argc != 2 || argv.is_null() { return 121; }
     let arg = unsafe { *argv.add(1) };
     if arg.is_null() { return 121; }
-    let Some(n) = (0..=6).find(|&i| unsafe { *arg.add(i) } == 0) else { return 121; };
+    let Some(n) = (0..=8).find(|&i| unsafe { *arg.add(i) } == 0) else { return 121; };
     match run(unsafe { core::slice::from_raw_parts(arg, n) }) {
         Ok(()) => 120,
         Err(e) => { let _ = report(format_args!("MEDIA UNEXPECTED {e}")); 121 }
