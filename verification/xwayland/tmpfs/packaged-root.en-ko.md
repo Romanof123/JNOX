@@ -19,6 +19,8 @@ The `packaged-root` broker feature takes an absolute `JNOX_NAMESPACE_ROM` path a
 
 The C overlay's `install.py --packaged-root` selects EXDEV translation, logical 512-byte block counts for image files and O_NOFOLLOW on both backends. Image inodes occupy 3 through 2 plus the file count. New RAM inodes start above that range. The only supported image inode type is a flat regular file. Directory inodes remain limited to the six-slot live tree, including mount and reserved directories. The canonical basename validator excludes slashes, dot traversal and repeated names.
 
+Opt-in stat and fstat request mount identity for the resolved object. The image root directory and its regular files report synthetic device 2. The RAM mount directory and its descendants report device 1. The query bit keeps the 48-byte metadata response and legacy ownership flag available to earlier callers. 이미지 루트와 그 파일은 장치 2, `/tmp`와 그 하위 항목은 장치 1이다. 경로 조회와 열린 FD 조회는 동일한 장치·inode 쌍을 반환한다.
+
 Run in a fresh checkout with Clang/LLD, the native Rust target, QEMU AArch64, the existing Picolibc graphics runtime and a fresh absolute output path. The default independent host fixture is 143 bytes including NUL. Supply an optional third argument to replace it with your own 65–1,024 byte file. The ROM backend also accepts empty files and larger files through the format limit.
 
 ```sh

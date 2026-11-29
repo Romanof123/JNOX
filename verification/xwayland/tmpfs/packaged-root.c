@@ -9,6 +9,17 @@
 
 #define CHECK(expr, code) do { if (!(expr)) return code; } while (0)
 
+static int directory_identity(const char *name, dev_t device)
+{
+    struct stat path, opened;
+    int fd = open(name, O_RDONLY | O_NOFOLLOW);
+    if (fd < 0) return 0;
+    int ok = stat(name, &path) == 0 && fstat(fd, &opened) == 0 && S_ISDIR(path.st_mode) &&
+             S_ISDIR(opened.st_mode) && path.st_dev == device && opened.st_dev == device &&
+             path.st_ino == opened.st_ino;
+    return close(fd) == 0 && ok;
+}
+
 int main(void)
 {
     const char *image = "/sample.bin", *copy = "/tmp/sample.bin";
@@ -16,7 +27,7 @@ int main(void)
     unsigned char buf[96] = {0}, second;
     int src = open(image, O_RDONLY | O_NOFOLLOW);
     CHECK(src >= 0 && stat(image, &path) == 0 && fstat(src, &opened) == 0, 161);
-    CHECK(path.st_ino == opened.st_ino && S_ISREG(path.st_mode) &&
+    CHECK(path.st_dev == opened.st_dev && path.st_ino == opened.st_ino && S_ISREG(path.st_mode) &&
           (path.st_mode & 0777) == 0444 && path.st_uid == 0 && path.st_gid == 0 &&
           path.st_nlink == 1 && path.st_size >= 65 && path.st_size <= 1024 &&
           path.st_blocks == (path.st_size + 511) / 512, 162);
@@ -36,6 +47,10 @@ int main(void)
     CHECK(close(alias) == 0 && close(fresh) == 0 && lseek(src, 0, SEEK_SET) == 0, 174);
     int dst = open(copy, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
     CHECK(dst >= 0 && fstat(dst, &ram) == 0 && ram.st_ino != path.st_ino && ram.st_blocks == 2, 175);
+    struct stat named_ram;
+    CHECK(path.st_dev == 2 && ram.st_dev == 1 && stat(copy, &named_ram) == 0 &&
+          named_ram.st_dev == ram.st_dev && named_ram.st_ino == ram.st_ino, 184);
+    CHECK(directory_identity("/", path.st_dev) && directory_identity("/tmp", ram.st_dev), 185);
     CHECK(rename(copy, image) == -1 && errno == EXDEV, 176);
     CHECK(link(copy, image) == -1 && errno == EXDEV, 177);
     ssize_t n;

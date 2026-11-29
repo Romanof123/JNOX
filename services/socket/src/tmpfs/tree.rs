@@ -62,7 +62,15 @@ impl Tree {
         self.x11 = true;
     }
     pub(super) fn system_owned(&self, obj: Object) -> bool {
-        matches!(obj, Object::Image(_)) || self.x11 && matches!(obj, Object::Dir(ROOT | TMP | X11))
+        self.image_mount(obj) || self.x11 && matches!(obj, Object::Dir(ROOT | TMP | X11))
+    }
+    fn image_mount(&self, obj: Object) -> bool {
+        cfg!(feature = "packaged-root") && matches!(obj, Object::Dir(ROOT) | Object::Image(_))
+    }
+    pub(super) fn stat_flags(&self, obj: Object, request: u8) -> i64 {
+        let owner = i64::from(self.system_owned(obj));
+        let image = request & 1 != 0 && self.image_mount(obj);
+        owner | (i64::from(image) << 1)
     }
     fn index(&self, l: Location) -> Option<usize> {
         self.entries.iter().position(|e| e.name.len != 0 && e.parent == l.parent && e.name.matches(&l.name))

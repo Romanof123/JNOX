@@ -136,7 +136,7 @@ impl Fs {
         }
         if op == 3 {
             let obj = self.tree.object(input)?;
-            return x.stat(self.metadata(obj), self.tree.system_owned(obj));
+            return x.stat(self.metadata(obj), self.tree.stat_flags(obj, flags));
         }
         let (slot, desc) = self.desc(id, fd)?;
         let d = self.open[desc];
@@ -147,7 +147,7 @@ impl Fs {
         if op == 16 { return Err(-95); } // RAM has no stable store or device flush.
         match op {
             4 => { self.handles[id][slot] = 0; self.reap(); Ok(0) }
-            5 => x.stat(self.metadata(d.object), self.tree.system_owned(d.object)),
+            5 => x.stat(self.metadata(d.object), self.tree.stat_flags(d.object, flags)),
             6 => {
                 if d.flags & READ == 0 { return Err(-9); }
                 let pos = d.position as usize;
@@ -217,7 +217,7 @@ impl Fs {
 struct Exchange { data: [u8; REQUEST_BYTES], used: usize, length: usize, reply: usize, active: bool }
 impl Exchange {
     const EMPTY: Self = Self { data: [0; REQUEST_BYTES], used: 0, length: 0, reply: 0, active: false };
-    fn stat(&mut self, info: (u32, u16, u16, u32, [Stamp; 3]), system_owned: bool) -> Result<i64, i32> {
+    fn stat(&mut self, info: (u32, u16, u16, u32, [Stamp; 3]), flags: i64) -> Result<i64, i32> {
         let (ino, mode, links, size, times) = info;
         if times.iter().any(|t| !t.valid) { return Err(-61); }
         self.data[..4].copy_from_slice(&ino.to_le_bytes());
@@ -229,9 +229,9 @@ impl Exchange {
             self.data[start..start+8].copy_from_slice(&t.seconds.to_le_bytes());
             self.data[start+8..start+12].copy_from_slice(&t.micros.to_le_bytes());
         }
-        // Legacy status 0 means the immutable package account. Status 1
-        // identifies an inode provisioned by the system at mount initialization.
-        self.reply = 48; Ok(i64::from(system_owned))
+        // Bit 0 denotes system ownership. Callers requesting mount identity
+        // also receive bit 1 for an inode on the read-only image mount.
+        self.reply = 48; Ok(flags)
     }
 }
 
