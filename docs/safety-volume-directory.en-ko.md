@@ -50,3 +50,17 @@ fn save_config(deadline_ns: u64, bytes: &[u8]) -> Result<u64, i64> {
 ```
 
 각 경로의 세대는 독립적이다. 활성 데이터, 두 커밋 사본과 디렉터리를 확인한 뒤에만 읽기 결과를 내보낸다. 성공한 교체는 세 개의 쓰기와 세 번의 플러시를 완료한다. 손상된 사본을 재작성하는 정비 기능과 런타임 파일 생성·삭제는 후속 기능이다.
+
+## Provision and verify / 초기화와 검증
+
+Supply one regular host payload of 0–512 bytes per name. This creates a **new** raw image containing generation 1 for each file. The existing service opens it through its package-selected virtio block device. The independent gate creates its own new private images, boots a file service and an ordinary Rust caller, and saves per-boot device statistics and byte comparisons under the specified new output directory. [Provisioner](../verification/native-safety-volume/image_directory.py) · [Guest test runner](../verification/native-safety-volume/verify_directory.py)
+
+```sh
+python3 verification/native-safety-volume/image_directory.py "$NEW_IMAGE" \
+    --file config "$CONFIG_BYTES" --file calibration "$CALIBRATION_BYTES" --sectors 23
+flock "$JNOX_LAB_ROOT/run.lock" python3 verification/native-safety-volume/verify_directory.py \
+    "$NEW_OUT" --initial "$CONFIG_BYTES" --calibration "$CALIBRATION_BYTES" \
+    --replacement "$NEXT_CONFIG_BYTES" --seed 20261129 --count 2 --sectors 23
+```
+
+파일마다 0~512바이트 입력을 지정해 새 시험용 이미지에 세대 1을 준비한다. 위 게스트 시험은 별도 이미지에서 이웃 파일 읽기, 대상 교체, 중단과 재마운트를 확인한다. 디스크 안에서 쓰기 중단 뒤 어느 세대가 보이는지는 유효한 커밋 사본과 데이터로 판정한다.

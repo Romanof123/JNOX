@@ -1,0 +1,447 @@
+{
+  "source": "5dddd20b412c189ec342cbb52d9ad7766da43255",
+  "format": "JNXSAFE2 with three JNXSAFE1 regression boots",
+  "emulator": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "machine": "virt,gic-version=2, cortex-a72, 1 vCPU, TCG",
+  "slot_names": [
+    "calibration",
+    "spare",
+    "config"
+  ],
+  "seed_hex": "486d9aba",
+  "sector_count": 31,
+  "input_sha256": {
+    "initial.bin": "995fad4b6cdf18c363db232927158dcc1df7c5fd386ac5d2de00dc4619afa8b9",
+    "calibration.bin": "a959d1b7981afef8370ef312fbdba588575be198a2f1e98c6ba49ca68ee05bca",
+    "successor.bin": "e442a3677f3e8bc129ab0d4198a8c6e84859cf95bd1f268d16f4e2f830220b3a",
+    "provisioned.raw": "bf3713bc2ed14ecdfa67bb00f0a108f847d0c166358c983625e6a357615a1cce"
+  },
+  "caller_sha256": "b18d826176e8fd12cdb26d0eeff9eeeb2bc408a984e17dd98c888060d8ac4abe",
+  "broker_sha256": "fd5809064a52a8db4a252f900286b95f453438cc9269658adfc32881cc1a8412",
+  "instrumented_broker_sha256": "0bf5d0c4c6d9995eeec67c7e47fbfee121bda6255211a89c93c1baf9101363d4",
+  "device_fields": [
+    "writes",
+    "write_bytes",
+    "successful_flushes",
+    "failed_flushes"
+  ],
+  "cases": [
+    {
+      "case": "config-writer",
+      "path": "/safe/config",
+      "kernel_sha256": "b3db1b162199f4e3793d0c98004384f9c1f7284ff87b01b8baf9ee49b983f2ca",
+      "uart_sha256": "86944fd543c2ec255af926a3b562691dfd00448cdd0261d5aba30ff8de5a93f6",
+      "device": [
+        3,
+        1536,
+        3,
+        0
+      ],
+      "postimage_sha256": "c146f488743ef8c4d8ebe419704a12e7bc639b8e12c9f7100837134ff5194d93",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 2",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "config-reader",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "c146f488743ef8c4d8ebe419704a12e7bc639b8e12c9f7100837134ff5194d93",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "config-unchanged-calibration",
+      "path": "/safe/calibration",
+      "kernel_sha256": "818a10c162b4da6abdfd2a8d022a26cb7b90c07de1402804e6cc0f2fc212f197",
+      "uart_sha256": "07cf3e4e0a12dc33029d45093f2a0ff5f835d96a6b69c4ec1ed15e30e946053b",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "c146f488743ef8c4d8ebe419704a12e7bc639b8e12c9f7100837134ff5194d93",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 209",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "calibration-writer",
+      "path": "/safe/calibration",
+      "kernel_sha256": "fb627a99968870ddd1d83876d600ec23b2232f3b51910db35ba512a9813ef5fe",
+      "uart_sha256": "86944fd543c2ec255af926a3b562691dfd00448cdd0261d5aba30ff8de5a93f6",
+      "device": [
+        3,
+        1536,
+        3,
+        0
+      ],
+      "postimage_sha256": "77b7140c85d734fd4b7ce013c5c6a8442245025e8a44aca0895efbc6c06fcb9d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 2",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "calibration-reader",
+      "path": "/safe/calibration",
+      "kernel_sha256": "818a10c162b4da6abdfd2a8d022a26cb7b90c07de1402804e6cc0f2fc212f197",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "77b7140c85d734fd4b7ce013c5c6a8442245025e8a44aca0895efbc6c06fcb9d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "calibration-unchanged-config",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "3bffea400291db37f90c39fe7881d446243ab0c662c4ca307b18d34187507d50",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "77b7140c85d734fd4b7ce013c5c6a8442245025e8a44aca0895efbc6c06fcb9d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 61",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "cut-after-a",
+      "path": "/safe/config",
+      "kernel_sha256": "6e7361a548cf10187add117bfce0117a953e35ef711d7e7ceadcb9011f61b57b",
+      "uart_sha256": "a1a4768ed8e40479323323fe0497c2146e9b9d3ce0f8409f991552bf6ef7aa2d",
+      "device": [
+        2,
+        1024,
+        2,
+        0
+      ],
+      "postimage_sha256": "a99c5d099e4e93514c4e6e61763e1c7528d3aeff41d569a2617a503808262473",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE CUT COMMIT_A_FLUSHED"
+      ]
+    },
+    {
+      "case": "cut-reader",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "a99c5d099e4e93514c4e6e61763e1c7528d3aeff41d569a2617a503808262473",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "cut-neighbor",
+      "path": "/safe/calibration",
+      "kernel_sha256": "818a10c162b4da6abdfd2a8d022a26cb7b90c07de1402804e6cc0f2fc212f197",
+      "uart_sha256": "07cf3e4e0a12dc33029d45093f2a0ff5f835d96a6b69c4ec1ed15e30e946053b",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "a99c5d099e4e93514c4e6e61763e1c7528d3aeff41d569a2617a503808262473",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 209",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "cut-degraded-replace",
+      "path": "/safe/config",
+      "kernel_sha256": "cba86d792802fe92fd8baf8f5948fb2d4fd04eda05e0eef9e0bd50ef4a9c48a7",
+      "uart_sha256": "ef19581cbf6d74d3327f34a989ba3c14a1814599b1c6a4dfd8ae1d62571e8600",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "a99c5d099e4e93514c4e6e61763e1c7528d3aeff41d569a2617a503808262473",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -30",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "surviving-copy-a",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "1a0b016b82d206f8c77f819e3ae4625f01c9d1e6d613840382e4790c3ca896e0",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "degraded-replace-a",
+      "path": "/safe/config",
+      "kernel_sha256": "cba86d792802fe92fd8baf8f5948fb2d4fd04eda05e0eef9e0bd50ef4a9c48a7",
+      "uart_sha256": "ef19581cbf6d74d3327f34a989ba3c14a1814599b1c6a4dfd8ae1d62571e8600",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "1a0b016b82d206f8c77f819e3ae4625f01c9d1e6d613840382e4790c3ca896e0",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -30",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "surviving-copy-b",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "063595630b1c0e88296150512b615f7ee461200441d5e8f1ee1249c386710f5d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "degraded-replace-b",
+      "path": "/safe/config",
+      "kernel_sha256": "cba86d792802fe92fd8baf8f5948fb2d4fd04eda05e0eef9e0bd50ef4a9c48a7",
+      "uart_sha256": "ef19581cbf6d74d3327f34a989ba3c14a1814599b1c6a4dfd8ae1d62571e8600",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "063595630b1c0e88296150512b615f7ee461200441d5e8f1ee1249c386710f5d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -30",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "corrupt-selected-payload",
+      "path": "/safe/config",
+      "kernel_sha256": "9dac8a234cbe62bac0f753899444a96b7857025ea553e709989223b0cf58a4b0",
+      "uart_sha256": "9b8f16be3b0b20d59ba527596f36bab93a509a29c1e411895b1fd18ceb090d24",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "c5a7a0b54afd7226a9553387c4ba61fdb74f0510303931f9c5c686a44873faad",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "corrupt-selected-unchanged-neighbor",
+      "path": "/safe/calibration",
+      "kernel_sha256": "818a10c162b4da6abdfd2a8d022a26cb7b90c07de1402804e6cc0f2fc212f197",
+      "uart_sha256": "07cf3e4e0a12dc33029d45093f2a0ff5f835d96a6b69c4ec1ed15e30e946053b",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "c5a7a0b54afd7226a9553387c4ba61fdb74f0510303931f9c5c686a44873faad",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 209",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "reject-reversed-generations",
+      "path": "/safe/config",
+      "kernel_sha256": "9dac8a234cbe62bac0f753899444a96b7857025ea553e709989223b0cf58a4b0",
+      "uart_sha256": "9b8f16be3b0b20d59ba527596f36bab93a509a29c1e411895b1fd18ceb090d24",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "a53b5719e90f176d6aa49e1a0fa57291476cde298ac881b086fbd544f6c1b05d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE ERROR -74",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "reader-rights",
+      "path": "/safe/config",
+      "kernel_sha256": "c9ab7ca453a47a2b1ba6d1811f5db319653a8065e2c4266bd4b2972966c7ed0a",
+      "uart_sha256": "c3c2a2d8b26b7e94dee405c3c4bcbee2a515982482a4d0437e95adedd0e1316c",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "bf3713bc2ed14ecdfa67bb00f0a108f847d0c166358c983625e6a357615a1cce",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ERROR -13",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "v1-initial",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "3bffea400291db37f90c39fe7881d446243ab0c662c4ca307b18d34187507d50",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "2f6f7f5248577bb6545cb5f317d6f1cad23ec2bea3f4b42c5f281bd4e4c6416f",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 1 61",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "v1-writer",
+      "path": "/safe/config",
+      "kernel_sha256": "b3db1b162199f4e3793d0c98004384f9c1f7284ff87b01b8baf9ee49b983f2ca",
+      "uart_sha256": "86944fd543c2ec255af926a3b562691dfd00448cdd0261d5aba30ff8de5a93f6",
+      "device": [
+        2,
+        1024,
+        2,
+        0
+      ],
+      "postimage_sha256": "122f7ab8ff0e4c6c9412538c7eea466c8930f923863d2b878206414ee343fd6d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE ACK 2",
+        "SAFE COMPLETE 120"
+      ]
+    },
+    {
+      "case": "v1-reader",
+      "path": "/safe/config",
+      "kernel_sha256": "12e1e39bb1f6c0235e13c40871eb3a4cce16d68ebda1305345c96de4976a196c",
+      "uart_sha256": "a7ddd5afb5af41695e1b677a9d028f43529c8127f5a2e2207f7eb7923ae998e4",
+      "device": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "postimage_sha256": "122f7ab8ff0e4c6c9412538c7eea466c8930f923863d2b878206414ee343fd6d",
+      "whole_disk_bytes": 15872,
+      "observations": [
+        "SAFE RAW -13",
+        "SAFE NAME -2",
+        "SAFE READ 2 303",
+        "SAFE COMPLETE 120"
+      ]
+    }
+  ]
+}
