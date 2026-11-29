@@ -1,0 +1,11 @@
+[package]
+name = "jnox-native-media-fs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+jnox-media-fs = { path = "../media-fs-core" }
+jnox-native = { path = "../../sdk/native-aarch64/rust", features = ["block", "media-fs"] }
+
+[profile.release]
+panic = "abort"
