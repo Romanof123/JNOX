@@ -8,7 +8,8 @@ use crate::native_el0_mmu;
 #[path = "native_virtio_reset.rs"]
 mod reset_protocol;
 
-pub(super) const OWNER: usize = (env!("JNOX_NATIVE_BLOCK_READ_OWNER").as_bytes()[0] - b'0') as usize;
+pub(super) const OWNER: usize = (env!("JNOX_NATIVE_BLOCK_OWNER").as_bytes()[0] - b'0') as usize;
+const WRITABLE: bool = cfg!(jnox_native_block_write);
 const MMIO: usize = 0x0a00_0000;
 const QSIZE: usize = 8;
 const SECTOR: usize = 512;
@@ -16,6 +17,11 @@ const ACK_DRIVER: u32 = 3;
 const FEATURES_OK: u32 = 8;
 const READY: u32 = ACK_DRIVER | FEATURES_OK | 4;
 const READ_ONLY: u32 = 1 << 5;
+const FLUSH_FEATURE: u32 = 1 << 9;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+#[repr(u32)]
+enum Operation { Read = 0, Write = 1, Flush = 4 }
 
 #[derive(Copy, Clone)]
 #[repr(C)]
@@ -71,14 +77,20 @@ impl Transport {
         }
         Err(-5)
     }
-    fn configure(mut self) -> Result<u64, i32> {
+    fn configure(mut self) -> Result<(u64, bool), i32> {
         reset_protocol::reset(&mut self, || {})?;
         self.write(0x70, 1);
         self.write(0x70, ACK_DRIVER);
-        for (bank, feature, error) in [(0, READ_ONLY, -30), (1, 1, -19)] {
-            self.write(0x14, bank);
-            fence();
-            if self.read(0x10) & feature != feature { return Err(error); }
+        self.write(0x14, 0);
+        fence();
+        let offered = self.read(0x10);
+        let device_read_only = offered & READ_ONLY != 0;
+        if device_read_only == WRITABLE { return Err(-30); }
+        let selected = if WRITABLE { offered & FLUSH_FEATURE } else { READ_ONLY };
+        self.write(0x14, 1);
+        fence();
+        if self.read(0x10) & 1 == 0 { return Err(-19); }
+        for (bank, feature) in [(0, selected), (1, 1)] {
             self.write(0x24, bank);
             self.write(0x20, feature);
         }
@@ -107,7 +119,7 @@ impl Transport {
         if self.read(0x44) != 1 { return Err(-5); }
         self.write(0x70, READY);
         if self.read(0x70) != READY { return Err(-5); }
-        Ok(sectors)
+        Ok((sectors, selected & FLUSH_FEATURE != 0))
     }
 }
 
@@ -121,10 +133,11 @@ impl reset_protocol::ResetIo for Transport {
 }
 
 struct Driver {
-    device: Option<Transport>, error: Option<i32>, sectors: u64, started: Option<u64>,
+    device: Option<Transport>, error: Option<i32>, sectors: u64, flush: bool,
+    pending: Option<(Operation, u64)>,
     submitted: u16, taken: u16, last: Completion, status: u8,
 }
-static mut DRIVER: Driver = Driver { device: None, error: None, sectors: 0, started: None,
+static mut DRIVER: Driver = Driver { device: None, error: None, sectors: 0, flush: false, pending: None,
     submitted: 0, taken: 0, last: Completion { id: 0, length: 0 }, status: 0xff };
 
 impl Driver {
@@ -136,15 +149,23 @@ impl Driver {
         }
         let t = Transport::find()?;
         self.device = Some(t);
-        self.sectors = t.configure()?;
+        (self.sectors, self.flush) = t.configure()?;
         Ok(t)
     }
-    fn submit(&mut self, t: Transport, sector: u64) -> Result<i64, i32> {
+    fn submit(&mut self, t: Transport, kind: Operation, sector: u64, address: usize) -> Result<i64, i32> {
         if sector >= self.sectors { return Err(-34); }
-        if self.started.is_some() { return Err(-16); }
+        if self.pending.is_some() { return Err(-16); }
+        if kind == Operation::Flush && !self.flush { return Err(-95); }
         let q = &raw mut DMA;
         unsafe {
-            (&raw mut (*q).header).write_volatile(Request { operation: 0, reserved: 0, sector });
+            // Only the kernel owns the buffer before publication. A bad user
+            // span cannot publish a descriptor or modify a device-owned chain.
+            if kind == Operation::Write && !native_el0_mmu::copy_from_user(address, &mut (*q).data) {
+                return Err(-14);
+            }
+            (&raw mut (*q).desc[0].next).write_volatile(if kind == Operation::Flush { 2 } else { 1 });
+            (&raw mut (*q).desc[1].flags).write_volatile(if kind == Operation::Read { 3 } else { 1 });
+            (&raw mut (*q).header).write_volatile(Request { operation: kind as u32, reserved: 0, sector });
             (&raw mut (*q).status).write_volatile(0xff);
             (&raw mut (*q).available[self.submitted as usize % QSIZE]).write_volatile(0);
             fence();
@@ -152,14 +173,16 @@ impl Driver {
             (&raw mut (*q).avail_idx).write_volatile(self.submitted);
         }
         fence();
-        self.started = Some(super::counter());
+        self.pending = Some((kind, super::counter()));
         t.write(0x50, 0);
         Ok(0)
     }
-    fn reap(&mut self, t: Transport, address: usize, length: u64) -> Result<i64, i32> {
-        if length != SECTOR as u64 { return Err(-22); }
-        if !native_el0_mmu::user_range(address, SECTOR, true) { return Err(-14); }
-        let start = self.started.ok_or(-61)?;
+    fn reap(&mut self, t: Transport, destination: Option<usize>) -> Result<i64, i32> {
+        if let Some(address) = destination {
+            if !native_el0_mmu::user_range(address, SECTOR, true) { return Err(-14); }
+        }
+        let (kind, start) = self.pending.ok_or(-61)?;
+        if destination.is_some() != (kind == Operation::Read) { return Err(-22); }
         let q = &raw mut DMA;
         let completed = unsafe { (&raw const (*q).used_idx).read_volatile() };
         if completed == self.taken {
@@ -170,28 +193,49 @@ impl Driver {
         fence();
         let entry = unsafe { (&raw const (*q).used[self.taken as usize % QSIZE]).read_volatile() };
         let status = unsafe { (&raw const (*q).status).read_volatile() };
-        if entry.id != 0 || entry.length != SECTOR as u32 + 1 || status != 0 { return Err(-5); }
-        let data = unsafe { ptr::read_volatile(&raw const (*q).data) };
-        if !native_el0_mmu::copy_to_user(address, &data) { return Err(-14); }
+        let expected_length = if kind == Operation::Read { SECTOR as u32 + 1 } else { 1 };
+        if entry.id != 0 || !(1..=expected_length).contains(&entry.length) || status > 2
+            || (status == 0 && entry.length != expected_length) { return Err(-5); }
+        if let Some(address) = destination {
+            if status == 0 {
+                let data = unsafe { ptr::read_volatile(&raw const (*q).data) };
+                if !native_el0_mmu::copy_to_user(address, &data) { return Err(-14); }
+            }
+        }
         self.last = entry;
         self.status = status;
         self.taken = completed;
-        self.started = None;
+        self.pending = None;
         let isr = t.read(0x60) & 3;
         if isr != 0 { t.write(0x64, isr); }
-        Ok(SECTOR as i64)
+        if status != 0 {
+            // A reported failure cannot make the write or flush successful.
+            // Keep its real status available to the owner for diagnostics.
+            let error = if status == 2 { -95 } else { -5 };
+            self.error = Some(error);
+            return Err(error);
+        }
+        Ok(if kind == Operation::Flush { 0 } else { SECTOR as i64 })
+    }
+    fn metric(&self, field: u64) -> Result<i64, i32> {
+        Ok(match field {
+            0 => i64::from(self.submitted), 1 => i64::from(self.taken),
+            2 => i64::from(self.last.id), 3 => i64::from(self.last.length),
+            4 => i64::from(self.status), 5 => i64::from(self.flush), _ => return Err(-22),
+        })
     }
     fn operation(&mut self, op: u64, a: u64, b: u64) -> Result<i64, i32> {
+        if matches!(op, 4..=6) && !WRITABLE { return Err(-13); }
+        if op == 3 && b == 0 && self.error.is_some() && self.sectors != 0 { return self.metric(a); }
         let t = self.device()?;
         match (op, a, b) {
             (0, 0, 0) => Ok(self.sectors as i64),
-            (1, sector, 0) => self.submit(t, sector),
-            (2, addr, len) => self.reap(t, addr as usize, len),
-            (3, field, 0) => Ok(match field {
-                0 => i64::from(self.submitted), 1 => i64::from(self.taken),
-                2 => i64::from(self.last.id), 3 => i64::from(self.last.length),
-                4 => i64::from(self.status), _ => return Err(-22),
-            }),
+            (1, sector, 0) => self.submit(t, Operation::Read, sector, 0),
+            (2, addr, len) if len == SECTOR as u64 => self.reap(t, Some(addr as usize)),
+            (3, field, 0) => self.metric(field),
+            (4, sector, addr) => self.submit(t, Operation::Write, sector, addr as usize),
+            (5, 0, 0) => self.submit(t, Operation::Flush, 0, 0),
+            (6, 0, 0) => self.reap(t, None),
             _ => Err(-22),
         }
     }

@@ -578,13 +578,18 @@ fn main() {
     println!("cargo::rustc-check-cfg=cfg(jnox_native_display)");
     let display_service = selector("JNOX_NATIVE_DISPLAY_SERVICE");
     println!("cargo::rustc-check-cfg=cfg(jnox_native_block_read)");
-    if let Some(owner) = selector("JNOX_NATIVE_BLOCK_READ_OWNER") {
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_block_write)");
+    let block_read = selector("JNOX_NATIVE_BLOCK_READ_OWNER");
+    let block_write = selector("JNOX_NATIVE_BLOCK_WRITE_OWNER");
+    assert!(block_read.is_none() || block_write.is_none(), "select one block device owner");
+    if let Some(owner) = block_read.as_ref().or(block_write.as_ref()) {
         assert!(matches!(owner.as_str(), "0" | "1") && profile.as_deref() == Some("native")
             && board == "virt" && policy.as_deref() == Some("fifo") && peer_image.is_some()
             && peer2_image.is_none() && threads.is_none() && socket_service.is_none()
-            && display_service.is_none(), "block read requires one owner in a two-process headless virt FIFO package");
+            && display_service.is_none(), "block access requires one owner in a two-process headless virt FIFO package");
         println!("cargo::rustc-cfg=jnox_native_block_read");
-        println!("cargo::rustc-env=JNOX_NATIVE_BLOCK_READ_OWNER={owner}");
+        if block_write.is_some() { println!("cargo::rustc-cfg=jnox_native_block_write"); }
+        println!("cargo::rustc-env=JNOX_NATIVE_BLOCK_OWNER={owner}");
     }
     println!("cargo::rustc-check-cfg=cfg(jnox_native_pointer_tablet)");
     if let Some(value) = selector("JNOX_NATIVE_POINTER_TABLET") {

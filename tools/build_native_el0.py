@@ -638,8 +638,11 @@ def main():
                         help="select the socket broker; display broker 3 accepts the profile-specific callers on virt FIFO")
     parser.add_argument("--shared-fd", action="count", default=0,
                         help="allow the selected AF_UNIX broker to pass shared-memory descriptors")
-    parser.add_argument("--block-read-owner", type=int, choices=(0, 1), action=SinglePath,
+    block = parser.add_mutually_exclusive_group()
+    block.add_argument("--block-read-owner", type=int, choices=(0, 1), action=SinglePath,
                         help="grant a single two-process virt FIFO slot read-only virtio-blk access")
+    block.add_argument("--block-write-owner", type=int, choices=(0, 1), action=SinglePath,
+                       help="grant a single two-process virt FIFO slot writable virtio-blk access")
     parser.add_argument("--tmpfs", type=tmpfs_grant, action="append", default=[], metavar="SLOT:ro|rw",
                         help="grant this client access to the volatile /tmp service on the selected socket broker")
     parser.add_argument("--tmpfs-x11-dir", type=int, choices=range(5), action=SinglePath, metavar="SLOT",
@@ -746,10 +749,11 @@ def main():
         if args.tmpfs_x11_dir is not None and not re.search(r"\bjnox_tmpfs_x11_init$", broker_symbols, re.M):
             parser.error("--tmpfs-x11-dir requires a broker with X11 directory provisioning")
     validate_pipes(parser, args, policy, board)
-    if args.block_read_owner is not None and (board != "virt" or policy != "fifo" or
+    block_owner = args.block_write_owner if args.block_write_owner is not None else args.block_read_owner
+    if block_owner is not None and (board != "virt" or policy != "fifo" or
             not args.elf or len(args.peer_elf) != 1 or args.threads or args.display_service or
             args.socket_service or args.linux_source_driver):
-        parser.error("--block-read-owner requires two headless native virt FIFO ELFs")
+        parser.error("a block owner requires two headless native virt FIFO ELFs")
     if args.service_account is not None and (policy not in ("fifo", "rr") or args.threads or not (args.elf or args.source)):
         parser.error("--service-account requires packaged native FIFO/RR processes")
     if args.nodename is not None and (policy not in ("fifo", "rr") or args.threads or not args.elf or
@@ -926,10 +930,10 @@ def main():
         "cargo": output(["cargo", "--version"], ROOT / "kernel", env),
         "sdk_command": user_command, "kernel_command": kernel_command,
     }
-    if args.block_read_owner is not None:
-        env["JNOX_NATIVE_BLOCK_READ_OWNER"] = str(args.block_read_owner)
-        metadata["block_read"] = {"owner": args.block_read_owner, "sector_bytes": 512,
-                                  "max_outstanding": 1, "svc": 212}
+    if block_owner is not None:
+        mode = "block_write" if args.block_write_owner is not None else "block_read"
+        env[f"JNOX_NATIVE_{mode.upper()}_OWNER"] = str(block_owner)
+        metadata[mode] = {"owner": block_owner, "sector_bytes": 512, "max_outstanding": 1, "svc": 212}
     if args.linux_source_driver:
         driver_kind = "rtc" if args.linux_source_driver == "rtc" else "net"
         env[f"JNOX_NATIVE_LINUX_SOURCE_{driver_kind.upper()}"] = "1"
