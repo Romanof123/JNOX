@@ -12,6 +12,10 @@ Verify a real standard-formatted image of each type. Exercise root, nested and e
 
 ## Native app and guest trials / 앱과 게스트 시험
 
+The reference service accepts one or two FAT copies and a power-of-two cluster size of 1–64 sectors. A path may contain up to four components and 63 bytes including `/media/`. A request transfers up to 512 bytes. The FAT walker visits at most 4,096 clusters per chain. Write ownership checks cover up to 32 directories including the root and share the service's limit of 8,192 sector reads per request. A volume with no usable BIOS parameter block, or a partitioned whole disk whose volume starts past sector zero, requires a different profile.
+
+이 프로필은 512바이트 섹터와 FAT 사본 1~2개를 사용한다. 한 요청은 최대 512바이트이며, 한 체인은 최대 4,096개 클러스터까지 검사한다. 쓰기 전에 할당 소유권을 확인할 수 있는 범위는 루트 포함 디렉터리 32개, 요청당 섹터 읽기 8,192회다. BPB가 없는 초기 DOS 매체와 MBR/GPT 파티션 선택은 별도 범위다.
+
 Enable the `media-fs` feature of the Rust SDK. Place the example app in slot 0, the file service in slot 1 and grant IPC route `0:1`. Give slot 1 the block write grant for an update, or the block read grant for a read-only profile. The deadline is absolute monotonic time in nanoseconds. Both formats use the same path and SDK operations. [SDK](../sdk/native-aarch64/rust/src/media_fs.rs) · [Service](../services/media-fs/src/main.rs)
 
 ```rust
@@ -31,3 +35,9 @@ for fmt in fat12 fat16; do
     python3 verification/native-media/verify_writes.py "$run/write-$fmt" --format "$fmt"
 done
 ```
+
+## Verification record / 검증 기록
+
+The development campaign booted FAT12, FAT16 and the existing FAT32 profile six times each. An independent verifier booted FAT12 and FAT16 five times each with different fragmented files. The verifier compared the complete cold-read data and the full disk against the expected byte-level change, then checked each volume with external FAT tools. Both runs used AArch64 QEMU virt. Physical storage and power-loss recovery have separate acceptance in [#459](https://github.com/Romanof123/JNOX/issues/459).
+
+개발 시험은 FAT32 회귀를 포함해 18회 부팅했다. 별도의 검증자가 두 DOS 형식에서 총 10회 부팅해 보호된 파일의 쓰기 거부, 클러스터 체인의 순환, FAT 사본 불일치 및 재부팅 뒤 파일 내용을 확인했다. 앱이 지정한 영역만 바뀌었는지 디스크 전체를 대조했다. [Developer run / 개발 결과](../verification/native-media/evidence/dos-development/README.en-ko.md) · [Independent run / 독립 결과](../verification/native-media/evidence/dos-independent/README.en-ko.md)

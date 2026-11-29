@@ -1,0 +1,75 @@
+{
+  "revision": "e5056f6245e4b407b100d1126a8fe5da5976c297",
+  "profile": "QEMU virt GICv2 Cortex-A72 1 vCPU 128 MiB TCG virtio-blk",
+  "patch_sha256": "385894df3916b9712125adb4e7bbe5b3cf4e240ab73fd0842a1d8ebe70033f2a",
+  "formats": {
+    "fat12": {
+      "initial_sha256": "3143701e44df8ea03d183f4102098b9dcf05cbf675fe81dce2d960efcbcf6c36",
+      "file_sha256": "692691619958bc9229da3132446f3d2b29a99ec078d0326452fe52f9dcbf59a8",
+      "root_sha256": "617100f5f94179c8c4825bfdbc365aa07aa18b44b286f94e0da2debdea9bb2fc",
+      "write_lbas": [
+        372,
+        713
+      ],
+      "final_sha256": "d50124e254dacd85a6c5ce2ac692f94698e54c1b47ed78cd9d6f04f035ecff37",
+      "cold_file_sha256": "a55afc8af433db379bf3cc8e5ede467cbe573ba039c11ec01eee6cb605c9edf9",
+      "writer": {
+        "rd_operations": 221,
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 1,
+        "failed_rd_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "writer_records": [
+        "MEDIA RAW -13",
+        "MEDIA WRITE MISSING -2",
+        "MEDIA WRITE GROW -27",
+        "MEDIA WRITE PROTECTED -13",
+        "MEDIA WRITE 509 43",
+        "MEDIA WRITE READBACK 509 f943048994180026539a85e9aed0ad198e366ac61468ff16bc381c88899523fbcd80889722277720884456",
+        "MEDIA COMPLETE 120"
+      ],
+      "readonly_unchanged": true,
+      "mirror_rejected": true,
+      "cycle_rejected": true,
+      "fsck_exit": 0,
+      "external_files": 3
+    },
+    "fat16": {
+      "initial_sha256": "fbdd350831ae841b67a7bc21240f41ada3f0c128115242402e5c18b201e3e4d2",
+      "file_sha256": "dd22be2173905f60a6fb8c5292b3e79975c78d93df27d8d8301b83390825a142",
+      "root_sha256": "15f922ea077b075ed8964aa649e80a7b6f12bd567043e0359a81658e66c4a87f",
+      "write_lbas": [
+        500,
+        841
+      ],
+      "final_sha256": "4d5c78998fd11dae12dcf8a7abb1dbb5fb016ea6f14b9476c70e0dec51f32b3b",
+      "cold_file_sha256": "37922f149766cbaffd29d84cf39294b4db58b79ee460642c9bd84c632d6924bd",
+      "writer": {
+        "rd_operations": 201,
+        "wr_operations": 2,
+        "wr_bytes": 1024,
+        "flush_operations": 1,
+        "failed_rd_operations": 0,
+        "failed_wr_operations": 0,
+        "failed_flush_operations": 0
+      },
+      "writer_records": [
+        "MEDIA RAW -13",
+        "MEDIA WRITE MISSING -2",
+        "MEDIA WRITE GROW -27",
+        "MEDIA WRITE PROTECTED -13",
+        "MEDIA WRITE 509 43",
+        "MEDIA WRITE READBACK 509 f943048994180026539a85e9aed0ad198e366ac61468ff16bc381c88899523fbcd80889722277720884456",
+        "MEDIA COMPLETE 120"
+      ],
+      "readonly_unchanged": true,
+      "mirror_rejected": true,
+      "cycle_rejected": true,
+      "fsck_exit": 0,
+      "external_files": 3
+    }
+  }
+}
