@@ -111,6 +111,7 @@ def replay(case, raw):
         if "observed" in row:
             require(int(row["observed"]) >= tick, "observation predates nominal event")
         if row.get("source") in ("irq_user", "irq_idle"):
+            require("observed" in row, "missing IRQ handler counter sample")
             require(row.get("irq") == "30", "unexpected interrupt")
         e = dict(row, kind=kind, key=key, tick=tick, index=len(events))
         groups[key].append(e)
@@ -182,7 +183,8 @@ def replay(case, raw):
         following = [x for x in events[i+1:] if x["kind"] in ("START", "COMPLETE", "EXIT", "FAULT", "WATCHDOG")]
         if (len(following) >= 2 and following[0]["kind"] == "START"
                 and following[0]["key"] == following[1]["key"] == e["key"]
-                and following[1]["kind"] in ("COMPLETE", "EXIT") and following[1].get("source") == "svc"):
+                and following[1]["kind"] in ("COMPLETE", "EXIT") and following[1].get("source") == "svc"
+                and int(e["observed"]) <= following[0]["tick"] <= following[1]["tick"]):
             witness = dict(lower=lower, higher=e["key"], irq=30, release_tick=e["tick"],
                            observed_tick=int(e["observed"]), start_tick=following[0]["tick"],
                            svc_tick=following[1]["tick"])

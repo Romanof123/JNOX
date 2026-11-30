@@ -10,6 +10,8 @@ J-NOX는 **Just-enough Nucleus, Open eXtensions**의 약자입니다. 신뢰 커
 
 ## Arm64(AArch64) QEMU 실행 결과
 
+- **ZCU102 태스크 감시.** Rust 커널이 보드의 Cadence UART와 타이머 인터럽트로 C·Rust 앱을 실행했습니다. 한 태스크가 두 번째 완료 신호를 누락하자 85 ms 감시기가 해당 태스크를 중단했고, 같은 앱의 다른 태스크와 Rust 앱은 계속 실행됐습니다. [보드 소스와 시험 원본](verification/zcu102/evidence/README.md)
+
 - **`main`의 네이티브 C 셸.** QEMU `virt` 단일 코어에서 FIFO 스케줄링으로 `cat sample.txt | wc -l`을 실행했습니다. 줄바꿈 문자가 두 개인 입력을 별도 실행 파일인 `cat`과 `wc`가 처리했고, `wc`는 숫자 `2`와 줄바꿈을 출력했습니다. 셸과 두 프로그램의 종료 상태는 모두 0이었습니다. [셸 독립 검증](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
 - **`main`에서 실행한 Linux C 드라이버.** J-NOX 네이티브 서비스가 Linux `virtio_net.c`의 원본 송신 완료 콜백을 실행했습니다. 독립 검증에서는 QEMU 부팅 두 번에 걸쳐 부팅당 콜백 진입 80회와 게스트 응답 80건을 대조했습니다. [드라이버 검증](https://github.com/Romanof123/JNOX/blob/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq/README.md)
 - **초안 PR #505의 Alpine Linux 게스트.** 별도 실험에서는 QEMU로 에뮬레이션한 Cortex-A72 코어 하나에서 J-NOX가 EL2 호스트로 동작했고, Alpine Linux 게스트가 BusyBox PID 1까지 부팅됐습니다. 독립 검증에서 두 번 부팅해 매번 새로 준 입력에 대한 응답을 확인했습니다. [초안 PR #505](https://github.com/Romanof123/JNOX/pull/505) · [게스트 독립 검증](https://github.com/Romanof123/JNOX/blob/8242428779fe9c9cebaea41c239b13e6cba2ab94/verification/linux-host-entry/evidence/userspace-independent/README.md)
