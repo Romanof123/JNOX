@@ -1,0 +1,334 @@
+{
+  "issue": 516,
+  "causal_edges": 1020,
+  "identical_loadable_segments": [
+    [
+      5,
+      1075838976,
+      1075838976,
+      1437,
+      1437,
+      65536,
+      "45d194fa8dc1144543d48123d6073bb3b0ebbf2e3de24aa154bf2e8164391a2b"
+    ],
+    [
+      6,
+      1075840448,
+      1075840448,
+      0,
+      10816,
+      65536,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "boots": [
+    {
+      "team": "development",
+      "profile": "count0-single",
+      "elf_sha256": "79ddf795b68f8c4343f3fe51031fe5b9d95444f678c8e300423716b8636462c9",
+      "uart_sha256": "952dfa82477b3520bb558f970ac7a66ee2ceda3c6f54b19f1dbcbca37c6b243e",
+      "cpus": [
+        {
+          "mpidr": 2147483648,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075847168,
+          "active_sp": 1075847136,
+          "sctlr": 12912696
+        },
+        {
+          "mpidr": 2147483649,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075851264,
+          "active_sp": 1075851264,
+          "sctlr": 12912696
+        }
+      ],
+      "psci_conduit": "HVC",
+      "pairs": {
+        "A0_B1": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_C0": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "C0_D1": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "D1_next_A0": {
+          "samples": 63,
+          "min_ticks": 1,
+          "max_ticks": 2,
+          "strict": 63,
+          "ties": 0,
+          "reversals": 0
+        },
+        "A0_C0": {
+          "samples": 64,
+          "min_ticks": 2,
+          "max_ticks": 2,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_D1": {
+          "samples": 64,
+          "min_ticks": 2,
+          "max_ticks": 2,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        }
+      },
+      "ordered": true,
+      "progress": true
+    },
+    {
+      "team": "development",
+      "profile": "default-multi",
+      "elf_sha256": "79ddf795b68f8c4343f3fe51031fe5b9d95444f678c8e300423716b8636462c9",
+      "uart_sha256": "2e0b79301f5074ff83b5e0eb838b2f3baaa999244cc03d698a1943c4cf0deab3",
+      "cpus": [
+        {
+          "mpidr": 2147483648,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075847168,
+          "active_sp": 1075847136,
+          "sctlr": 12912696
+        },
+        {
+          "mpidr": 2147483649,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075851264,
+          "active_sp": 1075851264,
+          "sctlr": 12912696
+        }
+      ],
+      "psci_conduit": "HVC",
+      "pairs": {
+        "A0_B1": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 1697,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_C0": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 1031,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "C0_D1": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 783,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "D1_next_A0": {
+          "samples": 63,
+          "min_ticks": 73,
+          "max_ticks": 931,
+          "strict": 63,
+          "ties": 0,
+          "reversals": 0
+        },
+        "A0_C0": {
+          "samples": 64,
+          "min_ticks": 146,
+          "max_ticks": 2728,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_D1": {
+          "samples": 64,
+          "min_ticks": 147,
+          "max_ticks": 1814,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        }
+      },
+      "ordered": true,
+      "progress": true
+    },
+    {
+      "team": "independent",
+      "profile": "count0-single",
+      "elf_sha256": "21888d48bc1684ff6c981c7468aee2d0067b0174c4e40a531781ed3b70369039",
+      "uart_sha256": "952dfa82477b3520bb558f970ac7a66ee2ceda3c6f54b19f1dbcbca37c6b243e",
+      "cpus": [
+        {
+          "mpidr": 2147483648,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075847168,
+          "active_sp": 1075847136,
+          "sctlr": 12912696
+        },
+        {
+          "mpidr": 2147483649,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075851264,
+          "active_sp": 1075851264,
+          "sctlr": 12912696
+        }
+      ],
+      "psci_conduit": "HVC",
+      "pairs": {
+        "A0_B1": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_C0": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "C0_D1": {
+          "samples": 64,
+          "min_ticks": 1,
+          "max_ticks": 1,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "D1_next_A0": {
+          "samples": 63,
+          "min_ticks": 1,
+          "max_ticks": 2,
+          "strict": 63,
+          "ties": 0,
+          "reversals": 0
+        },
+        "A0_C0": {
+          "samples": 64,
+          "min_ticks": 2,
+          "max_ticks": 2,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_D1": {
+          "samples": 64,
+          "min_ticks": 2,
+          "max_ticks": 2,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        }
+      },
+      "ordered": true,
+      "progress": true
+    },
+    {
+      "team": "independent",
+      "profile": "default-multi",
+      "elf_sha256": "21888d48bc1684ff6c981c7468aee2d0067b0174c4e40a531781ed3b70369039",
+      "uart_sha256": "47f8db1782c2bfe1b21c2bcae626a150da17174c02b5f3ec3847eac20bebe322",
+      "cpus": [
+        {
+          "mpidr": 2147483648,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075847168,
+          "active_sp": 1075847136,
+          "sctlr": 12912696
+        },
+        {
+          "mpidr": 2147483649,
+          "hz": 62500000,
+          "el": 1,
+          "entry_sp": 1075851264,
+          "active_sp": 1075851264,
+          "sctlr": 12912696
+        }
+      ],
+      "psci_conduit": "HVC",
+      "pairs": {
+        "A0_B1": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 2271,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_C0": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 1439,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "C0_D1": {
+          "samples": 64,
+          "min_ticks": 73,
+          "max_ticks": 1150,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "D1_next_A0": {
+          "samples": 63,
+          "min_ticks": 73,
+          "max_ticks": 1229,
+          "strict": 63,
+          "ties": 0,
+          "reversals": 0
+        },
+        "A0_C0": {
+          "samples": 64,
+          "min_ticks": 147,
+          "max_ticks": 3710,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        },
+        "B1_D1": {
+          "samples": 64,
+          "min_ticks": 147,
+          "max_ticks": 2589,
+          "strict": 64,
+          "ties": 0,
+          "reversals": 0
+        }
+      },
+      "ordered": true,
+      "progress": true
+    }
+  ]
+}
