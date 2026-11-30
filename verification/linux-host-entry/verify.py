@@ -66,7 +66,11 @@ def capture_entry(gdb, qmp, host, files, scratch):
     require(hcr & 1 and root == host_symbols["HV_STAGE2_ROOT"], "active stage-2 root mismatch")
     require(r.reg("ELR_EL2") == ENTRY and r.reg("SPSR_EL2") & 15 == 5, "EL2 return state mismatch")
     r.stop(ENTRY, 5)
-    regs = {name: r.reg(name) for name in ("PC", "CPSR", "X0", "X1", "X2", "X3", "SCTLR_EL1")}
+    regs = {name: r.reg(name) for name in ("PC", "CPSR", "X0", "X1", "X2", "X3")}
+    # QEMU versions expose the non-secure bank under different GDB XML names.
+    sctlr = next((key for key in ("SCTLR_EL1", "SCTLR", "SCTLR_NS") if key in r.regs), None)
+    require(sctlr is not None, f"missing EL1 SCTLR in QEMU XML: {[k for k in r.regs if 'SCTLR' in k]}")
+    regs["SCTLR_EL1"] = r.reg(sctlr)
     require([regs[name] for name in ("X0", "X1", "X2", "X3")] == [FDT, 0, 0, 0], "Linux boot registers")
     require(regs["CPSR"] & 0x3cf == 0x3c5 and regs["SCTLR_EL1"] & 1 == 0, "Linux EL1 entry state")
     require(not request(qmp, "query-status")["running"], "QEMU did not stop at the first Linux instruction")
