@@ -1,0 +1,16 @@
+[package]
+name = "jnox-monitor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "jnox-monitor"
+path = "src/main.rs"
+test = false
+bench = false
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+opt-level = "s"
