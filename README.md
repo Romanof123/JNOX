@@ -2,11 +2,19 @@
 
 English · [한국어](README.ko.md)
 
-[Developer guide](docs/developer-guide.en.md) · [Filesystem roadmap](docs/filesystem-plan.en.md)
+[Developer guide](docs/developer-guide.en.md) · [Filesystem roadmap](docs/filesystem-plan.en.md) · [Source index (llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
 
-J-NOX is developing a full-featured real-time operating system in Rust for embedded systems with functional safety requirements. Its priorities are predictable timing, isolation, multithreading, applications and device drivers.
+J-NOX (JNOX, 제이녹스) is developing a full-featured real-time operating system (RTOS) in Rust for embedded systems with functional safety requirements. Its priorities are predictable timing, isolation, multithreading, applications and device drivers.
 
 The name stands for **Just-enough Nucleus, Open eXtensions**. J-NOX keeps the trusted kernel small. Device support follows two paths: native Rust drivers and selected upstream Linux C drivers built for J-NOX.
+
+## Arm64 (AArch64) QEMU results
+
+- **Native C shell on `main`.** On one QEMU `virt` CPU with FIFO scheduling, `cat sample.txt | wc -l` ran two native executables. The sample contained two newline characters, and `wc` printed `2` followed by a newline. The shell, `cat` and `wc` each exited with status 0. [Independent shell verification](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
+- **Selected Linux C drivers on `main`.** A native J-NOX service ran the original Linux `virtio_net.c` transmit-completion callback. An independent verifier matched 80 callback entries to 80 replies from the guest in each of two QEMU boots. [Driver verification](https://github.com/Romanof123/JNOX/blob/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq/README.md)
+- **Alpine Linux guest in draft PR #505.** In a separate experiment on one emulated Cortex-A72, J-NOX ran at EL2 and booted an Alpine Linux guest to BusyBox PID 1. Two independently observed boots returned the expected challenge responses. [Draft PR #505](https://github.com/Romanof123/JNOX/pull/505) · [Guest verification](https://github.com/Romanof123/JNOX/blob/8242428779fe9c9cebaea41c239b13e6cba2ab94/verification/linux-host-entry/evidence/userspace-independent/README.md)
+
+The automotive project targets ISO 26262 ASIL D safety goals for a specific product configuration. Product certification and physical-board validation remain open. [Product plan](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/product-plan.en.md)
 
 ## System architecture
 
