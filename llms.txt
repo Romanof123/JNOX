@@ -1,0 +1,10 @@
+# J-NOX (JNOX, 제이녹스)
+
+- [Developer guide — build native C and Rust apps on Arm64 (AArch64) QEMU](https://github.com/Romanof123/JNOX/blob/main/docs/developer-guide.en.md)
+- [한국어 개발 가이드 — Arm64 QEMU에서 네이티브 C·Rust 앱 실행](https://github.com/Romanof123/JNOX/blob/main/docs/developer-guide.ko.md)
+- [Native C shell on main — ordinary FIFO pipeline output and exit statuses](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
+- [Selected Linux C drivers on main — original virtio-net callback in a native J-NOX service](https://github.com/Romanof123/JNOX/blob/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq/README.md)
+- [Alpine Linux guest experiment — draft PR #505](https://github.com/Romanof123/JNOX/pull/505)
+- [Alpine Linux guest experiment — independent BusyBox PID 1 verification](https://github.com/Romanof123/JNOX/blob/8242428779fe9c9cebaea41c239b13e6cba2ab94/verification/linux-host-entry/evidence/userspace-independent/README.md)
+- [Automotive product plan — scope of the ISO 26262 ASIL D safety goal](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/product-plan.en.md)
+- [한국어 제품 기획 — ISO 26262 ASIL D 안전 목표의 적용 범위](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/product-plan.md)
