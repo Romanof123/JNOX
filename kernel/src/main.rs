@@ -235,6 +235,13 @@ mod pi4_migration_log;
 
 static mut BSS_PROBE: u64 = 0;
 
+#[cfg(jnox_zcu102)]
+mod zcu102;
+#[cfg(jnox_zcu102)]
+use zcu102::{uart_init, uart_write};
+#[cfg(all(jnox_zcu102, jnox_task_policy))]
+use zcu102::UART0;
+
 #[cfg(jnox_tee_probe)]
 mod tee_probe;
 
@@ -252,7 +259,9 @@ extern "C" fn kernel_main() -> ! {
     uart_init();
     #[cfg(jnox_pi4)]
     uart_write(b"JNOX PI4 BOOT\nJNOX PI4 READY\n");
-    #[cfg(not(any(jnox_pi4, jnox_tee_probe)))]
+    #[cfg(jnox_zcu102)]
+    uart_write(b"JNOX ZCU102 BOOT\nJNOX ZCU102 READY\n");
+    #[cfg(not(any(jnox_pi4, jnox_zcu102, jnox_tee_probe)))]
     uart_write(b"JNOX M1 BOOT\nJNOX M1 READY\n");
     #[cfg(jnox_tee_probe)]
     {
@@ -363,7 +372,7 @@ fn run_bench() -> ! {
 }
 
 // The fixed QEMU virt bench maps PL011 UART0 here. Its input clock is 24 MHz.
-#[cfg(not(jnox_pi4))]
+#[cfg(not(any(jnox_pi4, jnox_zcu102)))]
 const UART0: usize = 0x0900_0000;
 #[cfg(jnox_pi4)]
 const UART0: usize = 0xfe20_1000;
@@ -383,6 +392,7 @@ fn pi4_uart_pins() {
     }
 }
 
+#[cfg(not(jnox_zcu102))]
 fn uart_init() {
     #[cfg(jnox_pi4)]
     {
@@ -412,6 +422,7 @@ fn uart_init() {
     }
 }
 
+#[cfg(not(jnox_zcu102))]
 fn uart_write(bytes: &[u8]) {
     const TX_FIFO_FULL: u32 = 1 << 5;
     for &byte in bytes {

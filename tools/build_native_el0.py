@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package up to four native AArch64 applications for virt or Raspberry Pi 4."""
+"""Package native AArch64 applications for a selected board and runtime."""
 import argparse
 import hashlib
 import json
@@ -399,9 +399,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_kernel_profile(parser)
     parser.add_argument("--out", required=True, type=Path, action=SinglePath, help="new package directory")
-    parser.add_argument("--board", choices=["virt", "pi4"], action=SinglePath)
+    parser.add_argument("--board", choices=["virt", "pi4", "zcu102"], action=SinglePath)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--task-policy", type=Path, action=SinglePath, help="package a declarative virt task policy")
+    group.add_argument("--task-policy", type=Path, action=SinglePath, help="package a declarative task policy for virt or ZCU102")
     group.add_argument("--source", type=Path, action=SinglePath, help="C application to compile with the native SDK")
     group.add_argument("--elf", type=Path, action=SinglePath, help="already linked native AArch64 application")
     parser.add_argument("--peer-elf", type=Path, action="append", default=[],
@@ -492,13 +492,17 @@ def main():
         conflicts = [action.option_strings[0] for action in parser._actions
                      if action.dest not in allowed and hasattr(args, action.dest)
                      and getattr(args, action.dest) != action.default]
-        if conflicts or args.board == "pi4":
-            parser.error("--task-policy requires virt and excludes legacy options " + ", ".join(conflicts))
+        if args.board == "pi4":
+            parser.error("--task-policy supports virt and zcu102")
+        if conflicts:
+            parser.error("--task-policy excludes legacy options " + ", ".join(conflicts))
         from build_task_policy import package
         try:
             return package(args, ROOT)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             parser.error(str(exc))
+    if args.board == "zcu102":
+        parser.error("zcu102 requires --task-policy")
     if len(args.pubsub_service) > 1:
         parser.error("--pubsub-service may appear only once")
     if (args.pubsub_publish or args.pubsub_subscribe) and not args.pubsub_service:

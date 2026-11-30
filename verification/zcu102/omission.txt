@@ -1,0 +1,6 @@
+version 1
+app pair omission.elf
+app heartbeat heartbeat.elf
+task pair omit omit_entry 40 100 20 85
+task pair sibling sibling_entry 25 200 24 off
+task heartbeat beat beat_entry 100 230 95 off

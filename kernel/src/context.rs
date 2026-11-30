@@ -3,10 +3,12 @@ use core::{arch::asm, ptr};
 
 pub(super) const STACK_BYTES: usize = 16 * 1024;
 pub(super) const TIMER_IRQ: u32 = 30; // Nonsecure EL1 physical timer PPI
-#[cfg(not(jnox_pi4))]
+#[cfg(not(any(jnox_pi4, jnox_zcu102)))]
 pub(super) const GICD: usize = 0x0800_0000;
-#[cfg(not(jnox_pi4))]
+#[cfg(not(any(jnox_pi4, jnox_zcu102)))]
 pub(super) const GICC: usize = 0x0801_0000;
+#[cfg(jnox_zcu102)]
+pub(super) use crate::zcu102::{GICC, GICD};
 
 // BCM2711 low-peripheral mode (Raspberry Pi armstubs/armstub8.S).
 #[cfg(jnox_pi4)]

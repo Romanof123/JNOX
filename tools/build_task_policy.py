@@ -1,4 +1,4 @@
-"""Build a virt kernel and atomically publish its embedded task policy."""
+"""Build a native kernel and atomically publish its embedded task policy."""
 import hashlib
 import json
 import os
@@ -29,7 +29,7 @@ def kernel_loads(path):
             continue
         if (va != pa or not 0x40200000 <= pa < pa + memsz <= 0x48000000
                 or filesz > memsz or pos + filesz > len(image)):
-            raise ValueError("kernel PT_LOAD exceeds virt RAM or file bounds")
+            raise ValueError("kernel PT_LOAD exceeds the policy RAM window or file bounds")
         loads.append(dict(address=pa, file_bytes=filesz, memory_bytes=memsz))
     if not loads:
         raise ValueError("kernel has no PT_LOAD")
@@ -37,6 +37,7 @@ def kernel_loads(path):
 
 
 def package(args, root):
+    board = args.board or "virt"
     out = args.out.resolve()
     if out.exists():
         raise ValueError(f"output already exists: {out}")
@@ -53,7 +54,9 @@ def package(args, root):
         policy.write_bytes(binary)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("JNOX_", "CARGO_FEATURE_"))
                and k not in ("CARGO_BUILD_TARGET", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS")}
-        env.update(JNOX_BOARD="virt", JNOX_ARCH="aarch64", JNOX_PROFILE="task-policy",
+        if board == "zcu102":
+            env["RUSTFLAGS"] = "-C target-cpu=cortex-a53"
+        env.update(JNOX_BOARD=board, JNOX_ARCH="aarch64", JNOX_PROFILE="task-policy",
                    JNOX_TASK_POLICY_BIN=str(policy), JNOX_TASK_POLICY_SHA256=digest,
                    CARGO_TARGET_DIR=str(work / "target"))
         kernel = root / "kernel"
@@ -68,7 +71,7 @@ def package(args, root):
         def version(*cmd):
             return subprocess.check_output(cmd, cwd=kernel, env=env, text=True, timeout=20).strip()
         manifest = dict(metadata)
-        manifest.update(format=1, profile="task-policy", board="virt", policy_bin="policy.bin",
+        manifest.update(format=1, profile="task-policy", board=board, policy_bin="policy.bin",
                         policy_sha256=digest, kernel_elf="kernel.elf",
                         kernel_elf_sha256=hashlib.sha256(elf.read_bytes()).hexdigest(),
                         kernel_loads=kernel_loads(elf), kernel_command=command,
@@ -78,6 +81,8 @@ def package(args, root):
                         commit=version("git", "rev-parse", "HEAD"),
                         tracked_changes=version("git", "status", "--porcelain", "--untracked-files=no"),
                         package_argv=sys.argv[:])
+        if board == "zcu102":
+            manifest["kernel_build"]["target_cpu"] = "cortex-a53"
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         stage.rename(out)
     print(f"kernel {manifest['kernel_elf_sha256']}  {out / 'kernel.elf'}")

@@ -188,6 +188,7 @@ fn main() {
     println!(r#"cargo::rustc-check-cfg=cfg(jnox_app, values("fixed-fifo", "fixed-rr", "fixed-empty", "fixed-delayed", "fixed-ties", "fixed-late", "coop-events", "coop-single", "coop-bounded", "batch-sjf", "batch-srtf", "batch-hrrn"))"#);
     println!("cargo::rerun-if-env-changed=JNOX_BOARD");
     println!("cargo::rustc-check-cfg=cfg(jnox_pi4)");
+    println!("cargo::rustc-check-cfg=cfg(jnox_zcu102)");
     // A single selected backend owns the vector table. Cargo sets these
     // variables for enabled features and rebuilds the script for a new set.
     let legacy_bench = [
@@ -671,7 +672,7 @@ fn main() {
         && matches!(policy.as_deref(), Some("fifo" | "rr"));
     match profile.as_deref() {
         Some("task-policy") => {
-            assert!(board == "virt", "task-policy requires virt");
+            assert!(matches!(board.as_str(), "virt" | "zcu102"), "task-policy requires virt or zcu102");
             for (key, _) in env::vars_os() {
                 let key = key.to_string_lossy();
                 assert!(!key.starts_with("CARGO_FEATURE_") && (!key.starts_with("JNOX_")
@@ -864,6 +865,14 @@ fn main() {
     }
     let script = match board.as_str() {
         "virt" => "link.ld",
+        "zcu102" => {
+            assert!(bench == "boot" && matches!(profile.as_deref(), None | Some("task-policy")),
+                "zcu102 supports serial boot and task-policy");
+            assert!(!env::vars_os().any(|(key, _)| key.to_string_lossy().starts_with("CARGO_FEATURE_")),
+                "zcu102 requires no benchmark features");
+            println!("cargo::rustc-cfg=jnox_zcu102");
+            "link.ld"
+        }
         "pi4" => {
             // EDF and FIFO also select the scheduler backend. Check the Cargo
             // feature set itself to keep the Pi profile strictly fixed-priority.
@@ -879,7 +888,7 @@ fn main() {
             println!("cargo::rustc-cfg=jnox_pi4");
             if pi4_native_fixed { "pi4-native.ld" } else { "pi4.ld" }
         }
-        _ => panic!("unknown JNOX_BOARD {board:?}; expected virt or pi4"),
+        _ => panic!("unknown JNOX_BOARD {board:?}; expected virt, pi4 or zcu102"),
     };
     println!("cargo::rerun-if-changed={script}");
     println!(
