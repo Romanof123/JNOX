@@ -2,7 +2,7 @@
 
 [English](README.md) · 한국어
 
-[개발 가이드](docs/developer-guide.ko.md) · [파일시스템 계획](docs/filesystem-plan.md) · [근거 문서 목록(llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
+[개발 가이드](docs/developer-guide.ko.md) · [QEMU에서 Rust 보안 모니터와 TEE 부팅하기](verification/tee-smc/README.md) · [파일시스템 계획](docs/filesystem-plan.md) · [근거 문서 목록(llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
 
 J-NOX(JNOX, 제이녹스)는 기능안전 요구사항이 있는 임베디드 시스템을 위해 Rust로 개발하는 실시간 운영체제(RTOS)입니다. 예측 가능한 실행 시간과 격리, 멀티스레딩, 응용 프로그램과 장치 드라이버 지원을 우선합니다.
 

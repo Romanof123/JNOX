@@ -235,6 +235,9 @@ mod pi4_migration_log;
 
 static mut BSS_PROBE: u64 = 0;
 
+#[cfg(jnox_tee_probe)]
+mod tee_probe;
+
 #[cfg(target_arch = "aarch64")]
 #[path = "../../arch/aarch64/mod.rs"]
 mod arch;
@@ -249,8 +252,14 @@ extern "C" fn kernel_main() -> ! {
     uart_init();
     #[cfg(jnox_pi4)]
     uart_write(b"JNOX PI4 BOOT\nJNOX PI4 READY\n");
-    #[cfg(not(jnox_pi4))]
+    #[cfg(not(any(jnox_pi4, jnox_tee_probe)))]
     uart_write(b"JNOX M1 BOOT\nJNOX M1 READY\n");
+    #[cfg(jnox_tee_probe)]
+    {
+        uart_write(b"JNOX M1 BOOT\n");
+        tee_probe::boot();
+        uart_write(b"JNOX M1 READY\n");
+    }
     #[cfg(jnox_native_el0)]
     native_el0::run();
     #[cfg(jnox_pi4_smp)]

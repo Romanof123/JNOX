@@ -1,0 +1,16 @@
+[
+  {
+    "case": "absent-tee",
+    "flash_sha256": "202164bd42f2574da4be39d89ac0c45b277b872e3333142451883306c3e5bf35",
+    "rejection_pc": "0x214",
+    "fault_pc": "0x1e00",
+    "current_el": 3
+  },
+  {
+    "case": "absent-kernel",
+    "flash_sha256": "5298e41c955d0006af360518ff7975fda501f86d8db934ef2792640b94fd982b",
+    "rejection_pc": "0x214",
+    "fault_pc": "0x1e00",
+    "current_el": 3
+  }
+]

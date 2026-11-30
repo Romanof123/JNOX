@@ -1,5 +1,8 @@
 use core::arch::global_asm;
 
+#[cfg(jnox_tee_probe)]
+pub(crate) mod tee;
+
 #[cfg(all(jnox_pi4, jnox_native_el0))]
 global_asm!(include_str!("pi4_native_shim.S"));
 

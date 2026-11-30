@@ -1,0 +1,41 @@
+{
+  "mode": "default",
+  "wall_timeout_seconds": 120,
+  "verdict": "PASS",
+  "inputs": {
+    "kernel": {
+      "name": "default.elf",
+      "sha256": "f57dfeb13d35a12f52a299192a3603a64078d5c5a76031eb4f6e56b87588e44a"
+    }
+  },
+  "python": "3.10.12",
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "argv": [
+    "qemu-system-aarch64",
+    "-M",
+    "virt-6.2,secure=off,virtualization=off,gic-version=2",
+    "-cpu",
+    "cortex-a72",
+    "-smp",
+    "1",
+    "-m",
+    "128M",
+    "-accel",
+    "tcg",
+    "-nodefaults",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "file:runs/default-01/serial.log",
+    "-kernel",
+    "images-02/default.elf"
+  ],
+  "uart": [
+    "JNOX M1 BOOT",
+    "JNOX M1 READY"
+  ]
+}
