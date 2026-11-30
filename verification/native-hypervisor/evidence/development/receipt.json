@@ -1,0 +1,39 @@
+{
+  "result": "PASS",
+  "scope": "AArch64 QEMU virt developer verification, one CPU, one JNOX guest",
+  "tested_source_commit": "9dca6d88214248321b484d8ee2a7efb7a62644ed",
+  "public_equivalent_commit": "c53d4e885dc9e2ad6921af2f329b1584f642319f",
+  "git_tree": "0d8e8fb2d4f69bf4abfe71b1218e372d2835ec51",
+  "target": "aarch64-unknown-none-softfloat",
+  "emulator": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "rustc": "1.95.0 (59807616e 2026-04-14)",
+  "cargo": "1.95.0 (f2d3ce0bd 2026-03-21)",
+  "clang": "Ubuntu clang version 14.0.0-1ubuntu1.1",
+  "llvm_nm": "Ubuntu LLVM version 14.0.0",
+  "sha256": {
+    "host_elf": "eafff9fb1696c6cf8b95858abf0e71c2db7997aeaa7458c143f485fee3f38511",
+    "guest_kernel_elf": "da6d20b1db2cca1c8286a34d4d0a2faeb9a245e224729d03b6b90db1218c146d",
+    "guest_app_elf": "d7e8522397d649d3bf067883f2d6327edda930614b98c29c6ec811bac64d1122",
+    "direct_uart": "1fe2937e7327e77db1b85552f6e5cf1fd57e264938a13b1c107de40d213ae9fe",
+    "hosted_uart": "db7d3d50d98ccba053ff8217f416ed25e2b64f365ab12826ab92f10e11cd65c0",
+    "each_refusal_uart": "c7827beb95e23c791b0214293a1dddd549d28be748e46cd75a61fea2b06856dc"
+  },
+  "direct": {
+    "app_exits": [43], "terminal_el": 1, "terminal_pc": "0x40201fac",
+    "wfe_loop_start": "0x40201fa8",
+    "sampled_app_memory": {"sensor_argc": 5, "sensor_count": 16, "sensor_yields": 4, "sensor_sum": 3960}
+  },
+  "hosted": {
+    "app_exits": [43, 43], "terminal_el": 2, "terminal_pc": "0x4008005c",
+    "timer_intid": [26, 26], "timer_elr": ["0x40201fac", "0x40201fac"],
+    "timer_spsr": ["0x600003c5", "0x600003c5"],
+    "hcr_el2": "0x80000039", "vtcr_el2": "0x80023559", "vttbr_el2": "0x0001000040087000",
+    "stage2_root": "0x40087000", "ram_blocks_2m": 32, "guest_private_gic_pages": 2,
+    "other_stage2_leaves": 0,
+    "final_sampled_app_memory": {"sensor_argc": 5, "sensor_count": 16, "sensor_yields": 4, "sensor_sum": 3960}
+  },
+  "refused_before_guest_entry": {
+    "missing": {"terminal_el": 2}, "truncated_19_bytes": {"terminal_el": 2},
+    "full_guest_elf_with_em_x86_64": {"terminal_el": 2}
+  }
+}
