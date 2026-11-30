@@ -1,0 +1,496 @@
+{
+  "schema": 1,
+  "scope": "JNOX #501, offline AArch64 TCG, one emulated Cortex-A72",
+  "host_commit_used": "18d1f8d3b3c28ee2452c97502f3b036ab4eae829",
+  "host_public_commit": "dbe7d44b65004b467c01e75e5183134bbfe5f19e",
+  "host_tree": "397345369c617aa325b105a5fad6f5fa1973e76e",
+  "fixture_commit_used": "35398761782a7fffcca3cf4729cd683d9b2614c4",
+  "fixture_public_commit": "96021d78d39abfe55170eca5ca4891d9213ee318",
+  "fixture_tree": "3bb7dc5c68801938e534e00953e2db6c22977b7f",
+  "inputs": {
+    "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+    "initramfs": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8",
+    "busybox": "198f6f675a49ac734082e054b823d3e2e947180ca2f632852ae1c09e950fd676",
+    "apk": "859ad147c29bf3c6d84a3ff84280aa5c94d890dc37ada31b072d099a8437f8e0",
+    "System.map": "b08931285915dedd80a9bce025ff4a48a4033a41593fd60714831006833c6b69",
+    "host": "62b40297913882dc38bdb8a6a08e83247e69acd3502df5124358eeaf5ea7f8e6",
+    "qemu": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+    "qemu-version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "observer_sha256": {
+    "witness.py": "864c28b4f86158c07e0afa1b018816a6edfc03be6196d5a67e8b512d2d1bbafa",
+    "debugger.py": "87fe5eade12c75099ecab63180c8120ae042445c2e2454480230f4bf5f725806",
+    "run.sh": "45a45a2183027b246f558d9ce26d770efa05a245a86dfac260c796a64631e400"
+  },
+  "distributed_observer_sha256": {
+    "witness.py": "864c28b4f86158c07e0afa1b018816a6edfc03be6196d5a67e8b512d2d1bbafa",
+    "debugger.py": "08c4563d9b00fa46727562a012f9f3a3ddff1c7fbeb5a0e8cbc72691de5ac0d5",
+    "run.sh": "45a45a2183027b246f558d9ce26d770efa05a245a86dfac260c796a64631e400"
+  },
+  "original_challenges_swapped_and_rejected": true,
+  "boots": {
+    "instrumented": {
+      "challenge": "edddaacae7852adb3a0c9798cfa55d60",
+      "response": "14912c1a5ba7e916d8bd3f8537347ed457da234e37d13c7352e733a7aa641044",
+      "serial": "b77cac09f441a26f46ea415f4d0da0ce2fb59ae4d97379d93ea5bede300dca7d",
+      "dtb": "2e9a1ba661585db89ed7fa753a668e31d1ed5d848d606a5a689686816c2cb3b2",
+      "serial_probe": [
+        "GUEST [    1.277205] 9000000.serial: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1",
+        "GUEST [    1.313525] printk: console [ttyAMA0] enabled"
+      ],
+      "event_log_sha256": "20d43a98f276c604aac0da8c84aa67046b03bd32ecdec7d12a9cbc706a1f37f0",
+      "stderr_bytes": 69,
+      "final_pc": "000000004008005c",
+      "final_mode": "EL2h",
+      "events": [
+        {
+          "event": "el2-entry",
+          "PC": 1074270580,
+          "CPSR": 1610613705,
+          "ELR_EL2": 1075838976,
+          "SPSR_EL2": 965,
+          "HCR_EL2": 2147483705,
+          "VTTBR_EL2": 281476050997248,
+          "VTCR_EL2": 2147628377
+        },
+        {
+          "event": "el1-entry",
+          "PC": 1075838976,
+          "CPSR": 965,
+          "X0": 1205862400,
+          "X1": 0,
+          "X2": 0,
+          "X3": 0,
+          "SCTLR_EL1": 818939904,
+          "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+          "dtb": "2e9a1ba661585db89ed7fa753a668e31d1ed5d848d606a5a689686816c2cb3b2",
+          "initramfs": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+        },
+        {
+          "event": "timer-ack",
+          "phase": "first",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 297353432
+        },
+        {
+          "event": "timer-complete",
+          "phase": "first",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 297353432,
+          "counter": 18446462598998553464,
+          "before": 0,
+          "after": 1,
+          "callback": 18446603338379028812,
+          "linux_irq": 11,
+          "callback_ctl": 5,
+          "eoir": [
+            18446603338376411828,
+            18446603338405003280,
+            27
+          ]
+        },
+        {
+          "event": "timer-ack",
+          "phase": "repeat",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 306150027
+        },
+        {
+          "event": "timer-complete",
+          "phase": "repeat",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 306150027,
+          "counter": 18446462598998553464,
+          "before": 1,
+          "after": 2,
+          "callback": 18446603338379028812,
+          "linux_irq": 11,
+          "callback_ctl": 5,
+          "eoir": [
+            18446603338376411828,
+            18446603338405003280,
+            27
+          ]
+        },
+        {
+          "event": "pid1-el0",
+          "task": 18446462598776132992,
+          "pc": 281473538664484,
+          "pstate": 2147483648,
+          "x0": 281474775050688,
+          "x1": 281473538985984,
+          "x2": 281474775050640,
+          "x8": 172,
+          "pid": 1,
+          "elf_offset": 862212,
+          "load_bias": 281473537802240,
+          "instructions": "c0008052fcffff17681380d2000080d2010000d4c0035fd6881580d2010000d4c0035fd6a81580d2010000d4c0035fd6fd7bbfa9881380d2007c4093fd030091010000d4268aff97fd7bc1a8c0035fd6c81580d2010000d4c0035fd6fd7bbea9"
+        },
+        {
+          "event": "pid1-reboot",
+          "task": 18446462598776132992,
+          "pc": 281473191007940,
+          "pstate": 1610612736,
+          "x0": 4276215469,
+          "x1": 672274793,
+          "x2": 1126301404,
+          "x8": 142
+        },
+        {
+          "event": "el1-psci-hvc",
+          "PC": 18446603338368947180,
+          "CPSR": 2684354757,
+          "X0": 2214592520,
+          "X30": 18446603338378998560
+        },
+        {
+          "event": "el2-psci-trap",
+          "PC": 1074270584,
+          "CPSR": 969,
+          "ELR_EL2": 18446603338368947184,
+          "SPSR_EL2": 2684354757,
+          "ESR_EL2": 1509949440,
+          "X0": 2214592520
+        },
+        {
+          "event": "host-return",
+          "PC": 1074270756,
+          "CPSR": 1610613705
+        },
+        {
+          "event": "host-park",
+          "PC": 1074266200,
+          "CPSR": 1610613705,
+          "VBAR_EL2": 1074268160
+        },
+        {
+          "event": "pid1-stdout-summary",
+          "task": 18446462598776132992,
+          "syscall": 66,
+          "fd": 1,
+          "returned_bytes": [
+            22,
+            55,
+            106,
+            32
+          ],
+          "bytes_sha256": "103d89f6acbde033a4bfca7638bf4434731ce233ed386c332321deb5eb9996ca"
+        }
+      ],
+      "stage2": {
+        "leaves": 130,
+        "guest_ram_blocks": 128,
+        "device_pages": {
+          "0x8010000": "0x8040000",
+          "0x8011000": "0x8041000"
+        },
+        "decoded_sha256": "d1b290d687bb82f25f8d885367238d99e46e0c9c41690cd85db49fec5e9994d0"
+      }
+    },
+    "repeat": {
+      "challenge": "1af8e6805dfa369cecb363f5b5aa5f6a",
+      "response": "df0ecad2cea5c47310aa8ea5f75882cc8846efe991ef0ed64aca59e22c718c17",
+      "serial": "8f5a0b10c53835b5737b7862fbed66cd6d66fcd5bee8b439070d0705478a4c3b",
+      "dtb": "262e96e602897f0806b6b96d9ef75d5ffe291e2d089c7736669b403dd9aae799",
+      "serial_probe": [
+        "GUEST [    1.230964] 9000000.serial: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1",
+        "GUEST [    1.267004] printk: console [ttyAMA0] enabled"
+      ],
+      "event_log_sha256": "f91ab708ccda1e5cf26be60d0abb1ecb6f8d31622f8813ec2787128106e66447",
+      "stderr_bytes": 69,
+      "final_pc": "000000004008005c",
+      "final_mode": "EL2h",
+      "events": [
+        {
+          "event": "el1-psci-hvc",
+          "PC": 18446603338368947180,
+          "CPSR": 2684354757,
+          "X0": 2214592520,
+          "X30": 18446603338378998560
+        },
+        {
+          "event": "el2-psci-trap",
+          "PC": 1074270584,
+          "CPSR": 969,
+          "ELR_EL2": 18446603338368947184,
+          "SPSR_EL2": 2684354757,
+          "ESR_EL2": 1509949440,
+          "X0": 2214592520
+        },
+        {
+          "event": "host-return",
+          "PC": 1074270756,
+          "CPSR": 1610613705
+        },
+        {
+          "event": "host-park",
+          "PC": 1074266200,
+          "CPSR": 1610613705,
+          "VBAR_EL2": 1074268160
+        }
+      ]
+    },
+    "controlled-sleep": {
+      "challenge": "a711828235aff680fd9bb80152e028ea",
+      "response": "99e410b8f75bcefbf180cdc36dc8c2a3f02064decc51e5c512f92a5723a84b6c",
+      "serial": "ec3be017834626a9bf4116a8a9a420b9987989380d9dbb514f5f80fb95c05481",
+      "uptime_start": "1.59",
+      "uptime_end": "2.66",
+      "uptime_elapsed": "1.07",
+      "dtb": "87e05c4be64289bd8a8102f0ad24203442ea88f7836e0e44101039011c7dff04",
+      "serial_probe": [
+        "GUEST [    1.223584] 9000000.serial: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1",
+        "GUEST [    1.258717] printk: console [ttyAMA0] enabled"
+      ],
+      "event_log_sha256": "ec7c4a253f1089a7fc1a47f7309ce51bde5d3ec5057b2a5f61a444b23fa9b026",
+      "stderr_bytes": 69,
+      "final_pc": "000000004008005c",
+      "final_mode": "EL2h",
+      "events": [
+        {
+          "event": "el2-entry",
+          "PC": 1074270580,
+          "CPSR": 1610613705,
+          "ELR_EL2": 1075838976,
+          "SPSR_EL2": 965,
+          "HCR_EL2": 2147483705,
+          "VTTBR_EL2": 281476050997248,
+          "VTCR_EL2": 2147628377
+        },
+        {
+          "event": "el1-entry",
+          "PC": 1075838976,
+          "CPSR": 965,
+          "X0": 1205862400,
+          "X1": 0,
+          "X2": 0,
+          "X3": 0,
+          "SCTLR_EL1": 818939904,
+          "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+          "dtb": "87e05c4be64289bd8a8102f0ad24203442ea88f7836e0e44101039011c7dff04",
+          "initramfs": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+        },
+        {
+          "event": "timer-ack",
+          "phase": "first",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 316506248
+        },
+        {
+          "event": "timer-complete",
+          "phase": "first",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 316506248,
+          "counter": 18446462598998553464,
+          "before": 0,
+          "after": 1,
+          "callback": 18446603338379028812,
+          "linux_irq": 11,
+          "callback_ctl": 5,
+          "eoir": [
+            18446603338376411828,
+            18446603338405003280,
+            27
+          ]
+        },
+        {
+          "event": "guest-sleep-start",
+          "task": 18446462598789890048,
+          "pc": 281473440348464,
+          "pstate": 2147483648,
+          "x0": 281474454017128,
+          "x1": 281474454017128,
+          "x2": 0,
+          "x8": 101,
+          "seconds": 1,
+          "nanoseconds": 0
+        },
+        {
+          "event": "guest-wfi",
+          "PC": 18446603338382221124,
+          "CPSR": 1610612933,
+          "CNTV_CTL_EL0": 5,
+          "CNTV_CVAL_EL0": 507709314,
+          "X30": 18446603338382221148,
+          "count": 784
+        },
+        {
+          "event": "guest-idle-resumed",
+          "PC": 18446603338382221128,
+          "CPSR": 1610612933,
+          "CNTV_CTL_EL0": 5,
+          "CNTV_CVAL_EL0": 507709314,
+          "count": 784
+        },
+        {
+          "event": "timer-ack",
+          "phase": "after-wfi",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 507709314
+        },
+        {
+          "event": "timer-complete",
+          "phase": "after-wfi",
+          "iar_pc": 18446603338368745528,
+          "iar_intid": 27,
+          "cpu_interface_va": 18446603338405003264,
+          "cntv_ctl": 5,
+          "cntv_cval": 507709314,
+          "counter": 18446462598998553464,
+          "before": 784,
+          "after": 785,
+          "callback": 18446603338379028812,
+          "linux_irq": 11,
+          "callback_ctl": 5,
+          "eoir": [
+            18446603338376411828,
+            18446603338405003280,
+            27
+          ]
+        },
+        {
+          "event": "guest-sleep-return",
+          "PC": 281473440348464,
+          "CPSR": 2147483648,
+          "X0": 0
+        },
+        {
+          "event": "el1-psci-hvc",
+          "PC": 18446603338368947180,
+          "CPSR": 2684354757,
+          "X0": 2214592520,
+          "X30": 18446603338378998560
+        },
+        {
+          "event": "el2-psci-trap",
+          "PC": 1074270584,
+          "CPSR": 969,
+          "ELR_EL2": 18446603338368947184,
+          "SPSR_EL2": 2684354757,
+          "ESR_EL2": 1509949440,
+          "X0": 2214592520
+        },
+        {
+          "event": "host-return",
+          "PC": 1074270756,
+          "CPSR": 1610613705
+        },
+        {
+          "event": "host-park",
+          "PC": 1074266200,
+          "CPSR": 1610613705,
+          "VBAR_EL2": 1074268160
+        }
+      ],
+      "stage2": {
+        "leaves": 130,
+        "guest_ram_blocks": 128,
+        "device_pages": {
+          "0x8010000": "0x8040000",
+          "0x8011000": "0x8041000"
+        },
+        "decoded_sha256": "d1b290d687bb82f25f8d885367238d99e46e0c9c41690cd85db49fec5e9994d0"
+      }
+    }
+  },
+  "rejected_layout": {
+    "declared_end": 1209077709,
+    "operand_end": 1209077708,
+    "serial": "01d0382bc51da098f243e8d6242eaa46c5ab04e41b917a40c2a975cc302eac43",
+    "registers": {
+      "PC": 1074266200,
+      "CPSR": 1610613705,
+      "HCR_EL2": 0
+    },
+    "rejected_before_entry": true
+  },
+  "earlier_control": {
+    "dtb": "1be26d68f7574d18ef1ceb21718aa5e608d9f868ae67d89ba2f8fb2ab25a80d6",
+    "result": {
+      "challenge": "213bd65e715c308fa5df9a801ebd7c08",
+      "response": "6ff18c3bcd1c14cc0b5bfd81ed1bad81e072bbdbcd0575316d3407f643eac0df",
+      "serial": "407577a4f872c75fa7f9dfd9d71c9887875479bb46d1b0324656838786db6201"
+    },
+    "event_log_sha256": "9911187bcf6a5482b113b496d2e712733d38554a976fe1c56c674cbf050edaaa",
+    "events": [
+      {
+        "event": "guest-sleep-start",
+        "task": 18446462598787110272,
+        "pc": 281473023015216,
+        "pstate": 2147483648,
+        "x0": 281474087052104,
+        "x1": 281474087052104,
+        "x2": 0,
+        "x8": 101,
+        "seconds": 1,
+        "nanoseconds": 0
+      },
+      {
+        "event": "guest-wfi",
+        "PC": 18446603338382221124,
+        "CPSR": 1610612933,
+        "CNTV_CTL_EL0": 1,
+        "CNTV_CVAL_EL0": 500964483,
+        "X30": 18446603338382221148,
+        "count": 830
+      },
+      {
+        "event": "timer-ack",
+        "phase": "after-wfi",
+        "iar_pc": 18446603338368745528,
+        "iar_intid": 27,
+        "cpu_interface_va": 18446603338405003264,
+        "cntv_ctl": 5,
+        "cntv_cval": 500964483
+      },
+      {
+        "event": "timer-complete",
+        "phase": "after-wfi",
+        "iar_pc": 18446603338368745528,
+        "iar_intid": 27,
+        "cpu_interface_va": 18446603338405003264,
+        "cntv_ctl": 5,
+        "cntv_cval": 500964483,
+        "counter": 18446462598998553464,
+        "before": 830,
+        "after": 831,
+        "callback": 18446603338379028812,
+        "linux_irq": 11,
+        "callback_ctl": 5,
+        "eoir": [
+          18446603338376411828,
+          18446603338405003280,
+          27
+        ]
+      },
+      {
+        "event": "guest-sleep-return",
+        "PC": 281473023015216,
+        "CPSR": 2147483648,
+        "X0": 0
+      }
+    ]
+  }
+}

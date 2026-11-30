@@ -4,6 +4,8 @@
 
 **독립적으로 시작한 JNOX 호스트 두 개에서 수정하지 않은 Alpine AArch64 Linux 6.18.65-0-virt가 BusyBox PID 1까지 부팅됐다.** 각 게스트가 일반 `ttyAMA0` 콘솔로 새로운 챌린지의 SHA-256을 보고한 뒤 전원 종료를 요청했다. 두 경우 모두 게스트 종료 후 JNOX 호스트가 에뮬레이터 CPU의 EL2에서 제어권을 유지했다. 동일한 Image와 initramfs를 사용한 Linux 직접 부팅도 PID 1에 도달했다.
 
+The [independent replay](evidence/userspace-independent/README.md) traces the PID 1 syscall, its user buffers, timer interrupt completion and the PSCI return to EL2. A separate sleep run uses the same Image and initramfs to observe timer progress while Linux is idle. [독립 시험](evidence/userspace-independent/README.md)에서는 PID 1의 시스템 호출과 출력 버퍼, 타이머 인터럽트 완료, 종료 후 EL2 복귀를 확인했다. 같은 이미지의 별도 부팅에서 게스트가 1초간 잠들었다가 다시 실행되는 경로도 확인했다.
+
 | Measured / 측정 항목 | Hosted boot 1 / 게스트 1 | Hosted boot 2 / 게스트 2 |
 | --- | --- | --- |
 | First QEMU EL1→EL0 return PC / 첫 EL0 복귀 주소 | `0xffffb17e44e4` | `0xffff845c44e4` |
