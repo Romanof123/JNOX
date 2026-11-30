@@ -131,6 +131,16 @@ fn report_stage2() {
 
 // UARTFR is quiescent (TX empty and RX empty). Writes to the guest's UART
 // configuration registers configure no physical hardware.
+fn guest_console_byte(c: u8) {
+    // Single vCPU enters the monitor synchronously.
+    unsafe {
+        if LINE_START { write(b"GUEST "); }
+        LINE_START = c == b'\n';
+    }
+    byte(c);
+}
+
+#[cfg(not(feature = "linux-guest"))]
 fn uart_access(ipa: u64, esr: u64, gprs: &mut [u64; 31]) -> bool {
     let width = (esr >> 22) & 3;
     let supported_width = width == 2 || (cfg!(feature = "linux-guest") && width < 2);
@@ -143,12 +153,7 @@ fn uart_access(ipa: u64, esr: u64, gprs: &mut [u64; 31]) -> bool {
         match reg {
             Some(0) => {
                 let c = gprs.get(slot).copied().unwrap_or(0) as u8;
-                // One vCPU, synchronous EL2 entry; this flag belongs to one virtual UART.
-                unsafe {
-                    if LINE_START { write(b"GUEST "); }
-                    LINE_START = c == b'\n';
-                }
-                byte(c);
+                guest_console_byte(c);
             }
             Some(0x24 | 0x28 | 0x2c | 0x30) => (),
             _ => return false,
@@ -171,14 +176,31 @@ extern "C" fn hv_guest_exception(regs: &mut [u64; 31]) -> u64 {
     let ipa = ((hpfar & 0x00ff_ffff_fff0) << 8) | (far & 4095);
     #[cfg(feature = "linux-guest")]
     if spsr & 31 == 5 && esr >> 26 == 0x16 && esr & 0xffff == 0 {
-        // Firmware discovery can precede earlycon. No PSCI service is provided
-        // in this entry-only profile. HVC's preferred return PC is already next.
-        regs[0] = u64::MAX;
-        return 0;
+        let function = regs[0];
+        return match linux::devices::hvc(regs) {
+            linux::devices::Hvc::Resume => 0,
+            linux::devices::Hvc::PowerOff => {
+                line(b"HOST PSCI FUNCTION ", function);
+                line(b"HOST PSCI ELR ", pc);
+                line(b"HOST PSCI SPSR ", spsr);
+                1
+            }
+        };
     }
-    if spsr & 31 == 5 && esr >> 26 == 0x24 && (esr & 0x3c) == 4 && uart_access(ipa, esr, regs) {
-        unsafe { asm!("msr elr_el2, {}",in(reg) pc+4, options(nostack)); }
-        return 0;
+    if spsr & 31 == 5 && esr >> 26 == 0x24 && (esr & 0x3c) == 4 {
+        #[cfg(feature = "linux-guest")]
+        let handled = if linux::devices::uart(ipa, esr, regs) {
+            linux::vgic::uart_level();
+            true
+        } else {
+            linux::vgic::distributor(ipa, esr, regs)
+        };
+        #[cfg(not(feature = "linux-guest"))]
+        let handled = uart_access(ipa, esr, regs);
+        if handled {
+            unsafe { asm!("msr elr_el2, {}",in(reg) pc+4, options(nostack)); }
+            return 0;
+        }
     }
     write(b"HOST UNHANDLED GUEST TRAP\n");
     line(b"HOST ESR ",esr); line(b"HOST FAR ",far); line(b"HOST IPA ",ipa); line(b"HOST ELR ",pc);
@@ -218,8 +240,8 @@ extern "C" fn hv_guest_irq() -> u64 {
 #[cfg(feature = "linux-guest")]
 #[unsafe(no_mangle)]
 extern "C" fn hv_guest_irq() -> u64 {
-    write(b"HOST UNEXPECTED LINUX IRQ\n");
-    unsafe { hv_halt() }
+    linux::vgic::physical_irq();
+    0
 }
 
 #[unsafe(no_mangle)]

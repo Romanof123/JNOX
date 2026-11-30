@@ -32,12 +32,19 @@ static mut GIC: Table = Table([0; 512]);
 
 pub unsafe fn install() {
     unsafe {
+        (*(&raw mut HV_STAGE2_ROOT)).0[0] = (&raw const LOW) as u64 | 3;
+        (*(&raw mut LOW)).0[0x0800_0000 / BLOCK] = (&raw const GIC) as u64 | 3;
         #[cfg(not(feature = "linux-guest"))]
         {
-            (*(&raw mut HV_STAGE2_ROOT)).0[0] = (&raw const LOW) as u64 | 3;
-            (*(&raw mut LOW)).0[0x0800_0000 / BLOCK] = (&raw const GIC) as u64 | 3;
             (*(&raw mut GIC)).0[0] = (&raw const HV_GICD_SHADOW) as u64 | AF | RW | XN | 3;
             (*(&raw mut GIC)).0[16] = (&raw const HV_GICC_SHADOW) as u64 | AF | RW | XN | 3;
+        }
+        #[cfg(feature = "linux-guest")]
+        {
+            // Expose only the virtual CPU interface (including GICV_DIR).
+            // The real distributor, physical CPU and hypervisor interface stay private.
+            (*(&raw mut GIC)).0[16] = 0x0804_0000 | AF | RW | XN | 3;
+            (*(&raw mut GIC)).0[17] = 0x0804_1000 | AF | RW | XN | 3;
         }
         (*(&raw mut HV_STAGE2_ROOT)).0[1] = (&raw const RAM) as u64 | 3;
         for n in 0..RAM_BYTES / BLOCK {
