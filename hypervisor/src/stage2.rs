@@ -1,8 +1,14 @@
 use core::{arch::asm, ptr};
 
 pub const IPA_START: usize = 0x4000_0000;
+#[cfg(not(feature = "linux-guest"))]
 pub const RAM_PA: usize = 0x4800_0000;
+#[cfg(not(feature = "linux-guest"))]
 pub const RAM_BYTES: usize = 64 * 1024 * 1024;
+#[cfg(feature = "linux-guest")]
+pub const RAM_PA: usize = 0x5000_0000;
+#[cfg(feature = "linux-guest")]
+pub const RAM_BYTES: usize = 256 * 1024 * 1024;
 const BLOCK: usize = 2 * 1024 * 1024;
 const AF: u64 = 1 << 10;
 const INNER: u64 = 3 << 8;
@@ -26,11 +32,14 @@ static mut GIC: Table = Table([0; 512]);
 
 pub unsafe fn install() {
     unsafe {
-        (*(&raw mut HV_STAGE2_ROOT)).0[0] = (&raw const LOW) as u64 | 3;
+        #[cfg(not(feature = "linux-guest"))]
+        {
+            (*(&raw mut HV_STAGE2_ROOT)).0[0] = (&raw const LOW) as u64 | 3;
+            (*(&raw mut LOW)).0[0x0800_0000 / BLOCK] = (&raw const GIC) as u64 | 3;
+            (*(&raw mut GIC)).0[0] = (&raw const HV_GICD_SHADOW) as u64 | AF | RW | XN | 3;
+            (*(&raw mut GIC)).0[16] = (&raw const HV_GICC_SHADOW) as u64 | AF | RW | XN | 3;
+        }
         (*(&raw mut HV_STAGE2_ROOT)).0[1] = (&raw const RAM) as u64 | 3;
-        (*(&raw mut LOW)).0[0x0800_0000 / BLOCK] = (&raw const GIC) as u64 | 3;
-        (*(&raw mut GIC)).0[0] = (&raw const HV_GICD_SHADOW) as u64 | AF | RW | XN | 3;
-        (*(&raw mut GIC)).0[16] = (&raw const HV_GICC_SHADOW) as u64 | AF | RW | XN | 3;
         for n in 0..RAM_BYTES / BLOCK {
             (*(&raw mut RAM)).0[n] = (RAM_PA + n * BLOCK) as u64 | AF | INNER | RW | NORMAL_WB | 1;
         }

@@ -1,0 +1,97 @@
+{
+  "verdict": "PASS for Linux EL1 entry and early console; hosted userspace remains open",
+  "local_source": "531747aebce5e5aa88ee5a9cb04c1846a11f4929",
+  "public_source": "b8d8c85aaf91495295aed82fd579e00c7850b190",
+  "git_tree": "2782f58bceffe0043d035dfaf87869fcfbe36ad4",
+  "public_fixture": "96021d78d39abfe55170eca5ca4891d9213ee318",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+  "rustc": "1.95.0 (59807616e 2026-04-14)",
+  "dtc": "1.6.1",
+  "host_elf_sha256": "b552b684450e640e884b77d83c31c1507c3b0dd3184b6df01dcac9c8af3cab67",
+  "inputs_sampled_at_linux_entry": {
+    "Image": {
+      "bytes": 36306944,
+      "sha256": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29"
+    },
+    "initramfs.cpio": {
+      "bytes": 1118156,
+      "sha256": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+    },
+    "guest.dtb": {
+      "bytes": 1521,
+      "sha256": "dd649e08ddc07c1ddd79fd3e926a892381fa8b1676a45ba43f11c4de6f7edeec"
+    }
+  },
+  "el1_entry": {
+    "PC": "0x40200000",
+    "CPSR": "0x3c5",
+    "X0": "0x47e00000",
+    "X1": "0x0",
+    "X2": "0x0",
+    "X3": "0x0",
+    "SCTLR_EL1": "0x30d00800"
+  },
+  "el2_entry": {
+    "hcr_el2": "0x80000039",
+    "vtcr_el2": "0x80023559",
+    "vttbr_el2": "0x1000040084000",
+    "stage2_root": "0x40084000"
+  },
+  "hosted_linux": {
+    "guest_release": "6.18.65-0-virt",
+    "guest_lines": 54,
+    "last_guest_line": "[    0.000000] Root IRQ handler: gic_handle_irq",
+    "linux_earlycon": true,
+    "fresh_kernel_command_line": true,
+    "real_tty_console": false,
+    "pid1": false,
+    "pid1_challenge": false,
+    "pid1_requested_off": false,
+    "host_diagnostic": "HOST UNHANDLED GUEST TRAP",
+    "terminal_el": 2,
+    "challenge": "113c808caa211ba867be48181edab843",
+    "trap": {
+      "ESR": "0x93810005",
+      "FAR": "0xffff8000822a1004",
+      "IPA": "0x8000004",
+      "ELR": "0xffff80008075ff0c",
+      "SPSR": "0x600000c5"
+    },
+    "terminal_pc": "0x4008005c",
+    "serial_sha256": "567ec4d618454d4a946a1054bb8fcac480ce74bfa3ea7e48126c9d164d30bb9d"
+  },
+  "direct_linux": {
+    "pid1": true,
+    "fresh_challenge": "e5b60e8d82c9e7b56fbd6f5c3ae37d38",
+    "busybox_sha256_response": "c15339427f5521765a584342d99fe0c34d353d136063b809e32ad420ef7ad85f",
+    "powered_down": true,
+    "qemu_exit": 0,
+    "serial_sha256": "269babd1b1e9729320d70cb3e21b51fd3f0b8e46d79fa1f44e502501965469be"
+  },
+  "native_default_regression": {
+    "source": "531747aebce5e5aa88ee5a9cb04c1846a11f4929",
+    "host_sha256": "2bdeaac3d06e39c4d905fec2f5d3972898a7d949eb449df966011f4889d80e57",
+    "guest_kernel_sha256": "240a425722099cb62f8f103b6b0bf40f5dd6f64c3d239b0cee526867cc07c340",
+    "app_sha256": "5b80b67d5151b9be4422972c5328673c78225ac7fe1f144f4b9d4401a9f5c3cf",
+    "direct_exit": 43,
+    "hosted_exits": [
+      43,
+      43
+    ],
+    "final_app_memory": {
+      "sensor_argc": 5,
+      "sensor_count": 16,
+      "sensor_yields": 4,
+      "sensor_sum": 3960
+    },
+    "ram_blocks_2m": 32,
+    "private_gic_pages": 2,
+    "other_stage2_leaves": 0,
+    "refusals_stopped_in_el2": [
+      "missing",
+      "truncated",
+      "wrong_machine"
+    ]
+  }
+}

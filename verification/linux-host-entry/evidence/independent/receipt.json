@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "scope": "JNOX EL2 hosted AArch64 Linux entry and ordinary early console",
+  "date": "2026-11-30",
+  "trial": "independent first run; terminated by observer after the Linux version line",
+  "source": {
+    "public": "b8d8c85aaf91495295aed82fd579e00c7850b190",
+    "local": "531747aebce5e5aa88ee5a9cb04c1846a11f4929",
+    "tree": "2782f58bceffe0043d035dfaf87869fcfbe36ad4",
+    "direct_fixture_public": "96021d78d39abfe55170eca5ca4891d9213ee318",
+    "direct_fixture_tree": "3bb7dc5c68801938e534e00953e2db6c22977b7f"
+  },
+  "platform": {
+    "machine": "virt,virtualization=on,gic-version=2",
+    "cpu": "cortex-a72",
+    "vcpus": 1,
+    "ram_mib": 512,
+    "accelerator": "tcg",
+    "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8"
+  },
+  "host_sha256": "b552b684450e640e884b77d83c31c1507c3b0dd3184b6df01dcac9c8af3cab67",
+  "verifier_sha256": "134e1d8adff8e11a3a9c863fad39405427c295b0fc01817ef0ad0bba41088436",
+  "el2_eret": {
+    "PC": "0x40081174",
+    "CPSR": "0x600003c9",
+    "ELR_EL2": "0x40200000",
+    "SPSR_EL2": "0x3c5",
+    "HCR_EL2": "0x80000039",
+    "VTTBR_EL2": "0x1000040084000",
+    "VTCR_EL2": "0x80023559",
+    "VBAR_EL2": "0x40080800"
+  },
+  "el1_image_entry": {
+    "PC": "0x40200000",
+    "CPSR": "0x3c5",
+    "X0": "0x47e00000",
+    "X1": "0x0",
+    "X2": "0x0",
+    "X3": "0x0",
+    "SCTLR_EL1": "0x30d00800",
+    "HCR_EL2": "0x80000039",
+    "VTCR_EL2": "0x80023559",
+    "VTTBR_EL2": "0x1000040084000",
+    "guest_first64": "4d5a40fa27d85514000000000000000000002a02000000000a0000000000000000000000000000000000000000000000000000000000000041524d6440000000"
+  },
+  "linux_primary_entry": {
+    "pc": "0x417760a0",
+    "insns": "a96d0094bd6d0094c16800f03f000091fd031faac00800d0"
+  },
+  "stage2": {
+    "root_pa": "0x40084000",
+    "ram_table_pa": "0x40085000",
+    "valid_l1_indices": [
+      1
+    ],
+    "valid_l2_index_range_inclusive": [
+      0,
+      127
+    ],
+    "leaf_count": 128,
+    "leaf_bytes": 2097152,
+    "guest_ipa_half_open": [
+      "0x40000000",
+      "0x50000000"
+    ],
+    "host_pa_half_open": [
+      "0x50000000",
+      "0x60000000"
+    ],
+    "first_leaf": {
+      "ipa": "0x40000000",
+      "pa": "0x50000000",
+      "desc": "0x500007fd"
+    },
+    "last_leaf": {
+      "ipa": "0x4fe00000",
+      "pa": "0x5fe00000",
+      "desc": "0x5fe007fd"
+    },
+    "other_valid_mappings": 0
+  },
+  "live_operands": {
+    "Image": {
+      "bytes": 36306944,
+      "ipa": "0x40200000",
+      "pa": "0x50200000",
+      "sha256": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29"
+    },
+    "DTB": {
+      "bytes": 1521,
+      "ipa": "0x47e00000",
+      "pa": "0x57e00000",
+      "sha256": "7776c0b03da90e88fc275ced09f98d74558eff6b4d0e992be4d17176643c04d1",
+      "top_level_nodes": [
+        "chosen",
+        "clock-24mhz",
+        "cpus",
+        "interrupt-controller@8000000",
+        "memory@40000000",
+        "psci",
+        "serial@9000000",
+        "timer"
+      ],
+      "bootargs": "earlycon=pl011,mmio32,0x09000000 console=ttyAMA0,115200 rdinit=/init nokaslr panic=-1 jnox.challenge=eb4fa9dbc75bfa0f6cb6388b82b30878"
+    },
+    "initramfs.cpio": {
+      "bytes": 1118156,
+      "ipa_start": "0x48000000",
+      "ipa_end_exclusive": "0x48110fcc",
+      "pa": "0x58000000",
+      "sha256": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+    },
+    "alpine_apk_sha256": "859ad147c29bf3c6d84a3ff84280aa5c94d890dc37ada31b072d099a8437f8e0"
+  },
+  "linux_uart": {
+    "observed_lines": [
+      "[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd083]",
+      "[    0.000000] Linux version 6.18.65-0-virt (buildozer@build-3-23-aarch64) (cc (Alpine 15.2.0) 15.2.0, GNU ld (GNU Binutils) 2.45.1) #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-25 10:49:50"
+    ],
+    "data_writes": 256,
+    "guest_ipa": "0x09000000",
+    "observed_writer": {
+      "PC": "0xffff8000808d71f4",
+      "CPSR": "0x600003c5",
+      "SCTLR_EL1": "0x200000034f4d91d",
+      "X1": "0x20",
+      "X3": "0xffffffffff5fd000",
+      "function": "pl011_putc",
+      "function_link_address": "0xffff8000808d7170",
+      "runtime_offset": "0x84",
+      "instruction": "610000b9",
+      "file_offset": "0x8d71f4",
+      "matching_function_bytes": 144,
+      "function_size": 144
+    },
+    "first_write_trap": {
+      "ESR_EL2": "0x93810045",
+      "FAR_EL2": "0xffffffffff5fd000",
+      "HPFAR_EL2": "0x90000",
+      "ELR_EL2": "0xffff8000808d71f4",
+      "SPSR_EL2": "0x600003c5",
+      "SCTLR_EL1": "0x200000034f4d91d",
+      "VBAR_EL1": "0xffff800080010800",
+      "srt": "0x1",
+      "value": "0x5b",
+      "guest_ipa": "0x9000000"
+    },
+    "same_lines_on_serial_backend": true
+  },
+  "private_capture_sha256": {
+    "uart.log": "01bcc9184f2d73adc1cd9e018876e5416c48edad380f4110bc1c83a49efaa98d",
+    "guest-uart.bin": "428ef443f24ffe1685d57e249a103291e7c96ed029546492d010bd453507c44c",
+    "trapped-uart.jsonl": "f2d325c31c31b110eb40eb5f4816d72bc52f42b920f05a34963bee4506fdf7d8",
+    "s2-l1.bin": "9bdbca40ed3d739f8395f14eeead71d1f5c0c91625dc5762147bb47094b19c77",
+    "s2-l2.bin": "fdf61880df21e46b15a092e0545d2a9047745322f64cb3a021835631f1134b35"
+  },
+  "pid1_observed": false,
+  "guest_poweroff_observed": false,
+  "timer_delivery_observed": false
+}
