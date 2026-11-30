@@ -1,0 +1,89 @@
+{
+  "development": {
+    "elf_sha256": "79ddf795b68f8c4343f3fe51031fe5b9d95444f678c8e300423716b8636462c9",
+    "segments": [
+      {
+        "va": 1075838976,
+        "pa": 1075838976,
+        "flags": 5,
+        "filesz": 1437,
+        "memsz": 1437,
+        "align": 65536,
+        "sha256": "45d194fa8dc1144543d48123d6073bb3b0ebbf2e3de24aa154bf2e8164391a2b"
+      },
+      {
+        "va": 1075840448,
+        "pa": 1075840448,
+        "flags": 6,
+        "filesz": 0,
+        "memsz": 10816,
+        "align": 65536,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "cntpct_pc": [
+      "0x402001c8",
+      "0x40200208",
+      "0x40200390",
+      "0x402003d0"
+    ],
+    "hvc_pc": [
+      "0x40200328",
+      "0x40200564"
+    ]
+  },
+  "independent": {
+    "elf_sha256": "21888d48bc1684ff6c981c7468aee2d0067b0174c4e40a531781ed3b70369039",
+    "segments": [
+      {
+        "va": 1075838976,
+        "pa": 1075838976,
+        "flags": 5,
+        "filesz": 1437,
+        "memsz": 1437,
+        "align": 65536,
+        "sha256": "45d194fa8dc1144543d48123d6073bb3b0ebbf2e3de24aa154bf2e8164391a2b"
+      },
+      {
+        "va": 1075840448,
+        "pa": 1075840448,
+        "flags": 6,
+        "filesz": 0,
+        "memsz": 10816,
+        "align": 65536,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "cntpct_pc": [
+      "0x402001c8",
+      "0x40200208",
+      "0x40200390",
+      "0x402003d0"
+    ],
+    "hvc_pc": [
+      "0x40200328",
+      "0x40200564"
+    ]
+  },
+  "same_size": true,
+  "section_offsets_equal": true,
+  "differing_offsets": [
+    67723,
+    67724,
+    67725,
+    67726,
+    67727,
+    67728
+  ],
+  "differing_sections": [
+    ".strtab"
+  ],
+  "all_differences_in_strtab": true,
+  "differing_string_values": [
+    [
+      "cc4f7s3k.o",
+      "cc0D4gkh.o"
+    ]
+  ],
+  "pt_loads_identical": true
+}
