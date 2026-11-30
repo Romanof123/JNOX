@@ -1,8 +1,9 @@
 OUTPUT_ARCH(aarch64)
 ENTRY(_start)
 
-/* The 128 MiB bench starts RAM at 0x40000000. Leave its first 2 MiB
-   to QEMU for the bare-metal device tree. VMA equals load address. */
+/* On virt leave the first 2 MiB of its 128 MiB RAM to the device tree.
+   On the 2 GiB ZCU102 model this same aperture lies in low DDR.
+   VMA equals load address on both boards. */
 MEMORY {
     ram (rwx) : ORIGIN = 0x40200000, LENGTH = 126M
 }

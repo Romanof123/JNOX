@@ -16,6 +16,12 @@ _start:
     // The boot CPU owns the stack, BSS and UART. Both paths require an
     // identity-addressed firmware/loader handoff with MMU and D-cache off.
     msr daifset, #0xf
+    .if {zcu102}
+    // The ZCU102 APU cluster runs the kernel on its boot Cortex-A53 only.
+    mrs x0, mpidr_el1
+    tst x0, #0xff
+    b.ne .Lpark
+    .endif
     .if {pi4}
     .if {pi4_smp}
     mrs x18, CurrentEL

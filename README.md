@@ -10,6 +10,8 @@ The name stands for **Just-enough Nucleus, Open eXtensions**. J-NOX keeps the tr
 
 ## Arm64 (AArch64) QEMU results
 
+- **ZCU102 task supervision.** The Rust kernel ran native C and Rust tasks using the board's Cadence UART and timer interrupt. When a task missed its second completion, its 85 ms watchdog stopped it and its sibling and the Rust heartbeat continued. [Board sources, captures and verification](verification/zcu102/evidence/README.md)
+
 - **Native C shell on `main`.** On one QEMU `virt` CPU with FIFO scheduling, `cat sample.txt | wc -l` ran two native executables. The sample contained two newline characters, and `wc` printed `2` followed by a newline. The shell, `cat` and `wc` each exited with status 0. [Independent shell verification](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
 - **Selected Linux C drivers on `main`.** A native J-NOX service ran the original Linux `virtio_net.c` transmit-completion callback. An independent verifier matched 80 callback entries to 80 replies from the guest in each of two QEMU boots. [Driver verification](https://github.com/Romanof123/JNOX/blob/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq/README.md)
 - **Alpine Linux guest in draft PR #505.** In a separate experiment on one emulated Cortex-A72, J-NOX ran at EL2 and booted an Alpine Linux guest to BusyBox PID 1. Two independently observed boots returned the expected challenge responses. [Draft PR #505](https://github.com/Romanof123/JNOX/pull/505) · [Guest verification](https://github.com/Romanof123/JNOX/blob/8242428779fe9c9cebaea41c239b13e6cba2ab94/verification/linux-host-entry/evidence/userspace-independent/README.md)

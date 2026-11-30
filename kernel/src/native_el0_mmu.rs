@@ -91,7 +91,7 @@ const SPACE_CAPACITY: usize = 1 + cfg!(jnox_native_peer) as usize + cfg!(jnox_na
 const HIGH_TABLES: usize = 8 * SPACE_CAPACITY;
 #[cfg(jnox_task_policy)]
 const SPACE_CAPACITY: usize = crate::task_policy_image::APP_COUNT;
-// From the kernel load address through the end of QEMU virt's 128 MiB RAM.
+// Both virt and ZCU102 reserve the same 126 MiB kernel load aperture.
 #[cfg(jnox_task_policy)]
 const HIGH_TABLES: usize = (0x4800_0000 - LINK_START) / BLOCK;
 #[cfg(jnox_task_policy)]
@@ -145,6 +145,8 @@ impl Space {
 
 static mut SPACES: [Space; SPACE_CAPACITY] = [const { Space::EMPTY }; SPACE_CAPACITY];
 static mut HIGH: Table = Table::EMPTY;
+#[cfg(jnox_zcu102)]
+static mut ZYNQ_PERIPHERALS: Table = Table::EMPTY;
 static mut KERNEL: [Table; HIGH_TABLES] = [const { Table::EMPTY }; HIGH_TABLES];
 static mut UART: Table = Table::EMPTY;
 static mut GIC: Table = Table::EMPTY;
@@ -292,13 +294,16 @@ unsafe fn populate(pid: usize, plan: &LoadPlan<'_>, stack_tail: &[u8]) {
         let space = &mut *(&raw mut SPACES[pid]);
         link(&raw mut space.root, 0, 30, &raw mut space.low);
         #[cfg(not(jnox_pi4))]
+        link(&raw mut space.root, LINK_START, 30, &raw mut HIGH);
+        #[cfg(not(any(jnox_pi4, jnox_zcu102)))]
         {
-            link(&raw mut space.root, LINK_START, 30, &raw mut HIGH);
             link(&raw mut space.low, crate::UART0, 21, &raw mut UART);
             #[cfg(jnox_native_net_service)]
             link(&raw mut space.low, VIRTIO_MMIO_BASE, 21, &raw mut VIRTIO_MMIO);
             link(&raw mut space.low, crate::context::GICD, 21, &raw mut GIC);
         }
+        #[cfg(jnox_zcu102)]
+        link(&raw mut space.root, crate::UART0, 30, &raw mut ZYNQ_PERIPHERALS);
         #[cfg(jnox_pi4)]
         {
             // The relocated kernel shares root[0] with this process's EL0
@@ -441,6 +446,14 @@ unsafe fn install_spaces<'a>(
             link(&raw mut HIGH, GPIO, 21, &raw mut UART);
             link(&raw mut HIGH, crate::context::GICD, 21, &raw mut GIC);
             page(&raw mut UART, GPIO, GPIO, DEVICE);
+        }
+        #[cfg(jnox_zcu102)]
+        {
+            // Both MMIO blocks live under root[3]. Give EL1 only the UART,
+            // distributor and CPU interface pages; EL0's private root[0]
+            // and the kernel's DDR root[1] are separate.
+            link(&raw mut ZYNQ_PERIPHERALS, crate::UART0, 21, &raw mut UART);
+            link(&raw mut ZYNQ_PERIPHERALS, crate::context::GICD, 21, &raw mut GIC);
         }
         #[cfg(jnox_native_net_service)]
         for offset in (0..0x4000).step_by(PAGE) {

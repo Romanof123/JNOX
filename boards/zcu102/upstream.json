@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/torvalds/linux",
+  "tag": "v6.12",
+  "tag_object": "06090c9b622a7e1f797e775db4c035e0d779b76e",
+  "commit": "adc218676eef25575469234709c2d87185ca223a",
+  "entry": "arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev1.0.dts",
+  "materialized_symlinks": {
+    "include/dt-bindings/input/linux-event-codes.h": "include/uapi/linux/input-event-codes.h"
+  },
+  "sha256": {
+    "COPYING": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0",
+    "LICENSES/exceptions/Linux-syscall-note": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f",
+    "LICENSES/preferred/BSD-2-Clause": "6313108c23efffa36948f8b2cff1560a5935373b527b0e1a837cc77e6ed1bacd",
+    "LICENSES/preferred/GPL-2.0": "f6b78c087c3ebdf0f3c13415070dd480a3f35d8fc76f3d02180a407c1c812f79",
+    "LICENSES/preferred/MIT": "323c587d0ccf10e376f8bf9a7f31fb4ca6078105194b42e0b1e0ee2bc9bde71f",
+    "arch/arm64/boot/dts/xilinx/zynqmp-clk-ccf.dtsi": "991a00e947b20901bcad978ee51b2838a9af51badbecba7946796ee1b403529b",
+    "arch/arm64/boot/dts/xilinx/zynqmp-zcu102-rev1.0.dts": "6cc7ed97f158dbccd2ec655fc626583b2e5c146a0f3a81b1187661cf2a5ac7a3",
+    "arch/arm64/boot/dts/xilinx/zynqmp-zcu102-revA.dts": "6656f8fef2b0eeb53b62690ee8e11634744490c6b558b8d5ed34c72f118464d5",
+    "arch/arm64/boot/dts/xilinx/zynqmp-zcu102-revB.dts": "6ce3069445a5fdfa51f24d59a2407a14c36841858b706873502217c9bfc92a10",
+    "arch/arm64/boot/dts/xilinx/zynqmp.dtsi": "b696a6a17340d7cf2a27a87b4a6fa09348a2d090406fd59fb03c18c1c9a12d38",
+    "include/dt-bindings/clock/xlnx-zynqmp-clk.h": "02ef502627b8aa60f5b0fa4103a7e9a51825a90b903c79229782cb29d702c118",
+    "include/dt-bindings/dma/xlnx-zynqmp-dpdma.h": "003dcbe17830190984304269a5224ed4cd8580ba48b66b616c512ccf66147a4e",
+    "include/dt-bindings/gpio/gpio.h": "5423b3866877ead0920ec978b5b072f06087443033a72445b39faed8f288ddc1",
+    "include/dt-bindings/input/input.h": "2f7ae2ec64f1b033e9c3d34d9128c0851f86cfffa010a890b46ac49aae4f17ea",
+    "include/dt-bindings/input/linux-event-codes.h": "f9889a73d7d4f7e303d2d346a3622657169c5e8d7d354cb7a030ff47a7fdfdee",
+    "include/dt-bindings/interrupt-controller/arm-gic.h": "80dc56e8aa61b3681ee42fb0bfd34bf35ea2578ac6d82f1fa972b963667e8ff7",
+    "include/dt-bindings/interrupt-controller/irq.h": "392400a309a54ea5b1a2ac2e52773d3ab68e07323109b9aed88a69fedc74e082",
+    "include/dt-bindings/phy/phy.h": "f4221e68541c911f2d24a16473ac48530152e1956a90ba25ca232055cea1bde7",
+    "include/dt-bindings/pinctrl/pinctrl-zynqmp.h": "a3cea6fcbb3df5bf57950ada32d4b0c68a96c4374c016fb9d45c75251afafc8b",
+    "include/dt-bindings/power/xlnx-zynqmp-power.h": "57761bb17316417cd6d0d16d8d63ffa68e769cdcfe4686bf89e0f2c722c364d3",
+    "include/dt-bindings/reset/xlnx-zynqmp-resets.h": "e19de5f581e6b9545472dd9035332d5cec5de14e8bad46b809778be0c5ad4cd1"
+  }
+}
