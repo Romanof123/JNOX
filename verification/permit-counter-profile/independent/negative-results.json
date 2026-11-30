@@ -1,0 +1,14 @@
+{
+  "contains-deadline": "inconclusive",
+  "touches-right": "inconclusive",
+  "touches-left": "inconclusive",
+  "late-check": "disproven",
+  "earlier-publish": "disproven",
+  "same-wrong-tick": "disproven",
+  "printed-check-timestamp-only": "UART differs from raw RAM",
+  "rescaled-printed-frequency-and-cpu-argument": "three original scheduler budgets in runtime RAM and UART",
+  "swapped-claimed-policy-and-quantum": "three original scheduler budgets in runtime RAM and UART",
+  "fabricated-empty-queue-consistent-in-RAM-and-UART": "observed queue matches serialized order",
+  "falsified-terminal-device-readback": "retained old identity and terminal low output",
+  "retagged-protected-frame-issued-time": "kernel snapshot equals both protected user pages"
+}

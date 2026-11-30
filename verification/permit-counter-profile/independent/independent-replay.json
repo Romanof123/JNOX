@@ -1,0 +1,338 @@
+[
+  {
+    "run": "count0-fifo-10000",
+    "hz": 10000,
+    "clock": "count0",
+    "policy": "fifo",
+    "case": "arrival-same",
+    "quantum": null,
+    "B": 966,
+    "A": 966,
+    "C": 966,
+    "D": 966,
+    "deviations": [
+      0,
+      0,
+      0
+    ],
+    "equality": "exact",
+    "tick_ns": 100000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      966,
+      966
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      0,
+      0,
+      0
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "0dac9dda137a4030e80ed554985f521a589b15d30df978550ecf0ef40505d889",
+    "sha256_wire": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4"
+  },
+  {
+    "run": "count0-fifo-100000",
+    "hz": 100000,
+    "clock": "count0",
+    "policy": "fifo",
+    "case": "arrival-same",
+    "quantum": null,
+    "B": 9669,
+    "A": 9669,
+    "C": 9670,
+    "D": 9669,
+    "deviations": [
+      0,
+      0,
+      1
+    ],
+    "equality": "disproven",
+    "tick_ns": 10000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      9670,
+      9670
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      0,
+      0,
+      0
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "6401831691006d9d97ae8bf1ee8973966c3c7bd9ad395df599cea97f0129c97f",
+    "sha256_wire": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593"
+  },
+  {
+    "run": "count0-fifo-1000000",
+    "hz": 1000000,
+    "clock": "count0",
+    "policy": "fifo",
+    "case": "arrival-same",
+    "quantum": null,
+    "B": 96702,
+    "A": 96704,
+    "C": 96711,
+    "D": 96698,
+    "deviations": [
+      4,
+      6,
+      13
+    ],
+    "equality": "disproven",
+    "tick_ns": 1000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      96711,
+      96711
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      0,
+      0,
+      0
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "0573ee60132176fa66402ec4d5cd5e3bd751e9377a9e4c42de908544fc5cdddd",
+    "sha256_wire": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592"
+  },
+  {
+    "run": "count0-fifo-62500000",
+    "hz": 62500000,
+    "clock": "count0",
+    "policy": "fifo",
+    "case": "arrival-same",
+    "quantum": null,
+    "B": 6043934,
+    "A": 6044066,
+    "C": 6044461,
+    "D": 6043648,
+    "deviations": [
+      286,
+      418,
+      813
+    ],
+    "equality": "disproven",
+    "tick_ns": 16,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      6044470,
+      6044471
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      0,
+      0,
+      0
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "afc38a9b309cc6080fee5bb58eb4a6720cd40c7d70a2498eb2d45ec7fe569b2c",
+    "sha256_wire": "aa682eef90cd9b0a4b0f1f7ff2cac87de74562951c013081b7ed2235e585fa5b"
+  },
+  {
+    "run": "count0-rr-10000",
+    "hz": 10000,
+    "clock": "count0",
+    "policy": "rr",
+    "case": "arrival-same",
+    "quantum": 100,
+    "B": 966,
+    "A": 966,
+    "C": 966,
+    "D": 966,
+    "deviations": [
+      0,
+      0,
+      0
+    ],
+    "equality": "exact",
+    "tick_ns": 100000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      966,
+      966
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      100,
+      100,
+      100
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "13fe6d60d313be446df2052dd1b204c00cf8766d9a90534bac6c73a10013ef56",
+    "sha256_wire": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4"
+  },
+  {
+    "run": "count0-rr-100000",
+    "hz": 100000,
+    "clock": "count0",
+    "policy": "rr",
+    "case": "arrival-same",
+    "quantum": 1000,
+    "B": 9669,
+    "A": 9669,
+    "C": 9670,
+    "D": 9669,
+    "deviations": [
+      0,
+      0,
+      1
+    ],
+    "equality": "disproven",
+    "tick_ns": 10000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      9670,
+      9670
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      1000,
+      1000,
+      1000
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "73212fe3e9bfc633e94d959cc1db77787773a1a650d814a04cbefbde489846c9",
+    "sha256_wire": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593"
+  },
+  {
+    "run": "count0-rr-1000000",
+    "hz": 1000000,
+    "clock": "count0",
+    "policy": "rr",
+    "case": "arrival-same",
+    "quantum": 10000,
+    "B": 96703,
+    "A": 96705,
+    "C": 96711,
+    "D": 96698,
+    "deviations": [
+      5,
+      7,
+      13
+    ],
+    "equality": "disproven",
+    "tick_ns": 1000,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      96712,
+      96712
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      10000,
+      10000,
+      10000
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "947179dc1f5767467f1a576497127d4a7fd70b14d1f5d647f7792aae6eb93949",
+    "sha256_wire": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592"
+  },
+  {
+    "run": "count0-rr-62500000",
+    "hz": 62500000,
+    "clock": "count0",
+    "policy": "rr",
+    "case": "arrival-same",
+    "quantum": 625000,
+    "B": 6044068,
+    "A": 6044200,
+    "C": 6044619,
+    "D": 6043663,
+    "deviations": [
+      405,
+      537,
+      956
+    ],
+    "equality": "disproven",
+    "tick_ns": 16,
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "order": "published first",
+    "fall": [
+      6044628,
+      6044628
+    ],
+    "rows": 167,
+    "fixed_initial_budgets": [
+      625000,
+      625000,
+      625000
+    ],
+    "system_register_sites": {
+      "read_hz": 1,
+      "read_counter": 20,
+      "write_hz": 0
+    },
+    "sha256_uart": "3c0075a4b9d844ca457d21e6ea6b6a14dcb367969f5ade1c31124040aa286889",
+    "sha256_wire": "ea61b224b0215e6998351e5eab8cd6c1987f3f0a86a7bd39713f500d875fa055"
+  }
+]
