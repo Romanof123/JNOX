@@ -2,7 +2,7 @@
 
 English · [한국어](README.ko.md)
 
-[Developer guide](docs/developer-guide.en.md) · [Filesystem roadmap](docs/filesystem-plan.en.md) · [Source index (llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
+[Developer guide](docs/developer-guide.en.md) · [Boot the Rust secure monitor and TEE on QEMU](verification/tee-smc/README.md) · [Filesystem roadmap](docs/filesystem-plan.en.md) · [Source index (llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
 
 J-NOX (JNOX, 제이녹스) is developing a full-featured real-time operating system (RTOS) in Rust for embedded systems with functional safety requirements. Its priorities are predictable timing, isolation, multithreading, applications and device drivers.
 
