@@ -1,0 +1,122 @@
+{
+  "verdict": "PASS for this one-vCPU Linux guest profile",
+  "local_source": "18d1f8d3b3c28ee2452c97502f3b036ab4eae829",
+  "public_source": "dbe7d44b65004b467c01e75e5183134bbfe5f19e",
+  "git_tree": "397345369c617aa325b105a5fad6f5fa1973e76e",
+  "fixture_public_source": "96021d78d39abfe55170eca5ca4891d9213ee318",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+  "host_sha256": "62b40297913882dc38bdb8a6a08e83247e69acd3502df5124358eeaf5ea7f8e6",
+  "kernel_release": "6.18.65-0-virt",
+  "files_sha256": {
+    "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+    "initramfs.cpio": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8",
+    "busybox.static": "198f6f675a49ac734082e054b823d3e2e947180ca2f632852ae1c09e950fd676"
+  },
+  "direct": {
+    "fresh_challenge": "af8c3a99facf5979c62d754faeb646ca",
+    "pid1_sha256_response": "1b58e9807d3b49dd39c41f4a458b0fe7aff7587b60f4b75e8658f3de0ad5c2cf",
+    "powered_down": true,
+    "qemu_status": 0,
+    "serial_sha256": "058d14898b28ffa170beafddd3350bd6b351ebd09072f2785512b4f048e0cf4a"
+  },
+  "linux_guest_mapping": {
+    "ram_blocks_2m": 128,
+    "gicv_pages_4k": 2,
+    "other_leaves": 0,
+    "gicv_rw_device_xn": true,
+    "gicv_ipa": [
+      "0x08010000",
+      "0x08011000"
+    ],
+    "gicv_pa": [
+      "0x08040000",
+      "0x08041000"
+    ]
+  },
+  "hosted": [
+    {
+      "boot": 1,
+      "challenge": "93f880799428c4a81f72944026f166e6",
+      "pid1_response_sha256": "e3f8259997e288cf48235c8fbcc4ae33ac896d8d458852b41e0a39ef2b6061bb",
+      "swapped_challenge_rejected": true,
+      "dtb_sha256": "1bcc67b4dbbd733ed4da2767551b3cd1fedf3543a95ed40daba3600f73151515",
+      "full_uart_sha256": "cb83d292ce78fdbf4ea22d5243acb83028a3b175b9751bc7e54994c526958e4b",
+      "exceptions_and_gic_trace_sha256": "517969fd3ab42d509e87ebc90137cb49c54184e284406d4ab07326e69175cd81",
+      "guest_lines": 163,
+      "normal_ttyAMA0": true,
+      "pid": 1,
+      "first_qemu_el0_pc": "0xffffb17e44e4",
+      "busybox_pie_entry": "0x44e4",
+      "timer_host": {
+        "VTIMER PHYSICAL": 832,
+        "VTIMER INJECTED": 832,
+        "VTIMER EOI": 832
+      },
+      "timer_qemu": {
+        "physical_ack_27": 832,
+        "guest_ack_27": 832,
+        "guest_iar_27": 832,
+        "guest_eoir_27": 832,
+        "maintenance_ack_25": 832
+      },
+      "psci_function": "0x84000008",
+      "psci_guest_elr": "0xffff8000800413f0",
+      "psci_guest_spsr": "0xa00000c5",
+      "host_terminal_el": 2,
+      "host_terminal_pc": "0x4008005c"
+    },
+    {
+      "boot": 2,
+      "challenge": "00e7ade47d98dfe0a5e4f5d08821916e",
+      "pid1_response_sha256": "2adec1ab1b0bf9fd83d124e2d7667fa7f39ca41a698ab51453818e3ccbdf8394",
+      "swapped_challenge_rejected": true,
+      "dtb_sha256": "5e8a22da33fb0549a88e4263fa795db0d40eddd3b1c8ac70f10a84bd4bcbaa9b",
+      "full_uart_sha256": "4ea5ae35bf4f21b4b46ee49a740a2d24c431f2e6c893b5dde7b528d55839c037",
+      "exceptions_and_gic_trace_sha256": "08490c8b316cbf0a124cc730bf5f65624b972ed612c29d7070fbefbec8ffd55c",
+      "guest_lines": 163,
+      "normal_ttyAMA0": true,
+      "pid": 1,
+      "first_qemu_el0_pc": "0xffff845c44e4",
+      "busybox_pie_entry": "0x44e4",
+      "timer_host": {
+        "VTIMER PHYSICAL": 839,
+        "VTIMER INJECTED": 839,
+        "VTIMER EOI": 839
+      },
+      "timer_qemu": {
+        "physical_ack_27": 839,
+        "guest_ack_27": 839,
+        "guest_iar_27": 839,
+        "guest_eoir_27": 839,
+        "maintenance_ack_25": 839
+      },
+      "psci_function": "0x84000008",
+      "psci_guest_elr": "0xffff8000800413f0",
+      "psci_guest_spsr": "0xa00000c5",
+      "host_terminal_el": 2,
+      "host_terminal_pc": "0x4008005c"
+    }
+  ],
+  "default_native_regression": {
+    "guest_app_sha256": "36c13bf0d756028cfd04e2f54398d9cd95fcbbcee62f771a8da31e5a13367443",
+    "host_sha256": "6804073011cfe7d3bdedb5cf0afdbb738fbd4355fed5873b05617758bee0da9b",
+    "guest_kernel_sha256": "98605db6f6e8a62c673c2aa1c6057da8cccddae8d918b438b810056ef0647a56",
+    "direct_exit": 43,
+    "two_hosted_exits": [
+      43,
+      43
+    ],
+    "app_memory": {
+      "sensor_argc": 5,
+      "sensor_count": 16,
+      "sensor_yields": 4,
+      "sensor_sum": 3960
+    },
+    "refusals": [
+      "missing",
+      "truncated",
+      "wrong_machine"
+    ]
+  }
+}
