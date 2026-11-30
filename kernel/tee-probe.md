@@ -1,5 +1,7 @@
 # TEE version probe / TEE 버전 조회
 
+Build and run all three components together on the TrustZone-enabled virtual board. / TrustZone을 활성화한 가상 보드에서 커널·모니터·TEE를 함께 실행합니다. [Full bench, firmware sources and recorded results / 재현 및 검증 기록](../verification/tee-smc/README.md)
+
 From `kernel/`, build with the pinned Rust toolchain. Leave `JNOX_PROFILE` and `JNOX_APP` unset. The initial integration uses `JNOX_BOARD=virt` (the default). / `kernel/`에서 지정된 Rust 버전으로 빌드합니다. `JNOX_PROFILE`과 `JNOX_APP`은 설정하지 않습니다. 첫 연동 보드는 기본값인 `JNOX_BOARD=virt`입니다.
 
 ```sh

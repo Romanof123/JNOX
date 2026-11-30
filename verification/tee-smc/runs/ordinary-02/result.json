@@ -1,0 +1,101 @@
+{
+  "mode": "ordinary",
+  "wall_timeout_seconds": 120,
+  "verdict": "PASS",
+  "inputs": {
+    "kernel": {
+      "name": "ordinary.elf",
+      "sha256": "dd266d456842ead217b9108e7afdc875ca3a042e59721fc2b560f4f59f624878"
+    },
+    "monitor": {
+      "name": "monitor.elf",
+      "sha256": "62ec8405e0f2dd4fef5ff668ba2cdb3afee0a4a0a85fa04f4b9d91185c1c6dd3"
+    },
+    "tee": {
+      "name": "tee.elf",
+      "sha256": "e491587e0983e7b19f4eb858bad9a3b8836671c2405e56c75d2f5bf43ad0c158"
+    },
+    "bios": {
+      "name": "combined.bin",
+      "sha256": "5298e41c955d0006af360518ff7975fda501f86d8db934ef2792640b94fd982b"
+    }
+  },
+  "python": "3.10.12",
+  "observer_sha256": {
+    "observe.py": "39cefe191e7a487096511b40e8830b0338b4a05297abc98e1656827cbf55c4af",
+    "gdb_remote.py": "cac2423009085c01bbf0e863a17adf2c2dafdea01d041d04edfb7f9a492fd542"
+  },
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "symbols": {
+    "monitor_enter_normal": "0x210",
+    "monitor_bad_handoff": "0x214",
+    "monitor_smc_entry": "0x1808",
+    "monitor_enter_secure": "0x1bb0",
+    "monitor_return_normal": "0x1dfc",
+    "monitor_fault": "0x1e00",
+    "tee_entry": "0x20000",
+    "tee_return_smc": "0x20040",
+    "tee_panic_park": "0x20068",
+    "tee_exception_park": "0x2006c",
+    "_start": "0x40200000",
+    "jnox_tee_smc": "0x4020009c",
+    "jnox_tee_resume": "0x402000a0"
+  },
+  "argv": [
+    "qemu-system-aarch64",
+    "-M",
+    "virt-6.2,secure=on,virtualization=off,gic-version=2",
+    "-cpu",
+    "cortex-a72",
+    "-smp",
+    "1",
+    "-m",
+    "128M",
+    "-accel",
+    "tcg",
+    "-nodefaults",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "file:runs/ordinary-02/serial.log",
+    "-S",
+    "-gdb",
+    "unix:<private-socket>,server=on,wait=off",
+    "-bios",
+    "images-02/combined.bin",
+    "-device",
+    "loader,file=images-02/ordinary.elf"
+  ],
+  "fp_remote_regnums": {
+    "V0": 34,
+    "FPSR": 66,
+    "FPCR": 67
+  },
+  "calls": [
+    {
+      "index": 1,
+      "case": "version",
+      "smc_pc": "0x4020009c",
+      "return_pc": "0x402000a0",
+      "reply": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "tee_entries": 1,
+      "seeded": 0
+    }
+  ],
+  "secure_entry_observations": [],
+  "uart": [
+    "JNOX M1 BOOT",
+    "JNOX TEE version (0,1,0,0)",
+    "JNOX TEE GATE SUPPORTED",
+    "JNOX M1 READY"
+  ]
+}
