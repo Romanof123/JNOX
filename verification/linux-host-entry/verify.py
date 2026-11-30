@@ -81,9 +81,6 @@ def capture_entry(gdb, qmp, host, files, scratch):
         require(observed[path.name] == digest(path), f"EL1-entry physical {path.name} contents differ")
     require(r.mem(ENTRY, 8) == int.from_bytes(files[0][1].read_bytes()[:8], "little"), "guest entry translation")
     require(r.mem(FDT, 4) == int.from_bytes(b"\xd0\x0d\xfe\xed", "little"), "guest DTB translation")
-    require(r.cmd("D") == "OK", "debugger detach failed")
-    if not request(qmp, "query-status")["running"]:
-        request(qmp, "cont")
     return {"registers": regs, "hcr_el2": hcr, "vtcr_el2": vtcr, "vttbr_el2": vttbr,
             "stage2_root": root, "live_input_sha256": observed}
 
@@ -151,6 +148,8 @@ def hosted(out, host, image, initrd, dtb, challenge):
                 request(qmp, "qmp_capabilities")
                 with startup_socket(temp/"gdb", proc) as gdb:
                     entry = capture_entry(gdb, qmp, host, ((ENTRY, image), (FDT, dtb), (INITRD, initrd)), temp/"mem")
+                if not request(qmp, "query-status")["running"]:
+                    request(qmp, "cont")
                 console = capture_console(qmp, proc, serial, challenge)
                 return {"entry": entry, "console": console, "serial_sha256": digest(serial)}
         finally:
