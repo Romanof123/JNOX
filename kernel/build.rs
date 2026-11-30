@@ -251,6 +251,13 @@ fn main() {
     } else {
         legacy_bench
     };
+    println!("cargo::rustc-check-cfg=cfg(jnox_tee_probe)");
+    // --all-features remains the existing cooperative benchmark.
+    if env::var_os("CARGO_FEATURE_TEE_PROBE").is_some() && !all_package_features_enabled() {
+        assert!(board == "virt" && bench == "boot" && profile.is_none() && app.is_none(),
+                "tee-probe requires the standalone virt boot configuration");
+        println!("cargo::rustc-cfg=jnox_tee_probe");
+    }
     // The winning backend owns its selector validation. A shadowed partition
     // feature cannot select diagnostic code or reject a higher-ranked bench.
     if bench == "partition" && env::var_os("CARGO_FEATURE_PARTITION_LEGACY_DIAG").is_some() {
