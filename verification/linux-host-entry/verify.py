@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import userspace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -57,7 +58,7 @@ def startup_socket(sockpath, proc):
     raise TimeoutError(f"QEMU did not open {sockpath.name}")
 
 
-def capture_entry(gdb, qmp, host, files, scratch):
+def capture_entry(gdb, qmp, host, files, scratch, full):
     r = Observer(gdb)
     host_symbols = symbols(host)
     r.stop(host_symbols["hv_guest_eret"], 9)
@@ -81,8 +82,11 @@ def capture_entry(gdb, qmp, host, files, scratch):
         require(observed[path.name] == digest(path), f"EL1-entry physical {path.name} contents differ")
     require(r.mem(ENTRY, 8) == int.from_bytes(files[0][1].read_bytes()[:8], "little"), "guest entry translation")
     require(r.mem(FDT, 4) == int.from_bytes(b"\xd0\x0d\xfe\xed", "little"), "guest DTB translation")
-    return {"registers": regs, "hcr_el2": hcr, "vtcr_el2": vtcr, "vttbr_el2": vttbr,
-            "stage2_root": root, "live_input_sha256": observed}
+    result = {"registers": regs, "hcr_el2": hcr, "vtcr_el2": vtcr, "vttbr_el2": vttbr,
+              "stage2_root": root, "live_input_sha256": observed}
+    if full:
+        result["stage2_map"] = userspace.read_map(ROOT, qmp, scratch, root)
+    return result
 
 
 def capture_console(qmp, proc, serial, challenge):
@@ -97,7 +101,7 @@ def capture_console(qmp, proc, serial, challenge):
         require(len(data) < 2_000_000, "unexpected console volume")
         if proc.poll() is not None:
             raise ValueError(f"QEMU exited before observation: {proc.returncode}")
-        if (b"HOST UNHANDLED" in data or b"HOST LINUX POWEROFF" in data) and now - last_change > .3:
+        if (b"HOST UNHANDLED" in data or b"HOST LINUX POWERED OFF" in data) and now - last_change > .3:
             break
         if now - last_change >= 12 or now - start >= 90:
             break
@@ -123,12 +127,12 @@ def capture_console(qmp, proc, serial, challenge):
             "pid1": "JNOX_LINUX_INIT pid=1" in guest,
             "pid1_challenge": f"JNOX_LINUX_INIT command=sha256sum result={response}" in guest,
             "pid1_requested_off": "JNOX_LINUX_INIT action=poweroff" in guest,
-            "host_diagnostic": next((s for s in reversed(host) if "UNHANDLED" in s or "POWEROFF" in s), None),
+            "host_diagnostic": next((s for s in reversed(host) if "UNHANDLED" in s or "POWERED OFF" in s), None),
             "trap": host_registers, "terminal_el": int(re.search(r"\bEL([0-3])[ht]\b", registers)[1]),
             "terminal_pc": int(re.search(r"\bPC=([0-9a-fA-F]+)\b", registers)[1], 16)}
 
 
-def hosted(out, host, image, initrd, dtb, challenge):
+def hosted(out, host, image, initrd, dtb, challenge, full=False):
     serial = out / "hosted-serial.log"
     with tempfile.TemporaryDirectory(prefix="jnox-linux-") as tmp:
         temp = Path(tmp)
@@ -137,6 +141,10 @@ def hosted(out, host, image, initrd, dtb, challenge):
                 "-monitor", "none", "-nic", "none", "-serial", "file:" + str(serial), "-S",
                 "-gdb", f"unix:{temp/'gdb'},server=on,wait=off", "-qmp", f"unix:{temp/'qmp'},server=on,wait=off",
                 "-kernel", str(host)]
+        if full:
+            args.extend(["-d", "int", "-D", str(out/"exceptions.log"),
+                         "-trace", "enable=gic_acknowledge_irq", "-trace", "enable=gic_cpu_read",
+                         "-trace", "enable=gic_cpu_write"])
         for item, file in (("image", image), ("initrd", initrd), ("dtb", dtb)):
             args.extend(["-fw_cfg", f"name=opt/org.jnox/linux-{item},file={file}"])
         (out / "hosted-argv.json").write_text(json.dumps(args, indent=2) + "\n")
@@ -147,7 +155,8 @@ def hosted(out, host, image, initrd, dtb, challenge):
                 require("QMP" in json.loads(qmp.readline()), "missing QMP greeting")
                 request(qmp, "qmp_capabilities")
                 with startup_socket(temp/"gdb", proc) as gdb:
-                    entry = capture_entry(gdb, qmp, host, ((ENTRY, image), (FDT, dtb), (INITRD, initrd)), temp/"mem")
+                    files = ((ENTRY, image), (FDT, dtb), (INITRD, initrd))
+                    entry = capture_entry(gdb, qmp, host, files, temp/"mem", full)
                 if not request(qmp, "query-status")["running"]:
                     request(qmp, "cont")
                 console = capture_console(qmp, proc, serial, challenge)
@@ -166,6 +175,7 @@ def main():
     p.add_argument("--fixture", type=Path, required=True, help="#502 verification/linux-guest directory")
     p.add_argument("--package", type=Path, required=True, help="prepared #502 offline package")
     p.add_argument("--out", type=Path, required=True, help="new private output directory")
+    p.add_argument("--userspace", action="store_true", help="require two hosted PID 1 runs, timer and VM shutdown")
     args = p.parse_args()
     fixture, package, out = (v.resolve() for v in (args.fixture, args.package, args.out))
     require(__debug__, "run Python with assertions enabled")
@@ -174,21 +184,38 @@ def main():
     out.mkdir(parents=True)
     subprocess.run([sys.executable, fixture / "baseline.py", "direct", "--package", package, "--out", out/"direct"], check=True)
     direct = json.loads((out / "direct/result.json").read_text())
-    challenge = secrets.token_hex(16)
-    dtb = build_fdt(out, initrd, challenge)
     env = dict(os.environ, CARGO_BUILD_JOBS="1", CARGO_TARGET_DIR=str(out / "target"))
     subprocess.run(["cargo", "build", "--locked", "--manifest-path", ROOT / "hypervisor/Cargo.toml", "--release",
                     "--target", TARGET, "--features", "linux-guest", "-j1"], cwd=ROOT, env=env, check=True)
     host = out / "target" / TARGET / "release/jnox-hypervisor"
-    result = hosted(out, host, image, initrd, dtb, challenge)
-    require((digest(image), digest(initrd)) == (IMAGE_SHA, CPIO_SHA), "Linux payload changed after boot")
-    result.update({"source": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+    result = {"source": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                    "tree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip(),
-                   "host_sha256": digest(host), "challenge": challenge, "dtb_sha256": digest(dtb),
-                   "direct": {k: direct[k] for k in ("package", "qemu_version", "observed", "serial_sha256")}})
-    (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS: verified Linux EL1 entry, identical payload bytes and a Linux-produced version banner")
-    print(json.dumps(result["console"]))
+                   "host_sha256": digest(host),
+                   "direct": {k: direct[k] for k in ("package", "qemu_version", "observed", "serial_sha256")}}
+    boots = []
+    for epoch in range(2 if args.userspace else 1):
+        trial = out
+        if args.userspace:
+            trial = out / f"hosted-{epoch + 1}"
+            trial.mkdir()
+        challenge = secrets.token_hex(16)
+        require(all(boot["challenge"] != challenge for boot in boots), "reused hosted challenge")
+        dtb = build_fdt(trial, initrd, challenge)
+        boot = hosted(trial, host, image, initrd, dtb, challenge, args.userspace)
+        boot.update({"challenge": challenge, "dtb_sha256": digest(dtb)})
+        require((digest(image), digest(initrd)) == (IMAGE_SHA, CPIO_SHA), "Linux payload changed after boot")
+        boots.append(boot)
+        if args.userspace:
+            result["hosted"] = boots
+            boot["devices"] = userspace.observations(trial, package)
+        else:
+            result.update(boot)
+        (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(boot["console"]))
+        if args.userspace:
+            userspace.check(boot, symbols(host), fixture, trial)
+    print("PASS: two hosted Linux PID 1 boots and shutdown" if args.userspace else
+          "PASS: verified Linux EL1 entry, identical payload bytes and a Linux-produced version banner")
 
 
 if __name__ == "__main__":

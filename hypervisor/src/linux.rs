@@ -4,6 +4,8 @@ use crate::{firmware_item, fw_byte, fw_bytes, fw_select, hv_enter_guest, hv_halt
             report_stage2, stage2, write};
 
 mod fdt;
+pub(super) mod devices;
+pub(super) mod vgic;
 
 const IMAGE_BASE: usize = 0x4020_0000;
 const DTB: usize = 0x47e0_0000;
@@ -86,6 +88,8 @@ pub fn boot() -> ! {
         layout.image.load(layout.entry);
         layout.initrd.load(INITRD);
         stage2::install();
+        devices::reset();
+        vgic::initialize();
         // EL2 boot rejected an enabled data cache. Publish RAM writes to PoC
         // and invalidate any stale instructions before Linux enables stage 1.
         let midr: u64;
@@ -104,5 +108,7 @@ pub fn boot() -> ! {
     line(b"HOST LINUX INITRD BYTES ", layout.initrd.size as u64);
     write(b"HOST LINUX EL1 ENTER\n");
     unsafe { hv_enter_guest(layout.entry, DTB) };
-    rejected(b"UNEXPECTED RETURN")
+    vgic::finish();
+    write(b"HOST LINUX POWERED OFF\n");
+    unsafe { hv_halt() }
 }
