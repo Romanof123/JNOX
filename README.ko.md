@@ -138,3 +138,7 @@ AArch64 QEMU에서 커널에 링크한 Rust 작업을 고정 우선순위 FIFO�
 | [추적 링크](trace/links.csv) | 문서 간 관계를 자동 검사할 수 있는 데이터 |
 
 작업 양식은 [변경 요청](.github/ISSUE_TEMPLATE/change-request.md), [PR 인계](.github/pull_request_template.md), [검증 증거](docs/templates/verification-evidence.md)에서 확인할 수 있습니다.
+
+## 라이선스
+
+별도 조건이 명시된 파일을 제외하고, J-NOX가 직접 작성한 코드·예제·문서는 [MIT 라이선스](LICENSE-MIT)와 [Apache 라이선스 2.0](LICENSE-APACHE) 중 하나를 선택해 사용할 수 있습니다(`MIT OR Apache-2.0`). 재사용한 Linux 드라이버와 저장소에 포함된 외부 패키지 등 제3자 자료에는 원래 라이선스와 고지가 적용됩니다.

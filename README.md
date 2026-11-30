@@ -138,3 +138,7 @@ On the single-core QEMU `virt` model, linked Rust jobs also run under earliest-d
 | [Trace links](trace/links.csv) | Machine-readable relationships shared by both language editions |
 
 Project templates cover [change requests](.github/ISSUE_TEMPLATE/change-request.md), [pull request handoffs](.github/pull_request_template.md), and [verification evidence](docs/templates/verification-evidence.en.md).
+
+## License
+
+You may use this project's original code, examples and documentation under either the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option (`MIT OR Apache-2.0`), unless a file specifies other terms. Third-party materials, including upstream Linux drivers and vendored dependencies, retain their own licenses and notices.
