@@ -4,6 +4,8 @@
 
 **기존 Alpine Linux 6.18.65-0-virt 커널이 JNOX EL2 호스트 위에서 EL1으로 부팅해 초기 콘솔 54줄을 출력했다.** 인터럽트 컨트롤러를 초기화하면서 게스트 IPA `0x08000004`의 GICv2 배포기 `GICD_TYPER` 레지스터를 읽을 때 정지했다. 호스트가 2단계 주소 변환 예외를 받아 EL2에서 대기했다. 호스트 위에서 PID 1까지 부팅하는 작업은 남아 있다.
 
+A fresh verifier single-stepped the host's return instruction into Linux and reconstructed the kernel version line from the guest's actual PL011 writes. 독립 검증자는 EL2 복귀 명령부터 Linux의 첫 명령까지 관측했고, 게스트가 PL011에 직접 쓴 문자로 커널 버전 줄을 복원했다. [Independent evidence and replay / 독립 검증과 재현](evidence/independent/README.md)
+
 | Observation / 관측 | Result / 결과 |
 | --- | --- |
 | ELF host and Linux entry / 호스트·Linux 진입 | Hardware execution breakpoints stopped at the host's final `ERET` in EL2h and the first Linux instruction in EL1h. Guest PC was `0x40200000`, `x0=0x47e00000` held the DTB guest address, `x1`–`x3` were zero, DAIF was masked and the stage-1 MMU was off. / 호스트의 마지막 `ERET`와 Linux 첫 명령에서 각각 EL2h 및 EL1h를 관측했다. 게스트 DTB 주소, 인자, 인터럽트 마스크 및 MMU 초기 상태도 확인했다. |
