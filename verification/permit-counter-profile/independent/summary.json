@@ -1,0 +1,67 @@
+{
+  "guest_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+  "primary_boots": 14,
+  "independent_rebuild_boots": 8,
+  "equality_by_profile": [
+    {
+      "hz": 62500000,
+      "equal": 0,
+      "repeated_policies": 2
+    },
+    {
+      "hz": 1000000,
+      "equal": 0,
+      "repeated_policies": 2
+    },
+    {
+      "hz": 100000,
+      "equal": 0,
+      "repeated_policies": 2
+    },
+    {
+      "hz": 10000,
+      "equal": 2,
+      "repeated_policies": 2
+    }
+  ],
+  "matched_counted_repetitions": 8,
+  "matched_fields": [
+    "B",
+    "A",
+    "C",
+    "D",
+    "head",
+    "order",
+    "fall",
+    "sha256_wire",
+    "equality"
+  ],
+  "authenticated_uart_ram_rows": 3674,
+  "code_section_sha256": {
+    "cache/apps/sender.elf": "4025164b30e2d634aabab2b7e9078495385aafe3f6733e5f9a785bb2506c3631",
+    "cache/apps/receiver.elf": "eff4d04834242bd400254e0f054dec19857fc56e5828ae03e50cbeb58a1ae93f",
+    "cache/apps/supervisor.elf": "a05d1cef812366746d56e7737f249b15d50a2c13d10734ae1725eb9b6148f459",
+    "runs/count0-fifo-10000/kernel.elf": "23c5eddfcb21812470e47a34a21f8c0b13bb22c116e7aa20582d334d4a05945b",
+    "runs/count0-fifo-100000/kernel.elf": "23c5eddfcb21812470e47a34a21f8c0b13bb22c116e7aa20582d334d4a05945b",
+    "runs/count0-fifo-1000000/kernel.elf": "23c5eddfcb21812470e47a34a21f8c0b13bb22c116e7aa20582d334d4a05945b",
+    "runs/count0-fifo-62500000/kernel.elf": "23c5eddfcb21812470e47a34a21f8c0b13bb22c116e7aa20582d334d4a05945b",
+    "runs/count0-rr-10000/kernel.elf": "39eea4baba4d51305c6561678ce347b7c5f95efe8f99810943236e8e092c5d72",
+    "runs/count0-rr-100000/kernel.elf": "793728f75d995c311802724317d1a909c2256401ed300c12ec23de374ea4ddfb",
+    "runs/count0-rr-1000000/kernel.elf": "a633f5a1787cff8be8a758630d4662abc1f54d8fc993b4f6e9c27324f7d84597",
+    "runs/count0-rr-62500000/kernel.elf": "7ef9f75e975e3f10cd77674e5d38296add28a90b491cc7c8e8031fe0bafa8d4a"
+  },
+  "controls": {
+    "contains-deadline": "inconclusive",
+    "touches-right": "inconclusive",
+    "touches-left": "inconclusive",
+    "late-check": "disproven",
+    "earlier-publish": "disproven",
+    "same-wrong-tick": "disproven",
+    "printed-check-timestamp-only": "UART differs from raw RAM",
+    "rescaled-printed-frequency-and-cpu-argument": "three original scheduler budgets in runtime RAM and UART",
+    "swapped-claimed-policy-and-quantum": "three original scheduler budgets in runtime RAM and UART",
+    "fabricated-empty-queue-consistent-in-RAM-and-UART": "observed queue matches serialized order",
+    "falsified-terminal-device-readback": "retained old identity and terminal low output",
+    "retagged-protected-frame-issued-time": "kernel snapshot equals both protected user pages"
+  }
+}

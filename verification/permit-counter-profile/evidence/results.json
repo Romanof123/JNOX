@@ -1,0 +1,1612 @@
+{
+  "issue": 514,
+  "source": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+  "rows": [
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-after",
+      "D": 966,
+      "C": 966,
+      "B": 976,
+      "A": 976,
+      "nominal_publication_minus_D": 10,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        10,
+        10
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        0,
+        0,
+        0
+      ],
+      "journal_order": "check-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "20af01a347d7c9c037dc4b3a1b3dc1b1311db39fb0638b7e4f3658beeffcf38c",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "71077f6dd6025ab9afd4b03e050891a05d090f9fe1b8abfde19faade6d4f1de3",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "04292a42cf9f6bf0d796cf7badee74840566e8e69e30ae59ed92952687940e49",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/control-arrival-after-fifo-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-after",
+      "D": 966,
+      "C": 966,
+      "B": 976,
+      "A": 976,
+      "nominal_publication_minus_D": 10,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        10,
+        10
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        0,
+        0,
+        0
+      ],
+      "journal_order": "check-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "7eeedff5c7ceaef299827de417081489c3ed6f48fe6b4b1508b7ca83931eb664",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "8d8ea7399bc5f6520687b59ea404fc69ce127301c71c6e9b260c9523274d3d69",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "29669664ae7c14ff930297a4919e64be6b06ae14ecfe5131ed0edc00bcf15dd0",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/control-arrival-after-rr-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-before",
+      "D": 966,
+      "C": 966,
+      "B": 956,
+      "A": 956,
+      "nominal_publication_minus_D": -10,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        -10,
+        -10
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 229,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "1a87cb4039b53e3abef1fbda5f07188ef5b54dd59cca399ffa871c3ec70b2a5c",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "6bd768c1814c21467a98d015f43cd78bb00f8b33de3b2be86a1ad975c7595072",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "9a8d696a4c1a6e79248af6bf6158448ef690318c8f70989eb8847afa08cd6b32",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/control-arrival-before-fifo-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-before",
+      "D": 966,
+      "C": 966,
+      "B": 956,
+      "A": 956,
+      "nominal_publication_minus_D": -10,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        -10,
+        -10
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 229,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "76a981545f5249e24ad96b02d05908d3c6159dc5566660c4bfa4b8b11268ecad",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "8a8b9a69fb056ac1dd54aa941f803f63da749d2aaece98d7a725c54c54e9795f",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "fc808ca8f030efd4bab7fc562460555a885c1202957a143f24ce2ecf5faa7b72",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/control-arrival-before-rr-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "exact",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 966,
+      "C": 966,
+      "B": 966,
+      "A": 966,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "39c48d7ff15e04018f3b42ff63a7b6fdc24b89bdebfa899f8a6cf25691d36061",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "d50216e73f84debbaf517598c13dae7f764a494d59633f8f1342fac61337b36e",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "76018d3bcaa334473c9572c3edd2019f50e2f5d69a75b6a38326874a5a74a08c",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-fifo-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": true
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 100000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 9669,
+      "C": 9670,
+      "B": 9669,
+      "A": 9669,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 1,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 244,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "03d4c765fcc226b8787c4e1f5240aedf1a5826d26a03106dcd74e1305e14d6ef",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "d50216e73f84debbaf517598c13dae7f764a494d59633f8f1342fac61337b36e",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "41d883893bc71210b0ef6ebfb9792e987ffe8fdddbbaf7ac98272fc9b31c3579",
+      "frame_sha256": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-fifo-100000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 1000000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 96698,
+      "C": 96711,
+      "B": 96702,
+      "A": 96704,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        4,
+        6
+      ],
+      "actual_check_minus_D": 13,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "a333be638a03718f1397a23fee0c1c95fb4a608a506ec69ae826ee3e42fb256b",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "d50216e73f84debbaf517598c13dae7f764a494d59633f8f1342fac61337b36e",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "20a002e36982a8b178275dd34e2f137d217cc82493a9984cde0db31af37aab40",
+      "frame_sha256": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-fifo-1000000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6043648,
+      "C": 6044461,
+      "B": 6043934,
+      "A": 6044066,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        286,
+        418
+      ],
+      "actual_check_minus_D": 813,
+      "fall_minus_C": [
+        9,
+        10
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "d3e8f4ca61ddeedbe26791890538706fc44a645620d1bd66e2d5c23b24939c8a",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "d50216e73f84debbaf517598c13dae7f764a494d59633f8f1342fac61337b36e",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "4840152b6ec7debdcb85857e0ae3e9da412fa37d07d2c43128c9b13f360b4907",
+      "frame_sha256": "aa682eef90cd9b0a4b0f1f7ff2cac87de74562951c013081b7ed2235e585fa5b",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-fifo-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "exact",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 966,
+      "C": 966,
+      "B": 966,
+      "A": 966,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "26fd6deeac68a7d03f379f2847fc5933c862364e38fde3c53ab9f21c3f3d9b68",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "3ac37082bb29c6eff73854602f8129d445dc38ecea0abf3bc4e17018a845225d",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "0ca5cf557fe685b8639f4ef0482ffffd6434de2e43dcd6847da5abe8dcb7852f",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-rr-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": true
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 100000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 9669,
+      "C": 9670,
+      "B": 9669,
+      "A": 9669,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 1,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 240,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "a626f551a7ca9c90654e30097f917be56cb5936983fbd1f90a3f8e22af12540b",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "0817999dd21bd24be785dadee1b56522ca1902fcc83e6c65ec93df21208e48bb",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "e5c5b850dabf1b94b153834e504481c0cba0820c2217b4c02048a3c0bb229ce0",
+      "frame_sha256": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-rr-100000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 1000000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 96698,
+      "C": 96711,
+      "B": 96703,
+      "A": 96705,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        5,
+        7
+      ],
+      "actual_check_minus_D": 13,
+      "fall_minus_C": [
+        1,
+        1
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "64dbbf1fa1ab0c18e18c1ee1ceb91d557bb521d1eed6c76aa3b59c8719e349a4",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "e3e5300f9dd638348664b5fef9dfb1baa885e67682ddf2ff5f4c1156f18d5274",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "250cae6d143aea26a20e9ad841f1cea6306fee794a1059b85d307ce55860f732",
+      "frame_sha256": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-rr-1000000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6043663,
+      "C": 6044619,
+      "B": 6044068,
+      "A": 6044200,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        405,
+        537
+      ],
+      "actual_check_minus_D": 956,
+      "fall_minus_C": [
+        9,
+        9
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "0152f70a04a0d8f190e4fb3acddf1ef4b84e7a72d8c1f3689d454d0aa6dd7a0c",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "ccca98309e032c54dddedbf0bd328fd8363182e3556549aa6d1026106143dcf9",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "ac7e4665f3c2d5e6926a7a82d82098ea2cf468e1d70465fb808f646a391d1b99",
+      "frame_sha256": "ea61b224b0215e6998351e5eab8cd6c1987f3f0a86a7bd39713f500d875fa055",
+      "matched_ram_journal_records": 167,
+      "run": "development/count0-rr-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "default",
+      "policy": "fifo",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6375502,
+      "C": 6387598,
+      "B": 6379641,
+      "A": 6379906,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        4139,
+        4404
+      ],
+      "actual_check_minus_D": 12096,
+      "fall_minus_C": [
+        1082,
+        1087
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "796f128a904d6fd441a9167f94ab6a8abe9f768a0dc5db7bb0af4896b6112823",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "d50216e73f84debbaf517598c13dae7f764a494d59633f8f1342fac61337b36e",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "d9a7b0a73bdab881b02277baee568662ae55fafd213ad621a5f2d03d4add5860",
+      "frame_sha256": "f5f99acdaf4ab3e92e7945403f5c11e139d463369a4c60971b42c7781abf5469",
+      "matched_ram_journal_records": 167,
+      "run": "development/default-fifo-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "default",
+      "policy": "rr",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6262004,
+      "C": 6277516,
+      "B": 6268301,
+      "A": 6268607,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        6297,
+        6603
+      ],
+      "actual_check_minus_D": 15512,
+      "fall_minus_C": [
+        1183,
+        1188
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "257a499d03a33d953e5d111816d925bc455153ec5d19e903626c5d580ac90fff",
+        "receiver": "5532edb3e996d02df540fd62a6b690ab2ad3fb17c858548917fae6ceec7dc413",
+        "supervisor": "88f20135a3d1fb0ebf47898dae4afb25348ae12a8adee123e981b448f163a0b4"
+      },
+      "uart_sha256": "4c06d37c4b51231d3d03bb0a9bef0723967d0165512f67c3477925ab0bf77b78",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "ccca98309e032c54dddedbf0bd328fd8363182e3556549aa6d1026106143dcf9",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "bc9349751d1a6a85b2ba5a8da134bd1fcf68a0a5eceb25bc53ebdf726f738986",
+      "frame_sha256": "fb081b83fa94ce36ff0a14f919bf0093c62fa7893d9b88f39d60e9be1b2c24c8",
+      "matched_ram_journal_records": 167,
+      "run": "development/default-rr-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "exact",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 966,
+      "C": 966,
+      "B": 966,
+      "A": 966,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "0dac9dda137a4030e80ed554985f521a589b15d30df978550ecf0ef40505d889",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "6c6745f30e10b482d54189cc6a510355bbf12921d3685632cc2b575a0ea21981",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "6daec20c616a21af27e878b90fab99e795b1f37a2ebff3e85af7bb1536c797b6",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-fifo-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": true
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 100000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 9669,
+      "C": 9670,
+      "B": 9669,
+      "A": 9669,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 1,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 244,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "6401831691006d9d97ae8bf1ee8973966c3c7bd9ad395df599cea97f0129c97f",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "6c6745f30e10b482d54189cc6a510355bbf12921d3685632cc2b575a0ea21981",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "64cde4fdc48b398995752362feaa2bb4e3e2064647aa1a7114014588babc6256",
+      "frame_sha256": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-fifo-100000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 1000000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 96698,
+      "C": 96711,
+      "B": 96702,
+      "A": 96704,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        4,
+        6
+      ],
+      "actual_check_minus_D": 13,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "0573ee60132176fa66402ec4d5cd5e3bd751e9377a9e4c42de908544fc5cdddd",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "6c6745f30e10b482d54189cc6a510355bbf12921d3685632cc2b575a0ea21981",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "4a247169ab3f30ce227d7c1cb4502f4f6de990b5bdc2b46f8bdd5e48d49d0195",
+      "frame_sha256": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-fifo-1000000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "fifo",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6043648,
+      "C": 6044461,
+      "B": 6043934,
+      "A": 6044066,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        286,
+        418
+      ],
+      "actual_check_minus_D": 813,
+      "fall_minus_C": [
+        9,
+        10
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "afc38a9b309cc6080fee5bb58eb4a6720cd40c7d70a2498eb2d45ec7fe569b2c",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "6c6745f30e10b482d54189cc6a510355bbf12921d3685632cc2b575a0ea21981",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "2a9a282da12fba3a332c083deae4a5bf5c61a61dd2114a6c2a43929634811df1",
+      "frame_sha256": "aa682eef90cd9b0a4b0f1f7ff2cac87de74562951c013081b7ed2235e585fa5b",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-fifo-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "exact",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 10000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 966,
+      "C": 966,
+      "B": 966,
+      "A": 966,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 0,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "13fe6d60d313be446df2052dd1b204c00cf8766d9a90534bac6c73a10013ef56",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "8f46f8a40569b034e80b2da559440b340d709722f2b3e5bd9f05580f23eda731",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "7e2d4d1440f21ba038edec593b858cb390aa9d1e0daea47c514e16d59b49e0ac",
+      "frame_sha256": "0d0bc88acf12ff236a061c168a79e38b704857ca51e29610aad87f314ec75db4",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-rr-10000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": true
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 100000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 9669,
+      "C": 9670,
+      "B": 9669,
+      "A": 9669,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        0,
+        0
+      ],
+      "actual_check_minus_D": 1,
+      "fall_minus_C": [
+        0,
+        0
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 240,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "73212fe3e9bfc633e94d959cc1db77787773a1a650d814a04cbefbde489846c9",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "998331cd17593c9a29d8d98c7deadee99e2937a32bff1f9021d3a5f5ae0a4b14",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "4a686b4a772efbfcceb61680b28a1b64a67df0128bf6ba6f5d2999c7dca570ce",
+      "frame_sha256": "efbf9a36e0daf0bc3431d8311253d46dc87f29b6c0128f208ce141e13a3a3593",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-rr-100000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 1000000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 96698,
+      "C": 96711,
+      "B": 96703,
+      "A": 96705,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        5,
+        7
+      ],
+      "actual_check_minus_D": 13,
+      "fall_minus_C": [
+        1,
+        1
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 232,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "947179dc1f5767467f1a576497127d4a7fd70b14d1f5d647f7792aae6eb93949",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "7d25887ed577ec9932d8e83a7f78a6b25fdb63106db1899287205da3aac642b7",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "65f903ce574f5c8efc6bc4f0f23301d878a24640a544590b142d8070c2560989",
+      "frame_sha256": "168fb19d4f6772bdde09044464f9de555c6670dfc0c2bf078800147cc9a60592",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-rr-1000000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    },
+    {
+      "classification": "disproven",
+      "clock": "count0",
+      "policy": "rr",
+      "hz": 62500000,
+      "reference_hz": 62500000,
+      "profile": "arrival-same",
+      "D": 6043663,
+      "C": 6044619,
+      "B": 6044068,
+      "A": 6044200,
+      "nominal_publication_minus_D": 0,
+      "nominal_check_minus_D": 0,
+      "actual_publication_minus_D": [
+        405,
+        537
+      ],
+      "actual_check_minus_D": 956,
+      "fall_minus_C": [
+        9,
+        9
+      ],
+      "head_at_check": [
+        1,
+        16,
+        44
+      ],
+      "journal_order": "publication-first",
+      "terminal_enable": 0,
+      "safety_dropped": 0,
+      "scheduler_dropped": 233,
+      "pid_exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "opening_observations": 17,
+      "safety_records": 167,
+      "app_hashes": {
+        "sender": "bedfe682df24231c792ecea5195d298454072f14dda65ac95591188a49757428",
+        "receiver": "e8e55d77ac54b671f160634a752471b0b500d2d09c49252ceab7fa505b6eb4fc",
+        "supervisor": "baabcd4e80f85458caf17c7de8b8f1c8e0db8b842ba6ed75aafb6938806f9139"
+      },
+      "uart_sha256": "3c0075a4b9d844ca457d21e6ea6b6a14dcb367969f5ade1c31124040aa286889",
+      "source_revision": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+      "input_mode": "sealed-run",
+      "kernel_sha256": "fc80263b522a41db33bbaa9e6a0ae59899f2abd72bba6677df2e308a573fe041",
+      "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+      "receipt_sha256": "9ed86151048f8d2ab5e40987f3a0549d85d0d182f7a7c7700cb534343dbc0125",
+      "frame_sha256": "ea61b224b0215e6998351e5eab8cd6c1987f3f0a86a7bd39713f500d875fa055",
+      "matched_ram_journal_records": 167,
+      "run": "independent/count0-rr-62500000",
+      "controls": {
+        "interval_cases": 6,
+        "trace_mutations": [
+          "wrong CRC",
+          "missing frame",
+          "exit mismatch",
+          "lost safety row",
+          "final output active"
+        ],
+        "real_exact_widened_to_inconclusive": false
+      }
+    }
+  ]
+}
