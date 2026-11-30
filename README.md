@@ -24,6 +24,10 @@ The automotive project targets ISO 26262 ASIL D safety goals for a specific prod
 
 Dashed boxes show planned components. On AArch64 QEMU, selected upstream driver callbacks run in a native J-NOX service. An adapter provides the Linux APIs used by the selected source. This build boots the J-NOX kernel alone. [Driver evidence](https://github.com/Romanof123/JNOX/tree/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq) · [Architecture and isolation](docs/architecture.en.md)
 
+## Display, X11 and kernel logs
+
+On AArch64 QEMU virt, an optional Rust display service accepts input and updates the guest screen. A native C X11 client can show a window rendered by an external X server on that same screen. The interactive serial shell exposes recent kernel events through `dmesg`. Two local Rust apps can also draw overlapping windows and receive input when focused. [Local windows and guest captures](docs/evidence/native-window-pair.en-ko.md) · [Guest screenshots and original measurements](docs/evidence/native-display-x11-shell.en-ko.md) · [Build the X11 example](examples/native-x11/README.md) · [Resident compositor and Xwayland](https://github.com/Romanof123/JNOX/issues/412)
+
 ## Native applications and IPC
 
 On AArch64 QEMU `virt`, a text policy assigns periods, priorities, deadlines and optional watchdogs to native C and Rust task entries. The example packages five apps and shows how to change monitoring while reusing the same ELFs. [Build and boot the task-policy example](examples/native-task-policy/README.md)

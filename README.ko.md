@@ -24,6 +24,10 @@ J-NOX는 **Just-enough Nucleus, Open eXtensions**의 약자입니다. 신뢰 커
 
 점선은 계획 중인 구성을 나타냅니다. AArch64 QEMU에서 선별한 Linux 드라이버의 원본 콜백은 J-NOX 네이티브 서비스로 실행됩니다. 소스가 사용하는 Linux API는 어댑터가 제공하며 커널은 J-NOX 하나만 부팅합니다. [드라이버 검증 기록](https://github.com/Romanof123/JNOX/tree/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq) · [아키텍처와 격리 설계](docs/architecture.md)
 
+## 화면, X11 및 커널 로그
+
+AArch64 QEMU virt에서 선택형 Rust 화면 서비스가 입력을 받아 게스트 화면을 갱신한다. 네이티브 C X11 앱은 외부 X 서버가 그린 창을 같은 게스트 화면에 표시할 수 있다. 대화형 시리얼 셸에서는 `dmesg`로 최근 커널 이벤트를 읽는다. 로컬 Rust 앱 두 개가 각자 만든 창을 겹쳐 표시하고 포커스된 앱으로 입력을 전달하는 구성도 검증했다. [로컬 창과 게스트 캡처](docs/evidence/native-window-pair.en-ko.md) · [실제 화면과 검증 원본](docs/evidence/native-display-x11-shell.en-ko.md) · [X11 예제 빌드](examples/native-x11/README.md) · [상주 합성기와 Xwayland](https://github.com/Romanof123/JNOX/issues/412)
+
 ## 네이티브 앱과 IPC
 
 AArch64 QEMU `virt`에서는 텍스트 정책 파일로 네이티브 C·Rust 태스크의 주기, 우선순위, 마감과 선택적 감시 시간을 지정합니다. 예제에서는 앱 5개를 패키징하고 같은 ELF를 재사용해 감시 설정을 변경합니다. [태스크 정책 예제 빌드 및 부팅](examples/native-task-policy/README.md)
