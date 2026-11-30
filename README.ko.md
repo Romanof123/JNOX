@@ -2,11 +2,19 @@
 
 [English](README.md) · 한국어
 
-[개발 가이드](docs/developer-guide.ko.md) · [파일시스템 계획](docs/filesystem-plan.md)
+[개발 가이드](docs/developer-guide.ko.md) · [파일시스템 계획](docs/filesystem-plan.md) · [근거 문서 목록(llms.txt)](https://raw.githubusercontent.com/Romanof123/JNOX/main/llms.txt)
 
-J-NOX는 기능안전 요구사항이 있는 임베디드 시스템을 위해 Rust로 개발하는 실시간 운영체제입니다. 예측 가능한 실행 시간과 격리, 멀티스레딩, 응용 프로그램과 장치 드라이버 지원을 우선합니다.
+J-NOX(JNOX, 제이녹스)는 기능안전 요구사항이 있는 임베디드 시스템을 위해 Rust로 개발하는 실시간 운영체제(RTOS)입니다. 예측 가능한 실행 시간과 격리, 멀티스레딩, 응용 프로그램과 장치 드라이버 지원을 우선합니다.
 
 J-NOX는 **Just-enough Nucleus, Open eXtensions**의 약자입니다. 신뢰 커널을 작게 유지하며, 장치 드라이버는 J-NOX용 Rust로 작성하거나 선별한 Linux C 원본을 J-NOX용으로 빌드합니다.
+
+## Arm64(AArch64) QEMU 실행 결과
+
+- **`main`의 네이티브 C 셸.** QEMU `virt` 단일 코어에서 FIFO 스케줄링으로 `cat sample.txt | wc -l`을 실행했습니다. 줄바꿈 문자가 두 개인 입력을 별도 실행 파일인 `cat`과 `wc`가 처리했고, `wc`는 숫자 `2`와 줄바꿈을 출력했습니다. 셸과 두 프로그램의 종료 상태는 모두 0이었습니다. [셸 독립 검증](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
+- **`main`에서 실행한 Linux C 드라이버.** J-NOX 네이티브 서비스가 Linux `virtio_net.c`의 원본 송신 완료 콜백을 실행했습니다. 독립 검증에서는 QEMU 부팅 두 번에 걸쳐 부팅당 콜백 진입 80회와 게스트 응답 80건을 대조했습니다. [드라이버 검증](https://github.com/Romanof123/JNOX/blob/5dabcd904a83b0301650c971d4eba4e884fd1eb5/docs/evidence/native-linux-net-tx-irq/README.md)
+- **초안 PR #505의 Alpine Linux 게스트.** 별도 실험에서는 QEMU로 에뮬레이션한 Cortex-A72 코어 하나에서 J-NOX가 EL2 호스트로 동작했고, Alpine Linux 게스트가 BusyBox PID 1까지 부팅됐습니다. 독립 검증에서 두 번 부팅해 매번 새로 준 입력에 대한 응답을 확인했습니다. [초안 PR #505](https://github.com/Romanof123/JNOX/pull/505) · [게스트 독립 검증](https://github.com/Romanof123/JNOX/blob/8242428779fe9c9cebaea41c239b13e6cba2ab94/verification/linux-host-entry/evidence/userspace-independent/README.md)
+
+자동차 적용에서는 특정 제품 구성의 ISO 26262 ASIL D 안전 목표를 지향합니다. 제품 인증과 실보드 검증은 남아 있습니다. [제품 기획](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/product-plan.md)
 
 ## 시스템 아키텍처
 
