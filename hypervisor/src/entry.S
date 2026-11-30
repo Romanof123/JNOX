@@ -40,7 +40,8 @@ hv_vectors:
     slot hv_host_fault
     .endr
     slot hv_lower_sync
-    .rept 7
+    slot hv_lower_irq
+    .rept 6
     slot hv_host_fault
     .endr
 .balign 128
@@ -94,6 +95,15 @@ hv_guest_eret:
 .global hv_lower_sync
 hv_lower_sync:
     sub sp,sp,#256
+    str x30,[sp,#240]
+    adr x30,hv_guest_exception
+    b .Lsave_guest
+.global hv_lower_irq
+hv_lower_irq:
+    sub sp,sp,#256
+    str x30,[sp,#240]
+    adr x30,hv_guest_irq
+.Lsave_guest:
     stp x0,x1,[sp,#0]
     stp x2,x3,[sp,#16]
     stp x4,x5,[sp,#32]
@@ -109,9 +119,8 @@ hv_lower_sync:
     stp x24,x25,[sp,#192]
     stp x26,x27,[sp,#208]
     stp x28,x29,[sp,#224]
-    str x30,[sp,#240]
     mov x0,sp
-    bl hv_guest_exception
+    blr x30
     cbnz x0,hv_return_to_host
     ldp x0,x1,[sp,#0]
     ldp x2,x3,[sp,#16]

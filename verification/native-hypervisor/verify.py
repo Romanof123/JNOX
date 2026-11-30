@@ -116,8 +116,13 @@ def guest_result(memory, app, guest, to_pa):
     return actual
 
 
-def baseline(memory, app, guest):
-    return {"app": guest_result(memory, app, guest, lambda ipa: ipa)}
+def baseline(memory, app, guest, pc):
+    # This guest identity-maps its own kernel text. Either PC in the two-word
+    # WFE/back-edge loop can be sampled when QMP stops the direct boot.
+    loop = struct.pack("<II", 0xd503205f, 0x17ffffff)
+    starts = [va for va in (pc, pc - 4) if memory.bytes(va, 8) == loop]
+    need(len(starts) == 1, "direct guest did not park in its terminal WFE loop")
+    return {"app": guest_result(memory, app, guest, lambda ipa: ipa), "park_start": starts[0]}
 
 
 def hosted(memory, app, guest, host):
@@ -171,10 +176,12 @@ def run_vm(out, machine_args, last, expected_el, inspect=None, timeout=30):
                     observed = re.search(r"\bEL([0-3])[ht]\b", registers)
                     need(observed and int(observed.group(1)) == expected_el,
                          f"terminal CPU exception level: {registers[-260:]}")
-                    observations = inspect(Memory(stream, Path(temp) / "page.bin")) if inspect else {}
+                    pc = int(re.search(r"\bPC=([0-9a-fA-F]+)\b", registers).group(1), 16)
+                    observations = inspect(Memory(stream, Path(temp) / "page.bin"), pc) if inspect else {}
                     request(stream, "quit")
             lines = uart.read_bytes().decode("ascii").splitlines()
-            return {"uart_sha256": sha(uart), "lines": lines, "terminal_el": expected_el, **observations}
+            return {"uart_sha256": sha(uart), "lines": lines, "terminal_el": expected_el,
+                    "terminal_pc": pc, **observations}
         finally:
             if proc.poll() is None:
                 proc.terminate()
@@ -202,14 +209,19 @@ def main():
     identities = [sha(x) for x in (host, guest, app)]
     app_id = "NATIVE EL0 ELF " + sha(app)
     direct = run_vm(out / "direct", ["-machine", "virt,virtualization=off,gic-version=2", "-m", "128M",
-                    "-kernel", guest], b"NATIVE EL0 EXIT 43", 1, lambda mem: baseline(mem, app, guest))
+                    "-kernel", guest], b"NATIVE EL0 EXIT 43", 1, lambda mem, pc: baseline(mem, app, guest, pc))
     need(direct["lines"].count(app_id) == 1 and direct["lines"][-1] == "NATIVE EL0 EXIT 43", "direct app oracle")
     machine = ["-machine", "virt,virtualization=on,gic-version=2", "-m", "256M", "-kernel", host]
     name = "name=opt/org.jnox/guest-elf,file="
     vm = run_vm(out / "hosted", [*machine, "-fw_cfg", name + str(guest)], b"HOST RUNS COMPLETE", 2,
-                lambda mem: hosted(mem, app, guest, host))
-    need([line[6:] for line in vm["lines"] if line.startswith("GUEST ")] == direct["lines"] * 2,
-         "hosted guest UART differs from two direct boots")
+                lambda mem, _pc: hosted(mem, app, guest, host))
+    guest_outputs = [line[6:] for line in vm["lines"] if line.startswith("GUEST ")]
+    need(guest_outputs == direct["lines"] * 2, "hosted guest UART differs from two direct boots")
+    for epoch in (1, 2):
+        begin = vm["lines"].index(f"HOST GUEST ENTER {epoch}")
+        end = vm["lines"].index(f"HOST GUEST PARKED {epoch}")
+        epoch_outputs = [s[6:] for s in vm["lines"][begin + 1:end] if s.startswith("GUEST ")]
+        need(epoch_outputs == direct["lines"], f"guest output did not belong to epoch {epoch}")
     def values(label):
         prefix = "HOST " + label + " "
         return [int(line[len(prefix):], 16) for line in vm["lines"] if line.startswith(prefix)]
@@ -219,17 +231,26 @@ def main():
     need(hcr & 1 == 1 and (vttbr & DESC_ADDRESS) == vm["stage2_root"], "inactive or incorrect stage-2 root")
     need(vtcr & 63 == 25 and (vtcr >> 6) & 3 == 1 and (vtcr >> 14) & 3 == 0,
          "expected a 39-bit, 4 KiB, level-1 stage-2 walk")
-    need([p & 31 for p in values("WFE SPSR")] == [5, 5], "guest parks must originate in EL1h")
+    need(values("TIMER INTID") == [26, 26], "expected physical EL2 timer interrupts at both guest parks")
+    need([p & 31 for p in values("TIMER SPSR")] == [5, 5], "guest parks must originate in EL1h")
+    timer_pcs = values("TIMER ELR")
+    need(len(timer_pcs) == 2 and all(pc in (direct["park_start"], direct["park_start"] + 4) for pc in timer_pcs),
+         "hosted guest timers must interrupt the same park loop seen in the direct boot")
     markers = [line for line in vm["lines"] if line.startswith("HOST ")]
-    for marker in ("HOST EL2 READY", "HOST STAGE2 ON", "HOST GUEST ENTER 1", "HOST GUEST WFE 1",
-                   "HOST GUEST ENTER 2", "HOST GUEST WFE 2", "HOST RUNS COMPLETE"):
+    for marker in ("HOST EL2 READY", "HOST STAGE2 ON", "HOST GUEST ENTER 1", "HOST GUEST PARKED 1",
+                   "HOST GUEST ENTER 2", "HOST GUEST PARKED 2", "HOST RUNS COMPLETE"):
         pos = next((i for i, line in enumerate(markers) if line == marker or line.startswith(marker + " ")), None)
         need(pos is not None, f"missing ordered host milestone: {marker}")
         markers = markers[pos + 1:]
     controls = {}
     invalid = out / "not-a-guest.bin"
     invalid.write_bytes(b"invalid guest image")
-    for label, extra in (("missing", []), ("invalid", ["-fw_cfg", name + str(invalid)])):
+    wrong_arch = out / "wrong-machine.elf"
+    wrong_image = bytearray(guest.read_bytes())
+    struct.pack_into("<H", wrong_image, 18, 62)  # ELF e_machine = EM_X86_64
+    wrong_arch.write_bytes(wrong_image)
+    for label, extra in (("missing", []), ("truncated", ["-fw_cfg", name + str(invalid)]),
+                         ("wrong_machine", ["-fw_cfg", name + str(wrong_arch)])):
         trial = run_vm(out / label, [*machine, *extra], b"HOST REJECT GUEST IMAGE", 2)
         need(not any(line.startswith(("HOST GUEST ENTER", "GUEST ")) for line in trial["lines"]),
              "rejected image entered a guest")
@@ -240,7 +261,7 @@ def main():
               "qemu": subprocess.check_output(["qemu-system-aarch64", "--version"], text=True).splitlines()[0],
               "direct": direct, "hosted": vm, "controls": controls}
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("PASS: direct guest, two hosted runs, stage-2 isolation map and two refused images")
+    print("PASS: direct guest, two hosted runs, stage-2 isolation map and three refusal controls")
 
 
 if __name__ == "__main__":

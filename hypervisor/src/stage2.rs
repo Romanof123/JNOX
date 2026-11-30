@@ -38,8 +38,8 @@ pub unsafe fn install() {
         // walks, start level 1 and 39-bit IPA. VMID 1 uses this one table.
         let vtcr = (1u64 << 31) | (2 << 16) | (3 << 12) | (1 << 10) | (1 << 8) | (1 << 6) | 25;
         let vttbr = (1u64 << 48) | (&raw const HV_STAGE2_ROOT) as u64;
-        // AArch64 EL1, trap WFE/WFI, route physical IRQ/FIQ/SError to EL2, VM on.
-        let hcr = (1u64 << 31) | (3 << 13) | (7 << 3) | 1;
+        // AArch64 EL1, route physical IRQ/FIQ/SError to EL2, stage 2 on.
+        let hcr = (1u64 << 31) | (7 << 3) | 1;
         asm!("dsb sy", "msr vtcr_el2, {v}", "msr vttbr_el2, {b}", "isb",
              "tlbi vmalls12e1is", "dsb ish", "isb", "msr cnthctl_el2, {timers}",
              "msr hcr_el2, {h}", "isb", v=in(reg) vtcr, b=in(reg) vttbr,

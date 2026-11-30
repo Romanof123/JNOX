@@ -4,6 +4,7 @@
 use core::{arch::{asm, global_asm}, panic::PanicInfo, ptr};
 mod image;
 mod stage2;
+mod timer;
 
 global_asm!(include_str!("entry.S"), options(raw));
 
@@ -12,6 +13,8 @@ const FW_CFG: usize = 0x0902_0000;
 const MAX_ELF: usize = 16 * 1024 * 1024;
 static mut ELF: [u8; MAX_ELF] = [0; MAX_ELF];
 static mut LINE_START: bool = true;
+static mut GUEST_IMAGE: Option<image::Image<'static>> = None;
+static mut TIMER_TICKS: u32 = 0;
 
 unsafe extern "C" {
     fn hv_enter_guest(entry: usize);
@@ -74,7 +77,13 @@ extern "C" fn hv_main() -> ! {
     let Some(image) = (unsafe { guest_file() }).and_then(image::Image::parse) else {
         write(b"HOST REJECT GUEST IMAGE\n"); unsafe { hv_halt() }
     };
-    unsafe { stage2::install(); }
+    // The single boot CPU publishes this immutable image before IRQ routing.
+    let image = unsafe {
+        GUEST_IMAGE = Some(image);
+        stage2::install();
+        timer::initialize();
+        (&*(&raw const GUEST_IMAGE)).as_ref().unwrap()
+    };
     let (hcr, vtcr, vttbr): (u64, u64, u64);
     unsafe { asm!("mrs {}, hcr_el2","mrs {}, vtcr_el2","mrs {}, vttbr_el2",
                   out(reg) hcr, out(reg) vtcr, out(reg) vttbr, options(nostack)); }
@@ -86,10 +95,11 @@ extern "C" fn hv_main() -> ! {
             image.restore();
             stage2::reset();
             LINE_START = true;
+            TIMER_TICKS = 0;
         }
         write(b"HOST GUEST ENTER "); byte(epoch); byte(b'\n');
-        unsafe { hv_enter_guest(image.entry); }
-        write(b"HOST GUEST WFE "); byte(epoch); byte(b'\n');
+        unsafe { timer::arm(); hv_enter_guest(image.entry); }
+        write(b"HOST GUEST PARKED "); byte(epoch); byte(b'\n');
     }
     write(b"HOST RUNS COMPLETE\n");
     unsafe { hv_halt() }
@@ -129,10 +139,6 @@ extern "C" fn hv_guest_exception(regs: &mut [u64; 31]) -> u64 {
     unsafe { asm!("mrs {}, esr_el2","mrs {}, far_el2","mrs {}, hpfar_el2",
         "mrs {}, elr_el2","mrs {}, spsr_el2",out(reg) esr,out(reg) far,
         out(reg) hpfar,out(reg) pc,out(reg) spsr,options(nostack)); }
-    if spsr & 31 == 5 && esr >> 26 == 1 && esr & 1 == 1 {
-        line(b"HOST WFE ELR ", pc); line(b"HOST WFE SPSR ", spsr);
-        return 1;
-    }
     let ipa = ((hpfar & 0x00ff_ffff_fff0) << 8) | (far & 4095);
     if spsr & 31 == 5 && esr >> 26 == 0x24 && (esr & 0x3c) == 4 && uart_access(ipa, esr, regs) {
         unsafe { asm!("msr elr_el2, {}",in(reg) pc+4, options(nostack)); }
@@ -142,6 +148,34 @@ extern "C" fn hv_guest_exception(regs: &mut [u64; 31]) -> u64 {
     line(b"HOST ESR ",esr); line(b"HOST FAR ",far); line(b"HOST IPA ",ipa); line(b"HOST ELR ",pc);
     line(b"HOST SPSR ",spsr);
     unsafe { hv_halt() }
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn hv_guest_irq() -> u64 {
+    let (pc, spsr): (usize, u64);
+    unsafe {
+        asm!("mrs {}, elr_el2", "mrs {}, spsr_el2", out(reg) pc, out(reg) spsr,
+            options(nostack));
+        let id = timer::acknowledge();
+        if id != timer::INTID {
+            line(b"HOST UNEXPECTED INTID ", u64::from(id));
+            hv_halt();
+        }
+        TIMER_TICKS += 1;
+        let image = (&*(&raw const GUEST_IMAGE)).as_ref().unwrap();
+        if spsr & 31 == 5 && timer::at_park(image, pc) {
+            line(b"HOST TIMER INTID ", u64::from(id));
+            line(b"HOST TIMER ELR ", pc as u64);
+            line(b"HOST TIMER SPSR ", spsr);
+            return 1;
+        }
+        if TIMER_TICKS >= timer::MAX_TICKS {
+            line(b"HOST GUEST TIMEOUT ELR ", pc as u64);
+            hv_halt();
+        }
+        timer::arm();
+    }
+    0
 }
 
 #[unsafe(no_mangle)]

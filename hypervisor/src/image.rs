@@ -11,6 +11,7 @@ struct Segment {
     file_len: usize,
     ipa: usize,
     mem_len: usize,
+    executable: bool,
 }
 
 pub struct Image<'a> {
@@ -50,7 +51,8 @@ impl<'a> Image<'a> {
             if kind != 1 { continue; }
             let flags = u32::from_le_bytes(row[4..8].try_into().ok()?);
             let s = Segment { offset: word(row, 8) as usize, ipa: word(row, 24) as usize,
-                file_len: word(row, 32) as usize, mem_len: word(row, 40) as usize };
+                file_len: word(row, 32) as usize, mem_len: word(row, 40) as usize,
+                executable: flags & 1 != 0 };
             let align = word(row, 48) as usize;
             let end = s.ipa.checked_add(s.mem_len)?;
             if s.ipa != word(row, 16) as usize || s.file_len > s.mem_len
@@ -79,5 +81,13 @@ impl<'a> Image<'a> {
             unsafe { core::ptr::copy_nonoverlapping(self.bytes.as_ptr().add(s.offset),
                 (RAM_PA + (s.ipa - IPA_START)) as *mut u8, s.file_len); }
         }
+    }
+
+    pub fn executable_word(&self, ipa: usize) -> Option<u32> {
+        let end = ipa.checked_add(4)?;
+        let segment = self.segments[..self.used].iter().find(|s|
+            s.executable && ipa >= s.ipa && end <= s.ipa + s.file_len)?;
+        let offset = segment.offset + (ipa - segment.ipa);
+        Some(u32::from_le_bytes(self.bytes[offset..offset + 4].try_into().ok()?))
     }
 }
