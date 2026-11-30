@@ -2,7 +2,7 @@
 
 This prerequisite for #501 boots an unchanged Alpine AArch64 Linux kernel in QEMU. A BusyBox shell running as PID 1 reads the kernel release from procfs, runs `uname` and `sha256sum`, prints the result for a fresh host challenge on the PL011 console, then requests poweroff. The same raw `Image` and `initramfs.cpio` are the intended inputs for the JNOX EL2 host trial. [Linux guest issue](https://github.com/Romanof123/JNOX/issues/501) · [Host integration plan](host-plan.en-ko.md)
 
-[Measured direct-boot results / 직접 부팅 검증 결과](evidence/README.md)
+[Development results / 직접 부팅 개발 시험](evidence/README.md) · [Independent rebuild and two fresh boots / 독립 재빌드·부팅 시험](evidence/independent/README.md)
 
 ## Reproduce
 
