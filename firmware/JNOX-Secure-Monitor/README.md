@@ -28,3 +28,7 @@ The ELF provides symbols for the host debugger. Place the raw monitor at flash o
 The plan gives each obligation an ID, an independent check and an evidence requirement. Start with M-04 for the version transaction and M-05 for rejection without a world switch. The parent kernel tracks integration of the three images in issue #509. [Bilingual design and verification plan](docs/design-and-verification.md) · [J-NOX kernel integration gate](https://github.com/Romanof123/JNOX/issues/509)
 
 For upstream context, TF-A documents a wider boot chain that includes its BL31 EL3 runtime. Rusted Firmware-A (RF-A) is an upstream Rust implementation of the BL31 role for Armv9-A and later systems. These projects provide architectural references. [TF-A firmware design](https://tf-a.docs.trustedfirmware.org/en/stable/design/firmware-design.html) · [RF-A project overview](https://www.trustedfirmware.org/blog/rf-a-v020blog/) · [QEMU virt machine](https://www.qemu.org/docs/master/system/arm/virt.html)
+
+## License
+
+You may use this project's original code, examples and documentation under either the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option (`MIT OR Apache-2.0`), unless a file specifies other terms. Third-party materials retain their own licenses and notices.

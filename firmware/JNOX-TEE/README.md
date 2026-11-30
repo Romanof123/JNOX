@@ -26,3 +26,7 @@ The host tests exercise every bit of every reserved register individually. The b
 ## Compatibility
 
 The first milestone defines a small, versioned J-NOX interface. Later design reviews may select individual GlobalPlatform Client API and Internal Core API operations or an OP-TEE interoperability profile. Each selected operation will need its own contract and tests. Hardware qualification and any certification assessment require a named product and independent evidence.
+
+## License
+
+You may use this project's original code, examples and documentation under either the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option (`MIT OR Apache-2.0`), unless a file specifies other terms. Third-party materials retain their own licenses and notices.

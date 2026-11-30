@@ -28,3 +28,7 @@ ELF의 심볼을 호스트 디버거에서 사용할 수 있습니다. 플래시
 설계 의무마다 식별자, 독립 시험 방법, 제출할 증거를 정했습니다. M-04는 버전 질의의 왕복 경로를, M-05는 보안 영역으로 전환하지 않고 호출을 거부하는 동작을 다룹니다. 세 이미지의 통합은 커널 저장소의 이슈 #509에서 추적합니다. [한영 설계·검증 계획](docs/design-and-verification.md) · [J-NOX 커널 통합 판정 기준](https://github.com/Romanof123/JNOX/issues/509)
 
 TF-A는 EL3 런타임인 BL31을 포함한 더 넓은 부팅 체인을 문서화합니다. Rusted Firmware-A(RF-A)는 Armv9-A 이상을 대상으로 BL31 역할을 Rust로 구현하는 업스트림 프로젝트입니다. 두 프로젝트의 문서를 아키텍처 참고 자료로 사용합니다. [TF-A 펌웨어 설계](https://tf-a.docs.trustedfirmware.org/en/stable/design/firmware-design.html) · [RF-A 프로젝트 개요](https://www.trustedfirmware.org/blog/rf-a-v020blog/) · [QEMU virt 머신](https://www.qemu.org/docs/master/system/arm/virt.html)
+
+## 라이선스
+
+별도 조건이 명시된 파일을 제외하고, J-NOX Secure Monitor가 직접 작성한 코드·예제·문서는 [MIT 라이선스](LICENSE-MIT)와 [Apache 라이선스 2.0](LICENSE-APACHE) 중 하나를 선택해 사용할 수 있습니다(`MIT OR Apache-2.0`). 제3자 자료에는 원래 라이선스와 고지가 적용됩니다.
