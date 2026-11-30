@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "mode": "direct-qemu",
+  "fixture_commit": "96021d78d39abfe55170eca5ca4891d9213ee318",
+  "fixture_tree": "3bb7dc5c68801938e534e00953e2db6c22977b7f",
+  "observer_sha256": "1b3e543366a4f6efacc84b3d6c7d343817a8ea68075615c236c5036f2043ce15",
+  "inputs_sha256": {
+    "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+    "config": "72f421144719596a38b40adb2eec8ded2628827518438d23d5b3f0f97cee02ed",
+    "busybox.static": "198f6f675a49ac734082e054b823d3e2e947180ca2f632852ae1c09e950fd676",
+    "init": "a2b2f8ee41baf213f01fd1917e7f6c8f8dc930bbc3636e83d7d7224b9d8b74bb",
+    "initramfs.cpio": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+  },
+  "platform": {
+    "qemu_version": "6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+    "qemu_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+    "machine": "virt,virtualization=off,gic-version=2",
+    "cpu": "cortex-a72",
+    "acceleration": "tcg",
+    "vcpus": 1,
+    "ram_mib": 192
+  },
+  "runs": [
+    {
+      "challenge": "72dae7f9a6e76dfc6cc95978c9b6248d",
+      "command_sha256_output": "ac082e0107899511ddafe9410b39c05d5e297bfe890d48ee7f220b049c193c0d",
+      "pid": 1,
+      "architecture": "aarch64",
+      "release": "6.18.65-0-virt",
+      "linux_power_down": true,
+      "qemu_exit": 0,
+      "serial_sha256": "3da14dedeca214ea4ec17d3d7879738941726b43e431094c0aec93b9f0678a78"
+    },
+    {
+      "challenge": "001038c264ea5277b8e8ae6f01b5880f",
+      "command_sha256_output": "0c0f85d523608041919bc96e5157cba360b171629f8ccebd5d87695f7d2ff10b",
+      "pid": 1,
+      "architecture": "aarch64",
+      "release": "6.18.65-0-virt",
+      "linux_power_down": true,
+      "qemu_exit": 0,
+      "serial_sha256": "85fc46f4a9676811a04d08005d5a47690ac4d1d2a060e865ced66eee2c3769fc"
+    }
+  ],
+  "local_capture_replays_passed": 2,
+  "swapped_challenges_rejected": 2
+}

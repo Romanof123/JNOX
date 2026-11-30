@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "issue": 501,
+  "scope": "direct-qemu-aarch64-linux",
+  "jnox_host_exercised": false,
+  "local_commit": "35398761782a7fffcca3cf4729cd683d9b2614c4",
+  "public_commit": "96021d78d39abfe55170eca5ca4891d9213ee318",
+  "source_tree": "3bb7dc5c68801938e534e00953e2db6c22977b7f",
+  "apks_sha256": {
+    "linux-virt-6.18.65-r0.apk": "859ad147c29bf3c6d84a3ff84280aa5c94d890dc37ada31b072d099a8437f8e0",
+    "busybox-static-1.37.0-r30.apk": "44c9abdfb970f398fa72c8382fe2d8808eea16beaf82daf6ac708b92f1b8659e"
+  },
+  "package_files_sha256": {
+    "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+    "config": "72f421144719596a38b40adb2eec8ded2628827518438d23d5b3f0f97cee02ed",
+    "busybox.static": "198f6f675a49ac734082e054b823d3e2e947180ca2f632852ae1c09e950fd676",
+    "initramfs.cpio": "ffadc8e8e3229fa7fe5a34dc3d0a437f05675cd0a359b7adec21bcddcdbb34f8"
+  },
+  "init_script_sha256": "a2b2f8ee41baf213f01fd1917e7f6c8f8dc930bbc3636e83d7d7224b9d8b74bb",
+  "package_rebuilds_byte_identical": 2,
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "qemu_binary_sha256": "0a63468782d096485932acf6aa0a69d358b3e3a6f68f655e960e9f5e3fc578d8",
+  "observer_sha256": "1b3e543366a4f6efacc84b3d6c7d343817a8ea68075615c236c5036f2043ce15",
+  "machine": "virt,virtualization=off,gic-version=2",
+  "cpu": "cortex-a72",
+  "accelerator": "tcg",
+  "vcpus": 1,
+  "ram_mib": 192,
+  "boots": [
+    {
+      "boot": "a",
+      "challenge_ascii": "e5640bd29bc5e337bf8f66236206cb6b",
+      "serial_sha256": "4d2e9a9def836d3c2362fdc1b94f5335c7aec9defa2e7615121cb4f531ecf6d6",
+      "kernel_banner_release": "6.18.65-0-virt",
+      "pid": 1,
+      "uname_machine": "aarch64",
+      "reported_release": "6.18.65-0-virt",
+      "guest_sha256": "3e036cc825e41e1604f59035a41457a72cce75481c8bb4b66ccc5d9cef91ab0e",
+      "host_sha256sum": "3e036cc825e41e1604f59035a41457a72cce75481c8bb4b66ccc5d9cef91ab0e",
+      "pid1_requested_poweroff": true,
+      "linux_reported_power_down_after_request": true,
+      "qemu_returncode": 0,
+      "qemu_stderr_bytes": 0,
+      "other_boot_challenge_rejected": true
+    },
+    {
+      "boot": "b",
+      "challenge_ascii": "792c68d2e760fcc69da29d81168c4836",
+      "serial_sha256": "be444101078f048f024d5d2620e1ec8fb2397c9fe856a0453253f0eedb49d9bc",
+      "kernel_banner_release": "6.18.65-0-virt",
+      "pid": 1,
+      "uname_machine": "aarch64",
+      "reported_release": "6.18.65-0-virt",
+      "guest_sha256": "22e25ff104a98229e6fdee2a20345054d4094a63854cb497d569ce22fb782894",
+      "host_sha256sum": "22e25ff104a98229e6fdee2a20345054d4094a63854cb497d569ce22fb782894",
+      "pid1_requested_poweroff": true,
+      "linux_reported_power_down_after_request": true,
+      "qemu_returncode": 0,
+      "qemu_stderr_bytes": 0,
+      "other_boot_challenge_rejected": true
+    }
+  ]
+}
