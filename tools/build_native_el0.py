@@ -398,6 +398,8 @@ def package_pi4_image(out, kernel, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_kernel_profile(parser)
+    parser.add_argument("--secondary-startup", action="store_true",
+                        help="require a parked PSCI secondary before starting the three native loan slots")
     parser.add_argument("--out", required=True, type=Path, action=SinglePath, help="new package directory")
     parser.add_argument("--board", choices=["virt", "pi4", "zcu102"], action=SinglePath)
     group = parser.add_mutually_exclusive_group()
@@ -559,6 +561,9 @@ def main():
         except (ValueError, argparse.ArgumentTypeError) as exc:
             parser.error(str(exc))
     board = args.board or "virt"
+    if args.secondary_startup and (board != "virt" or policy not in ("fifo", "rr")
+            or args.threads or len(args.peer_elf) != 2 or args.loan_route != [(0, 1)]):
+        parser.error("--secondary-startup requires three ordinary FIFO/RR slots on virt with --loan-route 0:1")
     validate_pipes(parser, args, policy, board)
     shell = None
     if args.exec_child or args.rom_file:
@@ -762,6 +767,9 @@ def main():
         metadata.update(cap_grants=[dict(owner=o, target=t, rights=r) for o, t, r in args.cap_grant],
                         cap_routes=[dict(src=src, dst=dst) for src, dst in cap_routes],
                         mailbox_routes=[], cap_handle_slots=4, cap_notice_slots=2, package_argv=sys.argv[:])
+    if args.secondary_startup:
+        env["JNOX_NATIVE_SECONDARY_STARTUP"] = "1"
+        metadata["secondary_startup"] = {"target_mpidr": 1, "conduit": "hvc", "workload_cpu": 0}
     if args.loan_route:
         producer, consumer = args.loan_route[0]
         env["JNOX_NATIVE_LOAN_ROUTE"] = f"{producer}:{consumer}"

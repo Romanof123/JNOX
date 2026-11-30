@@ -652,6 +652,15 @@ fn main() {
         }
     }
     let native_image = selector("JNOX_NATIVE_ELF");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_secondary_startup)");
+    if let Some(value) = selector("JNOX_NATIVE_SECONDARY_STARTUP") {
+        assert!(value == "1" && board == "virt" && profile.as_deref() == Some("native")
+            && app.as_deref() == Some("process") && matches!(policy.as_deref(), Some("fifo" | "rr"))
+            && native_image.is_some() && peer_image.is_some() && peer2_image.is_some()
+            && peer3_image.is_none() && threads.is_none() && loan_route.as_deref() == Some("0:1"),
+            "secondary startup requires three ordinary FIFO/RR slots on virt with loan route 0:1");
+        println!("cargo::rustc-cfg=jnox_native_secondary_startup");
+    }
     let native_hash = selector("JNOX_NATIVE_ELF_SHA256");
     if profile.as_deref() != Some("native") {
         assert!(native_image.is_none() && native_hash.is_none(),

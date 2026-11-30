@@ -861,7 +861,13 @@ fn validated_image(image: &[u8]) -> LoadPlan<'_> {
     plan
 }
 
+#[cfg(jnox_native_secondary_startup)]
+#[path = "native_secondary_startup.rs"]
+mod secondary_startup;
+
 pub(super) fn run() -> ! {
+    #[cfg(jnox_native_secondary_startup)]
+    secondary_startup::check();
     let frequency: u64;
     unsafe {
         asm!("mrs {}, cntfrq_el0", out(reg) frequency, options(nostack, preserves_flags));
