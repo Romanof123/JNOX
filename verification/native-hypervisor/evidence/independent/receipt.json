@@ -1,0 +1,11 @@
+{
+  "epochs": [
+    {"epoch": 1, "exit": 43, "svc": "0x400024", "irq_saved_pc": "0x40201fac", "timer_ctl": 5, "argc_count_yields_sum": [5, 16, 4, 3960]},
+    {"epoch": 2, "exit": 43, "svc": "0x400024", "irq_saved_pc": "0x40201fac", "timer_ctl": 5, "argc_count_yields_sum": [5, 16, 4, 3960]}
+  ],
+  "sha256": {
+    "jnox-hypervisor": "eafff9fb1696c6cf8b95858abf0e71c2db7997aeaa7458c143f485fee3f38511",
+    "kernel.elf": "1b834f19f139f284c0ec3858b786d55c2574f58247ef18dccc5abc8657d99456",
+    "app.elf": "220c30f385a65ba18c326dba4699e580b5b3b777663ca65bba734addccd97869"
+  }
+}

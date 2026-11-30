@@ -35,3 +35,7 @@ QEMU virt의 가상 CPU 한 개에서 JNOX가 EL2 호스트를 소유하고, 별
 The [development record](../verification/native-hypervisor/evidence/development/results.en-ko.md) gives the direct boot, two hosted runs, all three rejected inputs and the first failed restart. Use the [repeat procedure](../verification/native-hypervisor/gate.en-ko.md) to run the same guest on both paths.
 
 [개발 시험 기록](../verification/native-hypervisor/evidence/development/results.en-ko.md)에서 직접 부팅, 두 차례 호스팅 부팅, 세 가지 입력 거부와 첫 재시작 실패를 확인할 수 있다. [재현 절차](../verification/native-hypervisor/gate.en-ko.md)에 따라 같은 게스트를 두 방식으로 실행한다.
+
+The [independent debugger run](../verification/native-hypervisor/independent.en-ko.md) observed the Rust app at EL0, its exit syscall into the EL1 guest, and the timer return to EL2 in both runs. A marker placed in unused guest RAM survived the first run and was zero before the second entry. Both runs produced a sum of 3960, four completed yields and exit 43.
+
+[독립 디버거 시험](../verification/native-hypervisor/independent.en-ko.md)에서 두 번 모두 EL0 앱 실행, 종료 시스템 호출의 EL1 진입, 타이머에 의한 EL2 복귀를 관측했다. 첫 실행 중 유지된 게스트 RAM 표식은 두 번째 진입 전에 0으로 초기화됐다. 두 실행 모두 합계 3960, 실행권 양보 4회, 종료 코드 43을 확인했다.
