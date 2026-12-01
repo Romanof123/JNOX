@@ -1,0 +1,62 @@
+{
+  "fifo-arrival-before": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "fifo-arrival-same": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "fifo-arrival-after": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "rr-arrival-before": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "rr-arrival-same": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "rr-arrival-after": {
+    "admitted": true,
+    "diagnostic": null
+  },
+  "watchdog": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "qualification": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "socket-broker": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "mail": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "extra-route": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "2:0>0:2": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "0:1>1:0": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1"
+  },
+  "625000>100": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  },
+  "7>5": {
+    "admitted": false,
+    "diagnostic": "build_native_el0.py: error: --cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes"
+  }
+}

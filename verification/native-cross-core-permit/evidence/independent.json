@@ -1,0 +1,502 @@
+{
+  "runs": [
+    {
+      "directory": "runs/first/one-core/fifo-arrival-before",
+      "cpus": 1,
+      "clock": "count0",
+      "policy": "fifo",
+      "case": "arrival-before",
+      "timing": {
+        "publication_vs_check": "strictly-before",
+        "queue_order": "published-first",
+        "B_A_C_D": [
+          5981971,
+          5982104,
+          6043790,
+          6043655
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        1,
+        16,
+        44
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 229,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "single-vCPU functional control"
+    },
+    {
+      "directory": "runs/first/one-core/rr-arrival-after",
+      "cpus": 1,
+      "clock": "count0",
+      "policy": "rr",
+      "case": "arrival-after",
+      "timing": {
+        "publication_vs_check": "strictly-after",
+        "queue_order": "checked-first",
+        "B_A_C_D": [
+          6106455,
+          6106587,
+          6043813,
+          6043667
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        0,
+        0,
+        0
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 233,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "single-vCPU functional control"
+    },
+    {
+      "directory": "runs/first/two-core-count0/fifo-arrival-after",
+      "cpus": 2,
+      "clock": "count0",
+      "policy": "fifo",
+      "case": "arrival-after",
+      "timing": {
+        "publication_vs_check": "strictly-after",
+        "queue_order": "checked-first",
+        "B_A_C_D": [
+          18187917,
+          18188050,
+          18125360,
+          18125215
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        0,
+        0,
+        0
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 188,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-count0/fifo-arrival-before",
+      "cpus": 2,
+      "clock": "count0",
+      "policy": "fifo",
+      "case": "arrival-before",
+      "timing": {
+        "publication_vs_check": "strictly-before",
+        "queue_order": "published-first",
+        "B_A_C_D": [
+          18063355,
+          18063489,
+          18125362,
+          18125216
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        1,
+        16,
+        44
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 188,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-count0/rr-arrival-after",
+      "cpus": 2,
+      "clock": "count0",
+      "policy": "rr",
+      "case": "arrival-after",
+      "timing": {
+        "publication_vs_check": "strictly-after",
+        "queue_order": "checked-first",
+        "B_A_C_D": [
+          18187921,
+          18188054,
+          18125371,
+          18125219
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        0,
+        0,
+        0
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 188,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-count0/rr-arrival-before",
+      "cpus": 2,
+      "clock": "count0",
+      "policy": "rr",
+      "case": "arrival-before",
+      "timing": {
+        "publication_vs_check": "strictly-before",
+        "queue_order": "published-first",
+        "B_A_C_D": [
+          18063360,
+          18063494,
+          18125373,
+          18125220
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        1,
+        16,
+        44
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 188,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-default/fifo-arrival-after",
+      "cpus": 2,
+      "clock": "default",
+      "policy": "fifo",
+      "case": "arrival-after",
+      "timing": {
+        "publication_vs_check": "strictly-after",
+        "queue_order": "checked-first",
+        "B_A_C_D": [
+          6682003,
+          6683059,
+          6617854,
+          6613405
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        0,
+        0,
+        0
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 190,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-default/fifo-arrival-before",
+      "cpus": 2,
+      "clock": "default",
+      "policy": "fifo",
+      "case": "arrival-before",
+      "timing": {
+        "publication_vs_check": "strictly-before",
+        "queue_order": "published-first",
+        "B_A_C_D": [
+          6435297,
+          6437746,
+          6495522,
+          6487505
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        1,
+        16,
+        44
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 190,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-default/rr-arrival-after",
+      "cpus": 2,
+      "clock": "default",
+      "policy": "rr",
+      "case": "arrival-after",
+      "timing": {
+        "publication_vs_check": "strictly-after",
+        "queue_order": "checked-first",
+        "B_A_C_D": [
+          6335446,
+          6336580,
+          6273579,
+          6268859
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        0,
+        0,
+        0
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 190,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    },
+    {
+      "directory": "runs/first/two-core-default/rr-arrival-before",
+      "cpus": 2,
+      "clock": "default",
+      "policy": "rr",
+      "case": "arrival-before",
+      "timing": {
+        "publication_vs_check": "strictly-before",
+        "queue_order": "published-first",
+        "B_A_C_D": [
+          6314437,
+          6315731,
+          6373141,
+          6365821
+        ],
+        "exact_16ns_equality": false
+      },
+      "checked_head": [
+        1,
+        16,
+        44
+      ],
+      "rows": 167,
+      "protected_trace_drops": 0,
+      "fixed_trace_drops": 190,
+      "final_device": 0,
+      "exits": [
+        [
+          0,
+          71
+        ],
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          73
+        ]
+      ],
+      "disposition": "qualified cross-core timing control"
+    }
+  ],
+  "supplemental": [
+    {
+      "mode": "read-only mapping observation",
+      "stops": 7,
+      "PA": 1076293632,
+      "before": 1,
+      "after": 0,
+      "mapping_cpus": [
+        1,
+        0,
+        0
+      ],
+      "linked": {
+        "routine_pc": 1075868112,
+        "bytes": 136,
+        "store_pc": 1075868180,
+        "dsb_ishst_pc": 1075868184,
+        "vae1is_pc": 1075868188,
+        "dsb_ish_pc": 1075868192,
+        "isb_pc": 1075868196
+      }
+    },
+    {
+      "mode": "emulated absent lookup status",
+      "stops": 5,
+      "fault": 34,
+      "output_owner": 0,
+      "before": 1,
+      "after": 0,
+      "emergency": [
+        1,
+        18125650,
+        18125650,
+        1,
+        0
+      ],
+      "terminal": 0
+    }
+  ],
+  "oracle_controls": {
+    "writer-still-mapped": "bad loan PTE or owner at transition 13",
+    "receiver-write-bit": "bad loan PTE or owner at transition 14",
+    "receiver-other-physical-page": "bad loan PTE or owner at transition 14",
+    "release-retains-reader": "bad loan PTE or owner at transition 15",
+    "wrong-handle-slot": "bad loan PTE or owner at transition 12",
+    "direct-device-high": "retained old identity and terminal low output",
+    "wrong-exit": "boot, normal exits and lossless safety journal",
+    "protected-loss": "boot, normal exits and lossless safety journal",
+    "wrong-queue-head": "observed queue matches serialized order",
+    "latch-on-successor": "actual expiry of prior grant",
+    "invented-rise-instead-of-fall": "output high and real subsequent fall in the protected expiry operation",
+    "wrong-protected-bytes": "kernel snapshot equals both protected user pages",
+    "wrong-receiver-CRC": "actual CRC-valid complete frame",
+    "opposed-strict-order": "counter interval contradicts the serialized queue: early",
+    "boundary-cases": 6,
+    "wrong-publisher-affinity": "actual CPU affinity at publication, CHECK, head, prior fault and device transitions",
+    "wrong-check-affinity": "actual CPU affinity at publication, CHECK, head, prior fault and device transitions",
+    "wrong-revoke-affinity": "CPU affinity of the RW, revoke, RO and release observations",
+    "linked-completion-barrier-erased": "DSB ISHST, TLBI VAE1IS, DSB ISH, ISB in actual linked replacement (0 matches)",
+    "role-ELF-substitution": "embedded and executed ELF identity receiver"
+  },
+  "exploratory": [
+    {
+      "directory": "live-mapping-01",
+      "stops": 0,
+      "outcome": "missing GDB target register MPIDR"
+    },
+    {
+      "directory": "live-mapping-02",
+      "stops": 6,
+      "outcome": "live GDB CPU and actual post-store leaves"
+    },
+    {
+      "directory": "live-mapping-03",
+      "stops": 24,
+      "outcome": "timed out"
+    }
+  ]
+}

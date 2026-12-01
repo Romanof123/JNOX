@@ -1,0 +1,64 @@
+{
+  "base": "7c9a0d75a9d5a55d9402f1017a762793529e4212",
+  "product_dispatch_source": "794c222fc39bbfd86b8c64009130770c6c4b270e",
+  "patch_sha256": "1d41e5d87dffd49083e428e217b7aef9a691fbe7e01e19b61d119922979b2e2a",
+  "preimage_check": "unmodified public index",
+  "files": {
+    "arch/aarch64/native_secondary_startup.S": {
+      "integrated_sha256": "da871739ab430e3e50404d2d44b8aafe922defab7c6d659776530d2e0ffbc02f",
+      "original_sha256": null
+    },
+    "kernel/build.rs": {
+      "integrated_sha256": "84c2f2c5dd44ff8fc51144a0fc409c7f1fa7caf5302ba30c8119d94392bb276e",
+      "original_sha256": "6fad7e436c5f300c4c2b2c1b8b61ef16900c125e8041ba491df4e5c0af47debb"
+    },
+    "kernel/src/fixed_policy.rs": {
+      "integrated_sha256": "3700fcbba22cd6e7ed97ec6e3944079323c27de102fec1f1838dcca275734777",
+      "original_sha256": "3f891ad6db3829e54874ed593676044be26957eb0b143ef4987332b202d52448"
+    },
+    "kernel/src/native_cross_core.rs": {
+      "integrated_sha256": "3d014da529bb9c58184e6044c297962e4f14a4a2fb063f7d33e1452cd43077e6",
+      "original_sha256": null
+    },
+    "kernel/src/native_cross_core_permit.rs": {
+      "integrated_sha256": "5143baf8a9816a7351976b1daf3f46f494163a3a4cca89ad3545c7151b7056cc",
+      "original_sha256": null
+    },
+    "kernel/src/native_el0.rs": {
+      "integrated_sha256": "f26af0fa80216eb90f13d7a37da033d119720e73ace0b24aa12a126358eb5aa9",
+      "original_sha256": "34e7dc68eaa39e94d5850a76d126b2603ad16cac67328749ed8b4f7cca6d7f1d"
+    },
+    "kernel/src/native_el0_mmu.rs": {
+      "integrated_sha256": "b441ccbbabd32cd13438e9549c476c343f6e01634fcc0a3e5f1c8ecc622c42e7",
+      "original_sha256": "411bf554e79a71edae7bfb08055ebddacb85632190923b243be3c73c04387f9e"
+    },
+    "kernel/src/native_loan_ipc.rs": {
+      "integrated_sha256": "a6b055d387fabf3c025b21b55706898566caa0c9da6c6abd53d64fa6fff6304a",
+      "original_sha256": "ff25420c93c236681fe2e5fd28360f4c0ea1b823c23c619a2a01463f7f7643bc"
+    },
+    "kernel/src/native_loan_mmu.rs": {
+      "integrated_sha256": "18729865ed3dc4c0c4f8461a9cb39a04fa451df371e5f80d8f303d8436ae7573",
+      "original_sha256": "9d8ff42abb93626d152904cb81dbf844f05d49dccec318eef57e4a81abe6b75e"
+    },
+    "kernel/src/native_loan_transaction.rs": {
+      "integrated_sha256": "8fac04861e57464129acf90d8ece6519b36b22648c3bc550528d43edd12e4ea7",
+      "original_sha256": null
+    },
+    "kernel/src/native_safety_channel.rs": {
+      "integrated_sha256": "1be424d2f5846ddbfe51ec94dc1789f583c3791809ca00214ca777350f428e4b",
+      "original_sha256": "54904fff1dcd524d43f70b93607d96c5d91ed869b6e6cd58a39624beb766a335"
+    },
+    "kernel/src/native_secondary_startup.rs": {
+      "integrated_sha256": "7eea8d4a0a2b0d13bd72e06fd87e039219631e6f0407435e3d2ff3ccc0886796",
+      "original_sha256": null
+    },
+    "kernel/src/native_sync_ipc.rs": {
+      "integrated_sha256": "7be188bc8040a3550ffe7c11e69cdd1b6639d48a8814525399a3f93e13955ea0",
+      "original_sha256": "65a02ff517e9d0572d814066e8d0f7502d3223f05e9ee3e816e17cfb5acbc89a"
+    },
+    "tools/build_native_el0.py": {
+      "integrated_sha256": "eba768cccf16324e2e764eed958da2e043b9e7a0e8ec36a192175e5b646ca295",
+      "original_sha256": "bf13b1a9d8dea456f4ea469b0deda2ef4e4fe4b6c5685a70b59d0072cc4e9448"
+    }
+  }
+}
