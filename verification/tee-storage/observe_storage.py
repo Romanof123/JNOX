@@ -6,13 +6,14 @@ import re
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 
-from oracle import CASES, VERSION, check, foreground_checksum, uart, verify
+from oracle import CASES, LEGACY_CASES, VERSION, check, foreground_checksum, uart, verify
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"tee-smc"))
@@ -37,7 +38,29 @@ def signed(value):
     return value-(1<<64) if value>>63 else value
 
 
-def trace(r,images,kind,result,out):
+def linked_sites(images,points):
+    sites={}
+    for project in ("monitor","tee","kernel"):
+        elf=images/(project+".elf")
+        data=elf.read_bytes()
+        off,=struct.unpack_from("<Q",data,32)
+        size,count=struct.unpack_from("<HH",data,54)
+        for name,pc in points.items():
+            owner="monitor" if name.startswith("monitor_") else "kernel" if name.startswith("jnox_") else "tee"
+            if owner!=project:
+                continue
+            for i in range(count):
+                kind,flags,start,va,_,length,_,_=struct.unpack_from("<II6Q",data,off+i*size)
+                if kind==1 and flags&1 and va<=pc and pc+4<=va+length:
+                    file_offset=start+pc-va
+                    sites[name]={"elf":project+".elf","pc":pc,"file_offset":file_offset,
+                                 "instruction":data[file_offset:file_offset+4].hex()}
+                    break
+    check(set(sites)==set(points),"all architectural checkpoints in executable ELF segments")
+    return sites
+
+
+def trace(r,images,kind,result,out,cases):
     mon="monitor_smc_entry monitor_enter_secure monitor_return_normal monitor_fault monitor_bad_handoff"
     tee="tee_entry tee_return_smc tee_exception_park tee_panic_park"
     ker="jnox_tee_smc jnox_tee_resume"
@@ -51,6 +74,7 @@ def trace(r,images,kind,result,out):
     inverse={pc:n for n,pc in points.items()}
     check(len(points)==len(inverse),"distinct linked breakpoints")
     result["symbols"]={n:hex(v) for n,v in points.items()}
+    result["linked_sites"]=linked_sites(images,dict(points,**({"trusted_counter":counter_pc} if kind=="storage" else {})))
     pc=r.get("PC")
     check(pc==0 and r.get("CPSR")&15==13,"EL3 reset at zero")
     for address in inverse:
@@ -92,7 +116,7 @@ def trace(r,images,kind,result,out):
     args_regs=[f"X{i}" for i in range(8)]
     rows=[]
     result["calls"]=rows
-    for name in ["version"]+([v[0] for v in CASES] if kind=="storage" else []):
+    for name in ["version"]+([v[0] for v in cases] if kind=="storage" else []):
         is_version=name=="version"
         smc="jnox_tee_smc" if is_version else "jnox_tee_storage_smc"
         resume="jnox_tee_resume" if is_version else "jnox_tee_storage_resume"
@@ -130,7 +154,7 @@ def trace(r,images,kind,result,out):
         if is_version:
             check(row["args"]==[VERSION]+[0]*7 and row["reply"]==[0,1,0,0],"VERSION regression")
     if kind=="storage":
-        verify(rows[1:],counter=True)
+        verify(rows[1:],counter=True,cases=cases)
     finished=threading.Event()
     def stop_at_ready():
         while not finished.wait(.01):
@@ -149,14 +173,18 @@ def trace(r,images,kind,result,out):
 
 def run(a,result):
     images=a.images.resolve()
-    manifest=json.loads((images/"manifest.json").read_text())["profiles"][a.profile]
+    build_manifest=json.loads((images/"manifest.json").read_text())
+    manifest=build_manifest["profiles"][a.profile]
+    contract=build_manifest.get("storage_contract","legacy")
+    check(contract in ("legacy","backend-failure"),"recognized storage contract")
+    cases=LEGACY_CASES if contract=="legacy" else CASES
     profile=images/a.profile
     result["sha256"]={n:sha(profile/n) for n in manifest["sha256"]}
     check(result["sha256"]==manifest["sha256"],"exact build inputs")
     out=a.out.resolve()
     qemu=Path(shutil.which("qemu-system-aarch64")).resolve()
-    result.update(qemu_version=subprocess.check_output([qemu,"--version"],text=True).splitlines()[0],
-                  observer_sha256={n:sha(HERE/n) for n in ("observe_storage.py","oracle.py","acceptance.md",
+    result.update(qemu_version=subprocess.check_output([qemu,"--version"],text=True).splitlines()[0],qemu_sha256=sha(qemu),
+                  storage_contract=contract,observer_sha256={n:sha(HERE/n) for n in ("observe_storage.py","oracle.py","acceptance.md","failure-acceptance.md",
                                  "build.py","../tee-smc/gdb_remote.py","../tee-smc/observe.py","../tee-smc/pack_flash.py")})
     with tempfile.TemporaryDirectory() as temp:
         sock=Path(temp)/"gdb"
@@ -177,7 +205,7 @@ def run(a,result):
                         time.sleep(.01)
                     with socket.socket(socket.AF_UNIX) as conn:
                         conn.connect(str(sock))
-                        trace(Remote(conn),profile,a.profile,result,out)
+                        trace(Remote(conn),profile,a.profile,result,out,cases)
                 else:
                     serial=out/"uart.bin"
                     while not serial.exists() or b"JNOX M1 READY\n" not in serial.read_bytes().replace(b"\r",b""):
@@ -192,7 +220,7 @@ def run(a,result):
                     proc.wait()
     raw=(out/"uart.bin").read_bytes()
     result["uart_sha256"]=sha(out/"uart.bin")
-    rows=uart(raw,a.profile)
+    rows=uart(raw,a.profile,cases=cases)
     if a.trace and a.profile=="storage":
         for observed,printed in zip(result["calls"][1:],rows):
             check(observed["args"]==printed["args"] and observed["reply"]==printed["reply"]

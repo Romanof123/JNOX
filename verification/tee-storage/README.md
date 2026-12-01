@@ -1,5 +1,47 @@
 # Volatile TEE storage transport / 휘발성 TEE 저장 전송
 
+## Backend-reported read failure / 백엔드 읽기 실패
+
+The opt-in diagnostic service accepts `FAIL(ticket)` at FID `0xc3004a13`. The caller puts the ticket in x1 and zeroes x2–x7. The normal caller and trusted payload exchanged all eight input registers in each of the four observed FAIL calls. A timely failure retired ticket 4. Its duplicate returned stale, and a later use of ticket 4 left ticket 6 available for successful completion. The test starts each guest with the volatile setting `0x43464731`. [Integration issue #526](https://github.com/Romanof123/JNOX/issues/526)
+
+| Observed operation | Returned status | Secure count since relevant BEGIN | Subsequent observation |
+| --- | ---: | ---: | --- |
+| FAIL on live ticket 4 | −5 | 68 | Duplicate FAIL returned −116. POLL read `0x43464731`. |
+| FAIL on ticket 5 after its deadline | −110 | 1,250,045 | POLL returned success and `0x43464731`. |
+| FAIL on retired ticket 4 while ticket 6 was live | −116 | 139 | Ticket 6 completed at 281 counts. POLL read `0x43464732`. |
+
+All four independent cold boots reached READY. The ordinary profile returned VERSION 1.0 in two boots. All three ordinary ELFs, their combined ROM and both ordinary UARTs matched the earlier #524 packet byte for byte. Both storage boots exercised VERSION and 25 storage calls, including the previous busy, late, malformed-word, stale and valid controls. The traced storage boot recorded 233 architectural checkpoints. GDB observed the caller SMC at NS-EL1 `0x402000c8`, monitor entry and both security selections at EL3, the payload at S-EL1, the secure completion and the resumed caller at `0x402000cc`. The secure payload sampled CNTPCT_EL0 at `0x200a4` and the observed frequency was 62,500,000 Hz. The traced and plain UART bytes matched within each profile. The late guest observation was 45 counts past the 20 ms deadline. Exact-deadline behavior was tested in the TEE host suite. The standalone TEE suites passed 2 ordinary and 7 storage tests, and the standalone monitor suites passed 3 and 4.
+
+Keep three separate local checkouts. The JNOX repository holds the kernel caller and integration tests. The firmware source lives in the JNOX-Secure-Monitor and JNOX-TEE repositories. Place the fresh build directory alongside or outside all three. On Linux/WSL with Python 3.10+, Rust 1.95.0, the `aarch64-unknown-none` target, GNU AArch64 binutils and QEMU 6.2, run the following commands. Substitute your three checkout paths.
+
+```sh
+kernel=/path/to/JNOX
+monitor=/path/to/JNOX-Secure-Monitor
+tee=/path/to/JNOX-TEE
+work=$(mktemp -d)
+cd "$kernel/verification/tee-storage"
+python3 -B build.py --kernel "$kernel" --kernel-rev f21ef4a0f19b95c6d22923865913e0e4b60c0302 \
+    --monitor "$monitor" --monitor-rev b9c2535448e7809383d758cef6527a5d152c5dd4 \
+    --tee "$tee" --tee-rev aefa6fb72fa89add1c0f5f8e2bc9bed2ca4c236d \
+    --storage-contract backend-failure --host-tests --out "$work/images"
+for profile in version storage; do
+    python3 -B observe_storage.py --images "$work/images" --out "$work/$profile-uart" --profile "$profile"
+    python3 -B observe_storage.py --images "$work/images" --out "$work/$profile-trace" --profile "$profile" --trace
+done
+```
+
+For an offline check, extract `failure-evidence.zip` into a fresh directory and run the following commands there. The archive includes raw UART, observed register/instruction traces, a compact receipt for instruction offsets in the linked ELFs, source and image hashes, host logs and the acceptance criteria recorded before the tests. The verifier checked the canonical Git bytes of 204 JNOX files and 15 files in each separate firmware repository. The earlier 17-call packet and its replay are available below. [Failure evidence](failure-evidence.zip) · [Current source revisions](failure-sources.json)
+
+```sh
+sha256sum -c SHA256SUMS
+python3 -B replay.py .
+python3 -B failure_controls.py .
+```
+
+이번 시험에서는 유효한 티켓 4의 백엔드 오류가 −5를 반환하고 해당 요청을 종료했다. 같은 티켓을 다시 보내면 −116이었고 기존 설정값이 유지됐다. 티켓 5는 보안 타이머 기준 기한을 45틱 넘겨 −110을 반환했다. 티켓 6이 활성화된 상태에서 이전 티켓으로 FAIL을 호출해도 티켓 6은 정상 완료됐다. 보안 상태 전이는 실제 가상 CPU 레지스터와 복귀 주소에서 확인했다. 기한과 정확히 일치하는 경계는 독립 TEE 저장소의 호스트 단위 시험으로 검증했다. 이번 결과의 범위는 가상 머신에서의 휘발성 서비스 호출이다.
+
+## Earlier 17-call profile / 기존 17회 호출 프로필
+
 The ordinary profile boots the register-only VERSION service. The storage profile builds both firmware crates with `storage-bench` and the kernel with `tee-storage-bench`. Supply the JNOX kernel repository, the standalone JNOX-Secure-Monitor repository and the standalone JNOX-TEE repository as separate checkout paths. The runner uses the existing `verification/tee-smc` ELF packer, symbol reader and GDB protocol client from this JNOX checkout. [Integration issue #524](https://github.com/Romanof123/JNOX/issues/524)
 
 Linux/WSL needs Python 3.10+, Rust/Cargo 1.95.0, `aarch64-unknown-none`, GNU AArch64 binutils and QEMU 6.2. Run from `verification/tee-storage`, set the three source paths and choose a fresh output directory.
@@ -9,7 +51,7 @@ set -eu
 work=$(mktemp -d)
 python3 -B build.py --kernel "$kernel" --kernel-rev e5c2910fffec742f912e1cdf51560037793ddf42 \
   --monitor "$monitor" --monitor-rev 23811d1da2af86e3ad4a4c167f00a2420a29a742 \
-  --tee "$tee" --tee-rev 30f8b857ebb3d0a50cc12c91325281a734f56480 --out "$work/images"
+  --tee "$tee" --tee-rev 30f8b857ebb3d0a50cc12c91325281a734f56480 --storage-contract legacy --out "$work/images"
 for profile in version storage; do
     python3 -B observe_storage.py --images "$work/images" --out "$work/$profile-uart" --profile "$profile"
     python3 -B observe_storage.py --images "$work/images" --out "$work/$profile-trace" --profile "$profile" --trace

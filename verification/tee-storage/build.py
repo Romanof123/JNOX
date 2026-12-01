@@ -90,17 +90,40 @@ def main():
         p.add_argument("--"+name,required=True,type=Path)
     for name in ("kernel","monitor","tee"):
         p.add_argument("--"+name+"-rev",default="HEAD")
+    p.add_argument("--storage-contract",choices=("backend-failure","legacy"),default="backend-failure")
+    p.add_argument("--host-tests",action="store_true",help="run both standalone firmware suites on their canonical exported inputs")
     a=p.parse_args()
     out=a.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     roots={k:getattr(a,k).resolve(strict=True) for k in ("kernel","monitor","tee")}
+    if len(set(roots.values()))!=3 or any(parent in child.parents for parent in roots.values() for child in roots.values()):
+        raise ValueError("pass three separate, non-nested repository roots")
     env={k:v for k,v in os.environ.items() if not k.startswith("JNOX_")}
     env.update(RUSTUP_TOOLCHAIN="1.95.0",CARGO_BUILD_JOBS="1",CARGO_NET_OFFLINE="true")
     if shutil.which("cargo",path=env["PATH"]) is None:
         env["PATH"]=str(Path.home()/".cargo/bin")+os.pathsep+env["PATH"]
-    manifest={"sources":{k:source(v,k,getattr(a,k+"_rev"),out/"sources"/k) for k,v in roots.items()},"profiles":{}}
+    manifest={"sources":{k:source(v,k,getattr(a,k+"_rev"),out/"sources"/k) for k,v in roots.items()},
+              "storage_contract":a.storage_contract,"profiles":{}}
     for tool in ("rustc","cargo"):
         manifest[tool]=subprocess.check_output([tool,"--version"],env=env,text=True).strip()
+    if a.host_tests:
+        host_dir=out/"host"
+        host_dir.mkdir()
+        manifest["host_tests"]={}
+        for project in ("tee","monitor"):
+            for mode in ("ordinary","storage"):
+                cmd=["cargo","test","--release","--locked","--offline","--lib","--target",
+                     "x86_64-unknown-linux-gnu","--target-dir",str(out/"target"/("host-"+project))]
+                if mode=="storage":
+                    cmd+=["--features","storage-bench"]
+                name=project+"-"+mode
+                log_path=host_dir/(name+".log")
+                with log_path.open("wb") as log:
+                    subprocess.run(cmd,cwd=out/"sources"/project,env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
+                summary=re.search(r"test result: ok\. (\d+) passed; 0 failed",log_path.read_text())
+                if not summary or int(summary[1])==0:
+                    raise ValueError("no successful unit tests for "+name)
+                manifest["host_tests"][name]={"argv":cmd,"passed":int(summary[1]),"sha256":sha(log_path)}
     for kind in ("version","storage"):
         dest=out/kind
         dest.mkdir()
