@@ -1,0 +1,81 @@
+{
+  "host_only": true,
+  "base": "794c222fc39bbfd86b8c64009130770c6c4b270e",
+  "sources_sha256": {
+    "tools/build_native_el0.py": "a672390582fd221a8d9788175c507099ac1ff333e358268924fba66e9c00e92f",
+    "kernel/build.rs": "4c82adbf1e01ac17cc0d0be574d80f07b17c142310e3d84e1c5e6c80e4a54206",
+    "examples/native-loan/producer.c": "6169a1880ac28b36a0dfacfecc31a75ec843d98263cb02d3098a11961af071d8",
+    "examples/native-loan/reader/src/main.rs": "cbf05556df0747b90935e042f20aa493da519a454fa6c69faa45f6464b9d66bf"
+  },
+  "host_selector_sha256": "e3f84b0958ad1e356d7be48eee549fef17df9e5bff07e5e29e3c318110716757",
+  "cli": {
+    "contradictory": "argument --secondary-startup: not allowed with argument --cross-core-loan",
+    "missing_route": "--cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1",
+    "reversed_route": "--cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1",
+    "absent_peer": "--cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1",
+    "pi4": "--cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1",
+    "zcu102": "zcu102 requires --task-policy",
+    "edf": "--cross-core-loan requires three ordinary FIFO/RR slots on virt with --loan-route 0:1",
+    "ipc": "--cross-core-loan supports the loan route only",
+    "mailbox": "--cross-core-loan supports the loan route only",
+    "notify": "--cross-core-loan supports the loan route only",
+    "cap_grant": "--cross-core-loan supports the loan route only",
+    "cap_route": "--cross-core-loan supports the loan route only",
+    "pipes": "--cross-core-loan supports the loan route only",
+    "waitset": "--cross-core-loan supports the loan route only",
+    "socket_net": "--cross-core-loan supports the loan route only",
+    "threads": "thread scheduling requires exactly one ordinary application",
+    "extra_route": "--loan-route may appear only once",
+    "default_fifo": {},
+    "parked_fifo": {
+      "JNOX_NATIVE_SECONDARY_STARTUP": "1"
+    },
+    "cross_fifo": {
+      "JNOX_NATIVE_CROSS_CORE": "1"
+    },
+    "default_rr": {},
+    "parked_rr": {
+      "JNOX_NATIVE_SECONDARY_STARTUP": "1"
+    },
+    "cross_rr": {
+      "JNOX_NATIVE_CROSS_CORE": "1"
+    }
+  },
+  "selector": {
+    "default_fifo": [],
+    "parked_fifo": [
+      "jnox_native_secondary_startup"
+    ],
+    "cross_fifo": [
+      "jnox_native_cross_core",
+      "jnox_native_secondary_startup"
+    ],
+    "default_rr": [],
+    "parked_rr": [
+      "jnox_native_secondary_startup"
+    ],
+    "cross_rr": [
+      "jnox_native_cross_core",
+      "jnox_native_secondary_startup"
+    ],
+    "contradictory": "excludes the parked-secondary option",
+    "invalid_value": "JNOX_NATIVE_CROSS_CORE=1",
+    "missing_route": "secondary startup requires three ordinary",
+    "reversed_route": "secondary startup requires three ordinary",
+    "missing_peer": "secondary startup requires three ordinary",
+    "pi4": "IPC routes require ordinary FIFO/RR processes on virt",
+    "edf": "IPC routes require ordinary FIFO/RR processes on virt",
+    "ipc": "supports the loan route only",
+    "notify": "supports the loan route only",
+    "cap_route": "supports the loan route only",
+    "pipes": "supports the loan route only"
+  },
+  "replay": "python3 check_selectors.py REPO APP_ELF_DIR EXISTING_HOST_BUILD_SCRIPT OUTPUT.json",
+  "role_elf_sha256": {
+    "producer.elf": "1afa23c298556ab6c87517fcd127240383c60b3c0223ec18c8c3b6ef4c046332",
+    "reader.elf": "541181a9ae29531a9bd7287b6a8b01922bf169d220654e41f3643f91cf27747b",
+    "checksum.elf": "7ffd990485ee514061a55999d8e006d3e8266bee5519af9490a5b2cac5a5060b"
+  },
+  "cli_boundary": "The host packager was stopped at its kernel command. No compiler or QEMU ran.",
+  "selector_boundary": "The previously built host selector directly staged existing ELF inputs in temporary directories."
+}

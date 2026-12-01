@@ -37,7 +37,7 @@ sh sdk/native-aarch64/build.sh examples/native-edf/batch.c "$out/checksum.elf"
 python3 tools/build_native_el0.py --out "$out/fifo" --board virt --policy fifo \
   --elf "$out/producer.elf" --peer-elf "$out/reader.elf" --peer-elf "$out/checksum.elf" \
   --priority 7 --peer-priority 6 --peer-priority 4 --loan-route 0:1 --cross-core-loan \
-  --arg concurrent --peer-arg concurrent --peer2-arg=--blocks --peer2-arg=64
+  --arg concurrent --peer-arg concurrent --peer2-arg=--blocks --peer2-arg=1
 ~~~
 
 For RR use a fresh output directory and `--policy rr --quantum-ticks 625000`. The package manifest's `cross_core_loan.cpu_by_slot` records the requested affinity. Run the resulting kernel with two virtual CPUs.
