@@ -1,4 +1,6 @@
-//! CPU0 loan aperture. The policy calls these operations with IRQs masked.
+//! Native loan aperture. The policy calls these operations with IRQs masked.
+//! Pinned peers additionally serialize live leaves and backing-page reuse in
+//! the shared grant transaction. Both use the same inner-shareable mappings.
 //! Only cold install changes the L2 links. Live ownership changes update
 //! one aligned L3 descriptor in the target address space.
 use super::*;
@@ -44,8 +46,11 @@ fn backing(slot: usize) -> *mut u8 {
     unsafe { (&raw mut jnox_native_loan_pages).cast::<u8>().add(slot * PAGE) }
 }
 
-/// Each transition starts or ends at an invalid PTE. Complete the ASID/VA
-/// invalidation before another process may map the page or EL0 may resume.
+/// Each transition starts or ends at an invalid PTE. VAE1IS broadcasts this
+/// ASID/VA to the inner-shareable domain. DSB ISH completes the invalidation
+/// before another process may map the page or the ring can publish its handle.
+#[cfg_attr(jnox_native_cross_core, unsafe(export_name = "jnox_native_loan_replace"))]
+#[cfg_attr(jnox_native_cross_core, inline(never))]
 fn replace(pid: usize, slot: usize, pte: *mut u64, descriptor: u64) {
     let asid = root_id(pid) & 0xffff_0000_0000_0000;
     let operand = asid | ((loan_va(slot) as u64) >> 12);

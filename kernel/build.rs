@@ -653,7 +653,18 @@ fn main() {
     }
     let native_image = selector("JNOX_NATIVE_ELF");
     println!("cargo::rustc-check-cfg=cfg(jnox_native_secondary_startup)");
-    if let Some(value) = selector("JNOX_NATIVE_SECONDARY_STARTUP") {
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_cross_core)");
+    let parked_secondary = selector("JNOX_NATIVE_SECONDARY_STARTUP");
+    let cross_core = selector("JNOX_NATIVE_CROSS_CORE");
+    if let Some(value) = cross_core.as_deref() {
+        assert!(value == "1" && parked_secondary.is_none(),
+            "JNOX_NATIVE_CROSS_CORE=1 excludes the parked-secondary option");
+        assert!(!capabilities && ipc_routes.is_none() && mailbox_routes.is_none()
+            && notify_routes.is_none() && pipe_config.is_none(),
+            "cross-core loan supports the loan route only");
+        println!("cargo::rustc-cfg=jnox_native_cross_core");
+    }
+    if let Some(value) = parked_secondary.or(cross_core) {
         assert!(value == "1" && board == "virt" && profile.as_deref() == Some("native")
             && app.as_deref() == Some("process") && matches!(policy.as_deref(), Some("fifo" | "rr"))
             && native_image.is_some() && peer_image.is_some() && peer2_image.is_some()

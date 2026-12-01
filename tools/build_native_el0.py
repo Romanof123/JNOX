@@ -398,8 +398,11 @@ def package_pi4_image(out, kernel, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_kernel_profile(parser)
-    parser.add_argument("--secondary-startup", action="store_true",
-                        help="require a parked PSCI secondary before starting the three native loan slots")
+    secondary = parser.add_mutually_exclusive_group()
+    secondary.add_argument("--secondary-startup", action="store_true",
+                           help="require a parked PSCI secondary before starting the three native loan slots")
+    secondary.add_argument("--cross-core-loan", action="store_true",
+                           help="pin loan producer slot 0 to CPU1 and slots 1 and 2 to CPU0")
     parser.add_argument("--out", required=True, type=Path, action=SinglePath, help="new package directory")
     parser.add_argument("--board", choices=["virt", "pi4", "zcu102"], action=SinglePath)
     group = parser.add_mutually_exclusive_group()
@@ -561,9 +564,13 @@ def main():
         except (ValueError, argparse.ArgumentTypeError) as exc:
             parser.error(str(exc))
     board = args.board or "virt"
-    if args.secondary_startup and (board != "virt" or policy not in ("fifo", "rr")
+    if (args.secondary_startup or args.cross_core_loan) and (board != "virt" or policy not in ("fifo", "rr")
             or args.threads or len(args.peer_elf) != 2 or args.loan_route != [(0, 1)]):
-        parser.error("--secondary-startup requires three ordinary FIFO/RR slots on virt with --loan-route 0:1")
+        option = "--cross-core-loan" if args.cross_core_loan else "--secondary-startup"
+        parser.error(f"{option} requires three ordinary FIFO/RR slots on virt with --loan-route 0:1")
+    if args.cross_core_loan and (args.ipc_route or args.mailbox_route or args.notify_route or
+                                 args.cap_grant or args.cap_route or args.pipes):
+        parser.error("--cross-core-loan supports the loan route only")
     validate_pipes(parser, args, policy, board)
     shell = None
     if args.exec_child or args.rom_file:
@@ -770,6 +777,10 @@ def main():
     if args.secondary_startup:
         env["JNOX_NATIVE_SECONDARY_STARTUP"] = "1"
         metadata["secondary_startup"] = {"target_mpidr": 1, "conduit": "hvc", "workload_cpu": 0}
+    if args.cross_core_loan:
+        env["JNOX_NATIVE_CROSS_CORE"] = "1"
+        metadata["cross_core_loan"] = {"target_mpidr": 1, "conduit": "hvc",
+                                       "cpu_by_slot": [1, 0, 0]}
     if args.loan_route:
         producer, consumer = args.loan_route[0]
         env["JNOX_NATIVE_LOAN_ROUTE"] = f"{producer}:{consumer}"

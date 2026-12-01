@@ -213,6 +213,9 @@ static mut PROCESS_COUNT: usize = 0;
 #[cfg(jnox_native_loan_ipc)]
 #[path = "native_loan_mmu.rs"]
 mod loan;
+#[cfg(jnox_native_cross_core)]
+#[path = "native_loan_transaction.rs"]
+pub(crate) mod loan_transaction;
 #[cfg(jnox_native_loan_ipc)]
 pub(crate) use loan::{loan_map_reader, loan_map_writer, loan_pte, loan_publish, loan_revoke, loan_va};
 #[cfg(jnox_native_amc)]
@@ -478,18 +481,30 @@ unsafe fn install_spaces<'a>(
         }
         #[cfg(jnox_native_amc)]
         amc_space::prepare_kernel_root();
-        // Single CPU, cold uncached mappings. MAIR[0] Normal non-cacheable,
-        // MAIR[1] Device-nGnRnE; no cacheable alias or dirty D-cache line.
-        // T0SZ=25 starts at L1 (39-bit VA); TTBR1 walks disabled, 32-bit PA.
-        let tcr = 25u64 | (3 << 12) | (25 << 16) | (1 << 23) | (2 << 30);
+        #[cfg(jnox_native_cross_core)]
+        {
+            PROCESS_COUNT = count;
+            crate::native_el0::cross_core::publish_tables();
+        }
+        activate_cold_root(ctl);
+        #[cfg(not(jnox_native_cross_core))]
+        { PROCESS_COUNT = count; }
+    }
+    Ok(())
+}
+
+// The caller is masked at EL1 with no live translation or data caches. CPU0
+// builds every root once. CPU1 acquires their publication before installing PID0.
+// Both use Normal non-cacheable inner-shareable memory and Device-nGnRnE MMIO.
+pub(super) unsafe fn activate_cold_root(ctl: u64) {
+    let tcr = 25u64 | (3 << 12) | (25 << 16) | (1 << 23) | (2 << 30);
+    unsafe {
         asm!("dsb sy", "msr mair_el1, {mair}", "msr tcr_el1, {tcr}",
              "msr ttbr0_el1, {root}", "isb", "tlbi vmalle1", "ic iallu",
              "dsb sy", "isb", "msr sctlr_el1, {enable}", "isb",
              mair = in(reg) 0x44u64, tcr = in(reg) tcr, root = in(reg) root_id(0),
              enable = in(reg) ctl | 1, options(nostack, preserves_flags));
-        PROCESS_COUNT = count;
     }
-    Ok(())
 }
 
 pub(crate) fn space_id(pid: usize) -> Option<u64> {
@@ -618,8 +633,17 @@ fn can_copy(pid: usize, addr: usize, len: usize, write: bool) -> bool {
     ((addr & !(PAGE - 1))..=end).step_by(PAGE).all(|va| translation(pid, va, write).is_some())
 }
 
+#[inline]
+fn with_user_copy<R>(_addr: usize, body: impl FnOnce() -> R) -> R {
+    #[cfg(jnox_native_cross_core)]
+    if loan::contains_range(_addr, _addr) && irq_masked() {
+        return loan_transaction::aperture_copy(body);
+    }
+    body()
+}
+
 pub(crate) fn user_range(addr: usize, len: usize, write: bool) -> bool {
-    active().is_some_and(|pid| can_copy(pid, addr, len, write))
+    with_user_copy(addr, || active().is_some_and(|pid| can_copy(pid, addr, len, write)))
 }
 
 pub(crate) fn user_return_pc(addr: usize) -> bool {
@@ -644,19 +668,23 @@ pub(crate) fn user_return_pc(addr: usize) -> bool {
 // Each aperture is backed contiguously at its VA offset. Use its privileged
 // identity alias so a blocked process can receive a result without a switch.
 pub(crate) fn copy_from_process(pid: usize, addr: usize, dst: &mut [u8]) -> bool {
-    if !can_copy(pid, addr, dst.len(), false) { return false; }
-    if dst.is_empty() { return true; }
-    let Some(pa) = translation(pid, addr, false) else { return false; };
-    unsafe { ptr::copy(pa as *const u8, dst.as_mut_ptr(), dst.len()) };
-    true
+    with_user_copy(addr, || {
+        if !can_copy(pid, addr, dst.len(), false) { return false; }
+        if dst.is_empty() { return true; }
+        let Some(pa) = translation(pid, addr, false) else { return false; };
+        unsafe { ptr::copy(pa as *const u8, dst.as_mut_ptr(), dst.len()) };
+        true
+    })
 }
 
 pub(crate) fn copy_to_process(pid: usize, addr: usize, src: &[u8]) -> bool {
-    if !can_copy(pid, addr, src.len(), true) { return false; }
-    if src.is_empty() { return true; }
-    let Some(pa) = translation(pid, addr, true) else { return false; };
-    unsafe { ptr::copy(src.as_ptr(), pa as *mut u8, src.len()) };
-    true
+    with_user_copy(addr, || {
+        if !can_copy(pid, addr, src.len(), true) { return false; }
+        if src.is_empty() { return true; }
+        let Some(pa) = translation(pid, addr, true) else { return false; };
+        unsafe { ptr::copy(src.as_ptr(), pa as *mut u8, src.len()) };
+        true
+    })
 }
 
 pub(crate) fn copy_from_user(addr: usize, dst: &mut [u8]) -> bool {

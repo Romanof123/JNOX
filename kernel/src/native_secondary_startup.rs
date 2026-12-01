@@ -1,11 +1,12 @@
-//! CPU0 calls this once, with translation and data caching still off. Only CPU0 writes UART.
+//! CPU0 checks the secondary while both PEs have translation and data caching off.
+//! Only CPU0 writes UART. The pinned native profile releases the secondary separately.
 use super::{counter, decimal, unsigned};
 use crate::{park, uart_write};
 use core::arch::{asm, global_asm};
 use core::sync::atomic::{AtomicU64, Ordering};
 
 // Each field has one writer, CPU1. CPU0 initialized BSS before the PSCI call.
-// The release cookie publishes the other fields, then CPU1 parks without memory accesses.
+// The release cookie publishes the other fields before CPU1 parks or waits for page tables.
 static MPIDR: AtomicU64 = AtomicU64::new(0);
 static FREQUENCY: AtomicU64 = AtomicU64::new(0);
 static SCTLR: AtomicU64 = AtomicU64::new(0);
@@ -14,8 +15,10 @@ static ENTRY_SP: AtomicU64 = AtomicU64::new(0);
 static LIVE_SP: AtomicU64 = AtomicU64::new(0);
 static ACK: AtomicU64 = AtomicU64::new(0);
 
+const STACK_BYTES: usize = if cfg!(jnox_native_cross_core) { 16 * 1024 } else { 4096 };
 global_asm!(include_str!("../../arch/aarch64/native_secondary_startup.S"),
-            report = sym secondary, ack = sym ACK);
+            report = sym secondary, ack = sym ACK, stack_bytes = const STACK_BYTES,
+            cross_core = const cfg!(jnox_native_cross_core) as usize);
 
 unsafe extern "C" {
     fn jnox_native_secondary_entry();
@@ -86,7 +89,7 @@ pub(super) fn check() {
     const AFFINITY: u64 = 0xff00ffffff;
     if primary.mpidr & AFFINITY != 0 || primary.el != 1 || primary.sctlr & 5 != 0
         || primary.hz == 0 || primary.sp <= primary_limit || primary.sp > primary_top
-        || top > primary_limit || top - bottom != 4096 || ACK.load(Ordering::Relaxed) != 0 {
+        || top > primary_limit || top - bottom != STACK_BYTES as u64 || ACK.load(Ordering::Relaxed) != 0 {
         fail(b"PRIMARY");
     }
     let mut status = 0xc400_0003u64; // PSCI CPU_ON, SMC64 calling convention, HVC conduit.
@@ -123,5 +126,8 @@ pub(super) fn check() {
         || other.sp > top || other.sp & 15 != 0 {
         fail(b"SECONDARY");
     }
+    #[cfg(not(jnox_native_cross_core))]
     uart_write(b"NATIVE SECONDARY READY psci=0 workload_cpu=0\n");
+    #[cfg(jnox_native_cross_core)]
+    uart_write(b"NATIVE SECONDARY ACKED psci=0\n");
 }

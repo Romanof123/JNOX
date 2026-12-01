@@ -2,7 +2,7 @@
 .balign 4096
 .global jnox_native_secondary_stack_bottom, jnox_native_secondary_stack_top
 jnox_native_secondary_stack_bottom:
-    .skip 4096
+    .skip {stack_bytes}
 jnox_native_secondary_stack_top:
 
 .section .text.native_secondary, "ax"
@@ -37,6 +37,9 @@ jnox_native_secondary_publish:
     stlr x0, [x1]
     dsb sy
     sev
+.if {cross_core}
+    b jnox_native_cross_secondary
+.endif
 .global jnox_native_secondary_park
 jnox_native_secondary_park:
     wfe
