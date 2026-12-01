@@ -7,11 +7,12 @@ use crate::{arch::tee::storage_call, uart_write};
 const BEGIN: u64 = 0xc300_4a10;
 const COMPLETE: u64 = 0xc300_4a11;
 const POLL: u64 = 0xc300_4a12;
+const FAIL: u64 = 0xc300_4a13;
 const INITIAL: u64 = 0x4346_4731;
 const REFERENCE: u64 = 0x4346_4732;
 const HZ: u64 = 62_500_000;
 const DEADLINE: u64 = 1_250_000;
-const CALLS: usize = 17;
+const CALLS: usize = 25;
 type Check<T> = Result<T, &'static str>;
 
 struct Uart;
@@ -144,6 +145,13 @@ fn timely(begin: Call, call: Call) -> Check<()> {
     Ok(())
 }
 
+fn past_deadline(begin: Call, call: Call) -> Check<()> {
+    if call.before.checked_sub(begin.after).ok_or("counter-regressed")? <= DEADLINE {
+        return Err(call.case);
+    }
+    Ok(())
+}
+
 fn wait_past(begin: Call) -> Check<()> {
     let mut previous = begin.after;
     for _ in 0..32_000_000 {
@@ -174,27 +182,32 @@ fn run(t: &mut Trace) -> Check<()> {
     }
 
     wait_past(direct)?;
-    let late = t.expect("direct-late", COMPLETE, direct.reply[1], REFERENCE, -110, 0)?;
-    if late.before.checked_sub(direct.after).ok_or("counter-regressed")? <= DEADLINE {
-        return Err(late.case);
-    }
+    past_deadline(direct, t.expect("direct-late", COMPLETE, direct.reply[1], REFERENCE, -110, 0)?)?;
     t.expect("direct-retired", POLL, 0, 0, 0, INITIAL)?;
 
     let poll = t.begin("poll-begin", direct.reply[1])?;
     timely(poll, t.expect("pending", POLL, 0, 0, 0, INITIAL)?)?;
     wait_past(poll)?;
-    let expired = t.expect("poll-expired", POLL, 0, 0, -110, INITIAL)?;
-    if expired.before.checked_sub(poll.after).ok_or("counter-regressed")? <= DEADLINE {
-        return Err(expired.case);
-    }
+    past_deadline(poll, t.expect("poll-expired", POLL, 0, 0, -110, INITIAL)?)?;
     t.expect("poll-retired", POLL, 0, 0, 0, INITIAL)?;
 
     let bad = t.begin("bad-begin", poll.reply[1])?;
     timely(bad, t.expect("wrong-word", COMPLETE, bad.reply[1], INITIAL, -74, 0)?)?;
     t.expect("bad-unchanged", POLL, 0, 0, 0, INITIAL)?;
 
-    let valid = t.begin("valid-begin", bad.reply[1])?;
+    let io = t.begin("io-begin", bad.reply[1])?;
+    timely(io, t.expect("io-fail", FAIL, io.reply[1], 0, -5, 0)?)?;
+    t.expect("io-duplicate", FAIL, io.reply[1], 0, -116, 0)?;
+    t.expect("io-unchanged", POLL, 0, 0, 0, INITIAL)?;
+
+    let late_io = t.begin("late-fail-begin", io.reply[1])?;
+    wait_past(late_io)?;
+    past_deadline(late_io, t.expect("late-fail", FAIL, late_io.reply[1], 0, -110, 0)?)?;
+    t.expect("late-fail-retired", POLL, 0, 0, 0, INITIAL)?;
+
+    let valid = t.begin("valid-begin", late_io.reply[1])?;
     timely(valid, t.expect("stale", COMPLETE, poll.reply[1], REFERENCE, -116, 0)?)?;
+    timely(valid, t.expect("stale-fail", FAIL, io.reply[1], 0, -116, 0)?)?;
     timely(valid, t.expect("stale-unchanged", POLL, 0, 0, 0, INITIAL)?)?;
     timely(valid, t.expect("valid", COMPLETE, valid.reply[1], REFERENCE, 0, 0)?)?;
     t.expect("installed", POLL, 0, 0, 0, REFERENCE)?;
