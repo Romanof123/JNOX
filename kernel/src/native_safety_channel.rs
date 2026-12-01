@@ -13,6 +13,8 @@ fn log(kind: u64, data: [u64; 8]) {
     unsafe {
         if USED == LIMIT { DROPPED = DROPPED.saturating_add(1); return; }
         let i = USED;
+        #[cfg(jnox_native_cross_core)]
+        super::cross_core_permit::note_safety(i);
         LOG[i][0] = kind;
         LOG[i][1] = counter();
         LOG[i][2..].copy_from_slice(&data);
@@ -40,6 +42,8 @@ fn fresh(now: u64, issue: u64) -> bool {
     now.checked_sub(issue).is_some_and(|age| u128::from(age)*1000 < u128::from(hz())*20)
 }
 fn drive(value: u64) {
+    #[cfg(jnox_native_cross_core)]
+    assert_eq!(super::cross_core::cpu(), 0);
     let before = counter();
     let old = jnox_virtual_permit_enable.swap(value, Ordering::SeqCst);
     unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)); }
@@ -416,4 +420,24 @@ pub(super) fn report() {
         uart_write(b"\n");
     }
     uart_write(b"NATIVE SAFETY DROPPED "); unsigned(unsafe {DROPPED}); uart_write(b"\n");
+}
+
+// Fault entry must work even when a partially changed grant forbids access
+// to the session, normal journal, page tables, or loan transaction.
+#[cfg(jnox_native_cross_core)]
+#[unsafe(no_mangle)]
+static jnox_permit_emergency_low: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
+
+#[cfg(jnox_native_cross_core)]
+pub(super) fn force_terminal_low() {
+    let before = counter();
+    let was = jnox_virtual_permit_enable.swap(0, Ordering::SeqCst);
+    unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)); }
+    let value = jnox_virtual_permit_enable.load(Ordering::SeqCst);
+    if jnox_permit_emergency_low[0].load(Ordering::Relaxed) == 0 {
+        for (slot,v) in jnox_permit_emergency_low[1..].iter().zip([before, counter(), was, value]) {
+            slot.store(v, Ordering::Relaxed);
+        }
+        jnox_permit_emergency_low[0].store(1, Ordering::Release);
+    }
 }

@@ -136,6 +136,12 @@ fn drain(fixed: &mut Fixed, mut live: Option<(usize, &mut NativeFrame)>) {
             result = Some((done.status, done.x1, Some(done.x2), None));
         }
         let Some((status, word, extra, caller)) = result else { continue };
+        #[cfg(jnox_native_cross_core)]
+        if id == 0 {
+            // Only CPU1 writes its saved EL0 registers.
+            super::cross_core_permit::complete(status, word, extra.unwrap_or(0));
+            continue;
+        }
         let frame = match live.as_mut() {
             Some((issuer, frame)) if *issuer == id => &mut **frame,
             _ => {
@@ -343,4 +349,30 @@ pub(super) fn report_net() {
         super::unsigned(value);
     }
     super::uart_write(b"\n");
+}
+
+#[cfg(jnox_native_cross_core)]
+pub(super) fn remote_service(fixed: &mut Fixed, stamp: u64, op: u64, x0: u64, x1: u64, x2: u64) {
+    let now = monotonic_ns(stamp);
+    advance(now, None);
+    let ep = unsafe { &mut *(&raw mut ENDPOINTS) };
+    let result = match op {
+        21 if x2 != u64::MAX && compare(x2).is_none() => Err(-75),
+        21 => ep.call(0, x0 as usize, x1, x2, now),
+        22 => ep.receive(0, now),
+        23 => ep.reply(0, x0, x1, now),
+        _ => unreachable!(),
+    };
+    drain(fixed, None);
+    match result {
+        Err(error) => super::cross_core_permit::complete(error, 0, 0),
+        Ok(()) if op == 23 => super::cross_core_permit::complete(0, 0, 0),
+        Ok(()) => {} // The endpoint delivers RECEIVE or CALL via drain.
+    }
+}
+
+#[cfg(jnox_native_cross_core)]
+pub(super) fn remote_exit(fixed: &mut Fixed, stamp: u64) {
+    advance(monotonic_ns(stamp), Some(0));
+    drain(fixed, None);
 }

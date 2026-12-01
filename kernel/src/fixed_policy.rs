@@ -72,16 +72,22 @@ pub struct Fixed {
 
 impl Fixed {
     pub fn new(tasks: &[Config], mode: Mode, now: u64) -> Option<Self> {
-        Self::initial(tasks, mode, now, tasks.len())
+        Self::initial(tasks, mode, now, 0..tasks.len())
+    }
+
+    #[cfg(jnox_native_cross_core)]
+    pub(crate) fn new_pinned(tasks: &[Config], mode: Mode, now: u64) -> Option<Self> {
+        // PID0 has its own CPU1 execution context and no CPU0 queue entry.
+        Self::initial(tasks, mode, now, 1..tasks.len())
     }
 
     #[cfg(jnox_native_shell)]
     pub(crate) fn new_shell(tasks: &[Config], mode: Mode, now: u64) -> Option<Self> {
         if tasks.len() != 3 { return None; }
-        Self::initial(tasks, mode, now, 1)
+        Self::initial(tasks, mode, now, 0..1)
     }
 
-    fn initial(tasks: &[Config], mode: Mode, now: u64, initially_ready: usize) -> Option<Self> {
+    fn initial(tasks: &[Config], mode: Mode, now: u64, initially_ready: core::ops::Range<usize>) -> Option<Self> {
         if tasks.len() > MAX_TASKS {
             return None;
         }
@@ -106,11 +112,11 @@ impl Fixed {
         };
         for (id, config) in tasks.iter().enumerate() {
             policy.tasks[id].priority = config.priority;
-            if id < initially_ready {
+            if initially_ready.contains(&id) {
                 policy.tasks[id].state = State::Sleeping(relative_deadline(now, config.delay)?);
             }
             #[cfg(jnox_native_shell)]
-            if id >= initially_ready { policy.tasks[id].state = State::Dormant; }
+            if id >= initially_ready.end { policy.tasks[id].state = State::Dormant; }
         }
         policy.wake_due();
         policy.select();

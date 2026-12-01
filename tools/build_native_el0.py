@@ -410,6 +410,11 @@ def package_pi4_image(out, kernel, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_kernel_profile(parser)
+    secondary = parser.add_mutually_exclusive_group()
+    secondary.add_argument("--secondary-startup", action="store_true",
+                           help="require a parked PSCI secondary before starting the three native loan slots")
+    secondary.add_argument("--cross-core-loan", action="store_true",
+                           help="pin loan producer slot 0 to CPU1 and slots 1 and 2 to CPU0")
     parser.add_argument("--out", required=True, type=Path, action=SinglePath, help="new package directory")
     parser.add_argument("--board", choices=["virt", "pi4"], action=SinglePath)
     group = parser.add_mutually_exclusive_group()
@@ -579,6 +584,19 @@ def main():
         except (ValueError, argparse.ArgumentTypeError) as exc:
             parser.error(str(exc))
     board = args.board or "virt"
+    if (args.secondary_startup or args.cross_core_loan) and (board != "virt" or policy not in ("fifo", "rr")
+            or args.threads or len(args.peer_elf) != 2 or args.loan_route != [(0, 1)]):
+        option = "--cross-core-loan" if args.cross_core_loan else "--secondary-startup"
+        parser.error(f"{option} requires three ordinary FIFO/RR slots on virt with --loan-route 0:1")
+    if args.cross_core_loan and (
+            not args.safety_channel or not args.safety_boundary or args.safety_watchdog or
+            args.safety_qualification or args.safety_downstream_injector or args.safety_interference or
+            sorted(args.ipc_route) != [(2, 0), (2, 1)] or args.mailbox_route or args.notify_route or
+            args.cap_grant or args.cap_route or args.pipes or args.socket_service or
+            args.net_service or args.pubsub_service or args.waitset or args.arg not in
+            (["arrival-before"], ["arrival-same"], ["arrival-after"]) or args.peer_arg != args.arg or
+            args.peer2_arg != args.arg or priorities != [7, 6, 4] or (policy == "rr" and quantum != 625000)):
+        parser.error("--cross-core-loan requires the ordinary three-role permit arrival profile and supervisor routes")
     if args.safety_channel and (args.safety_channel != 1 or board != "virt" or policy not in ("fifo", "rr")
                                 or args.threads or len(args.peer_elf) != 2 or args.loan_route != [(0, 1)]):
         parser.error("--safety-channel requires exactly three virt FIFO/RR processes and --loan-route 0:1")
@@ -875,6 +893,13 @@ def main():
         metadata.update(cap_grants=[dict(owner=o, target=t, rights=r) for o, t, r in args.cap_grant],
                         cap_routes=[dict(src=src, dst=dst) for src, dst in cap_routes],
                         mailbox_routes=[], cap_handle_slots=4, cap_notice_slots=2, package_argv=sys.argv[:])
+    if args.secondary_startup:
+        env["JNOX_NATIVE_SECONDARY_STARTUP"] = "1"
+        metadata["secondary_startup"] = {"target_mpidr": 1, "conduit": "hvc", "workload_cpu": 0}
+    if args.cross_core_loan:
+        env["JNOX_NATIVE_CROSS_CORE"] = "1"
+        metadata["cross_core_loan"] = {"target_mpidr": 1, "conduit": "hvc",
+                                       "cpu_by_slot": [1, 0, 0]}
     if args.loan_route:
         producer, consumer = args.loan_route[0]
         env["JNOX_NATIVE_LOAN_ROUTE"] = f"{producer}:{consumer}"

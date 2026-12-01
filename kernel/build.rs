@@ -730,6 +730,35 @@ fn main() {
         }
     }
     let native_image = selector("JNOX_NATIVE_ELF");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_secondary_startup)");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_cross_core)");
+    let parked_secondary = selector("JNOX_NATIVE_SECONDARY_STARTUP");
+    let cross_core = selector("JNOX_NATIVE_CROSS_CORE");
+    if let Some(value) = cross_core.as_deref() {
+        assert!(value == "1" && parked_secondary.is_none(),
+            "JNOX_NATIVE_CROSS_CORE=1 excludes the parked-secondary option");
+        let [sender, controller, supervisor, extra] = core::array::from_fn(|slot|
+            native_extra_args(slot, native_argv[slot].as_deref()));
+        assert!(!capabilities && matches!(ipc_routes.as_deref(), Some("2:0,2:1" | "2:1,2:0"))
+            && mailbox_routes.is_none() && notify_routes.is_none() && pipe_config.is_none()
+            && socket_service.is_none() && net_service.is_none() && pubsub.is_none()
+            && std::env::var("JNOX_NATIVE_SAFETY_CHANNEL").as_deref() == Ok("1")
+            && boundary.as_deref() == Some("1")
+            && priorities.as_deref() == Some("7,6,4")
+            && (policy.as_deref() != Some("rr") || quantum.as_deref() == Some("625000"))
+            && sender.len() == 1 && matches!(sender[0].as_slice(), b"arrival-before" | b"arrival-same" | b"arrival-after")
+            && controller == sender && supervisor == sender && extra.is_empty(),
+            "cross-core permit requires the ordinary arrival workload and supervisor IPC routes");
+        println!("cargo::rustc-cfg=jnox_native_cross_core");
+    }
+    if let Some(value) = parked_secondary.or(cross_core) {
+        assert!(value == "1" && board == "virt" && profile.as_deref() == Some("native")
+            && app.as_deref() == Some("process") && matches!(policy.as_deref(), Some("fifo" | "rr"))
+            && native_image.is_some() && peer_image.is_some() && peer2_image.is_some()
+            && peer3_image.is_none() && threads.is_none() && loan_route.as_deref() == Some("0:1"),
+            "secondary startup requires three ordinary FIFO/RR slots on virt with loan route 0:1");
+        println!("cargo::rustc-cfg=jnox_native_secondary_startup");
+    }
     let native_hash = selector("JNOX_NATIVE_ELF_SHA256");
     if profile.as_deref() != Some("native") {
         assert!(native_image.is_none() && native_hash.is_none(),
