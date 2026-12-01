@@ -1,0 +1,296 @@
+{
+  "fifo-before": {
+    "kernel": "e21250291e292e1670404f0875dd82645f1e357d24735a8ce0e71ef2b325afd2",
+    "pc": {
+      "B": "0x402039e0",
+      "A": "0x40203a08",
+      "P": "0x402061b8",
+      "C": "0x40205174",
+      "loop": "0x4020dc9c",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a44",
+      "lock_call_and_release": [
+        [
+          "0x40209f40",
+          "0x40209f4c"
+        ],
+        [
+          "0x4020a178",
+          "0x4020a184"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18063355,
+      18063489,
+      18125362,
+      18125216
+    ],
+    "observed_width": 134,
+    "ticks_relative_to_D": [
+      -61861,
+      -61727,
+      146
+    ],
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 116,
+      "opening_check": 120,
+      "revoke": 220,
+      "transfer": 201
+    }
+  },
+  "fifo-same": {
+    "kernel": "0ad8ba0848b6078fddc59b948aee9563e092455f41f83d8c7a52cc952d3d69f3",
+    "pc": {
+      "B": "0x402039e0",
+      "A": "0x40203a08",
+      "P": "0x402061b8",
+      "C": "0x40205174",
+      "loop": "0x4020dc9c",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a44",
+      "lock_call_and_release": [
+        [
+          "0x40209f40",
+          "0x40209f4c"
+        ],
+        [
+          "0x4020a178",
+          "0x4020a184"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18125416,
+      18125665,
+      18125900,
+      18125214
+    ],
+    "observed_width": 249,
+    "ticks_relative_to_D": [
+      202,
+      451,
+      686
+    ],
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 116,
+      "opening_check": 120,
+      "revoke": 220,
+      "transfer": 201
+    }
+  },
+  "fifo-after": {
+    "kernel": "ab6b36095ba52fd3d35077ed38f79b3bc200abdb4fc090cf953eda3c4e26ffa2",
+    "pc": {
+      "B": "0x402039e0",
+      "A": "0x40203a08",
+      "P": "0x402061b8",
+      "C": "0x40205174",
+      "loop": "0x4020dc9c",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a44",
+      "lock_call_and_release": [
+        [
+          "0x40209f40",
+          "0x40209f4c"
+        ],
+        [
+          "0x4020a178",
+          "0x4020a184"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18187917,
+      18188050,
+      18125360,
+      18125215
+    ],
+    "observed_width": 133,
+    "ticks_relative_to_D": [
+      62702,
+      62835,
+      145
+    ],
+    "head": [
+      0,
+      0,
+      0
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 125,
+      "opening_check": 118,
+      "revoke": 220,
+      "transfer": 201
+    }
+  },
+  "rr-before": {
+    "kernel": "61dafb05a7dc7ae619ae800d4c3978470b6584bb0ba84a575363fc7181dbe9a5",
+    "pc": {
+      "B": "0x402039e4",
+      "A": "0x40203a0c",
+      "P": "0x402061bc",
+      "C": "0x40205178",
+      "loop": "0x4020dca0",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a48",
+      "lock_call_and_release": [
+        [
+          "0x40209f44",
+          "0x40209f50"
+        ],
+        [
+          "0x4020a17c",
+          "0x4020a188"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18063360,
+      18063494,
+      18125373,
+      18125220
+    ],
+    "observed_width": 134,
+    "ticks_relative_to_D": [
+      -61860,
+      -61726,
+      153
+    ],
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 116,
+      "opening_check": 120,
+      "revoke": 220,
+      "transfer": 201
+    }
+  },
+  "rr-same": {
+    "kernel": "7c4e72a0cdf1e575c2e7956ce46f574a371e7800dc345ec785c0eb8d6612d608",
+    "pc": {
+      "B": "0x402039e4",
+      "A": "0x40203a0c",
+      "P": "0x402061bc",
+      "C": "0x40205178",
+      "loop": "0x4020dca0",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a48",
+      "lock_call_and_release": [
+        [
+          "0x40209f44",
+          "0x40209f50"
+        ],
+        [
+          "0x4020a17c",
+          "0x4020a188"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18125421,
+      18125673,
+      18125916,
+      18125219
+    ],
+    "observed_width": 252,
+    "ticks_relative_to_D": [
+      202,
+      454,
+      697
+    ],
+    "head": [
+      1,
+      16,
+      44
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 116,
+      "opening_check": 120,
+      "revoke": 220,
+      "transfer": 201
+    }
+  },
+  "rr-after": {
+    "kernel": "706a2c03f137fb4b59c5ec08884cfcaf94e19cf1313bb8753015423f1ad9dc0d",
+    "pc": {
+      "B": "0x402039e4",
+      "A": "0x40203a0c",
+      "P": "0x402061bc",
+      "C": "0x40205178",
+      "loop": "0x4020dca0",
+      "backing": "0x4026f000",
+      "logging_call": "0x40203a48",
+      "lock_call_and_release": [
+        [
+          "0x40209f44",
+          "0x40209f50"
+        ],
+        [
+          "0x4020a17c",
+          "0x4020a188"
+        ]
+      ]
+    },
+    "read_B_A_C_D": [
+      18187921,
+      18188054,
+      18125371,
+      18125219
+    ],
+    "observed_width": 133,
+    "ticks_relative_to_D": [
+      62702,
+      62835,
+      152
+    ],
+    "head": [
+      0,
+      0,
+      0
+    ],
+    "page_pa": "0x4026f000",
+    "narrow_store_loop_trips": 506,
+    "minimum_B_to_P_counted_ns": 1518,
+    "minimum_B_to_A_ticks": 94,
+    "uart_lines": {
+      "publication": 125,
+      "opening_check": 118,
+      "revoke": 220,
+      "transfer": 201
+    }
+  }
+}

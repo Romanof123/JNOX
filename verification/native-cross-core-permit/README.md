@@ -55,3 +55,15 @@ Four additional runs requested the same nominal arrival tick. B and A are counte
 [Developer report / 개발 보고서](evidence/development.en-ko.md) · [Developer evidence and replay / 개발 시험 원본과 재현](evidence/development.zip)
 
 Development packet SHA-256 `f42c966a86d8aa0ac7795e9addc7a32312ecc122f47767d07bf6f557be9e5960`. With Python 3 and GNU AArch64 binutils on the path, extract the packet and run `python3 -B verify-packet.py`. It checks the file hashes, raw observations, 12 completed boots and the incomplete first capture.
+
+## Independent verification / 독립 검증
+
+An independent build completed eight two-CPU controls and both ordinary one-CPU controls. FIFO and RR each placed the successful publication strictly on the requested side of the real CHECK under both clocks. The sender and receiver copies, frame CRC, protected snapshot, MPIDR and virtual output agreed. An independent observer also examined the writer revoke and read-only installation at their actual TLB barriers on the same physical page. A separate debugger-injected lookup failure on CPU1 led a responsive CPU0 to lower the enabled virtual output from one to zero and report fault 34. The ten ordinary boots and two supplemental boots replay from the archive. Three incomplete debugger runs and the first RR assessor failures remain available.
+
+독립 빌드에서도 CPU1의 실제 게시와 CPU0의 검사·수신을 연결했다. 두 코어의 전·후 도착 8회와 한 코어 대조군 2회가 통과했다. 별도의 가상 매핑 오류 시험에서는 CPU0이 실제 출력값 1을 0으로 내린 뒤 오류 34로 정지했다. 원래 안정성 조건에서 CPU0 자체가 멈추는 상황 및 실물 하드웨어에서의 반응 시간은 열린 항목이다.
+
+[Independent report / 독립 보고서](evidence/independent.en-ko.md) · [Independent measurements / 측정값](evidence/independent.json) · [Full independent archive / 독립 원본·재현](evidence/independent.zip)
+
+Independent ZIP SHA-256 `d0127243bb879dcc88118869841814409f8d6443a44e401987da54a7c44aafdc`. Extract it and run `python3 -B replay.py` from its root.
+
+The six counted developer ELFs include a 506-iteration clear loop before ring publication. Under the specified clock, that loop bounds A−B to at least 94 ticks. The observed brackets spanned 133–252 ticks. This explains why repeating the same calendar cannot produce an exact tick on the frozen path. Default MTTCG and real hardware use different timing. 같은 계수 시계의 여섯 커널에서 실제 명령어와 UART를 대조해 하한을 구했다. [Linked-code analysis / 기계어 하한과 관측 한계](counter/analysis.en-ko.md) · [Six-image replay / 6개 이미지별 결과](counter/observed.json)
