@@ -19,3 +19,17 @@ Run the host checks for exact tuple admission, call order and failure handling f
 rustc --edition=2024 --test src/tee_probe.rs -o /tmp/jnox-tee-probe-tests
 /tmp/jnox-tee-probe-tests
 ```
+
+## Split-phase storage read / 분할 단계 저장소 읽기
+
+Build the opt-in caller from `kernel/` and pair it with the storage-enabled EL3 monitor and S-EL1 payload. Select one Cortex-A72 on the secure virt machine with a 62,500,000 Hz architectural counter. / `kernel/`에서 선택 기능을 빌드한 뒤 저장소 호출을 지원하는 EL3 모니터 및 S-EL1 페이로드와 함께 실행합니다. 보안 virt 머신에서 Cortex-A72 한 코어와 62,500,000 Hz 아키텍처 카운터를 사용합니다.
+
+```sh
+cargo build --locked --release --features tee-storage-bench
+```
+
+After VERSION succeeds, the caller issues BEGIN (`0xc3004a10`), COMPLETE (`0xc3004a11`), and POLL (`0xc3004a12`). While the first ticket is pending, NS-EL1 computes a 25-byte checksum in private RAM. Its counter stamps and the following busy response witness foreground execution. The two late cases separately retire a ticket through COMPLETE and POLL after 1,250,000 ticks. The wrong-word and stale-ticket cases check that the active value remains `0x43464731`. The final matching completion installs the public reference word `0x43464732`.
+
+VERSION 성공 후 커널이 BEGIN, COMPLETE, POLL을 호출합니다. 첫 요청이 대기 중일 때 NS-EL1은 자체 RAM에서 25바이트 입력의 체크섬을 계산합니다. 카운터 기록과 이어지는 busy 응답으로 비보안 전경 작업을 확인합니다. 1,250,000틱 후 완료 호출과 조회 호출이 각각 만료를 처리하는지 검사합니다. 잘못된 데이터와 오래된 티켓을 거부한 뒤에도 활성 값은 `0x43464731`이어야 합니다. 마지막 정상 완료 후에는 공개 참조 값 `0x43464732`를 읽어야 합니다.
+
+Inspect x0–x7 at `jnox_tee_storage_smc` and x0–x3 at `jnox_tee_storage_resume`. UART prints the recorded calls after the timed sequence, followed by `JNOX TEE STORAGE PASS` or a failing case. Timing describes architectural ticks in this virtual run. / `jnox_tee_storage_smc`에서 x0–x7 입력을, `jnox_tee_storage_resume`에서 x0–x3 응답을 확인합니다. 시간 측정이 끝나면 UART가 호출별 기록과 `JNOX TEE STORAGE PASS` 또는 실패한 항목을 출력합니다. 시간 단위는 해당 가상 실행의 아키텍처 카운터 틱입니다.
