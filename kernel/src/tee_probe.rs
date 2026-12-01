@@ -2,6 +2,10 @@ const VERSION: u64 = 0xc300_4a00;
 const UNKNOWN: u64 = 0xc300_4aff;
 const SUPPORTED: [u64; 4] = [0, 1, 0, 0];
 
+#[cfg(all(feature = "tee-storage-bench", not(test)))]
+#[path = "tee_storage_bench.rs"]
+mod storage;
+
 fn probe(diagnostic: bool, mut query: impl FnMut(&str, u64, u64) -> [u64; 4]) -> bool {
     let supported = query("version", VERSION, 0) == SUPPORTED;
     if diagnostic {
@@ -38,8 +42,12 @@ pub(super) fn boot() {
     VERSION_AVAILABLE.store(available, Ordering::Relaxed);
     if VERSION_AVAILABLE.load(Ordering::Relaxed) {
         uart_write(b"JNOX TEE GATE SUPPORTED\n");
+        #[cfg(feature = "tee-storage-bench")]
+        storage::boot();
     } else {
         uart_write(b"JNOX TEE GATE DISABLED\n");
+        #[cfg(feature = "tee-storage-bench")]
+        uart_write(b"JNOX TEE STORAGE FAIL case=version\n");
     }
 }
 
