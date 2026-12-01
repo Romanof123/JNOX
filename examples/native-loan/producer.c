@@ -5,6 +5,7 @@
 volatile uint64_t loan_write_handles[8], loan_write_vas[8], loan_abandoned_handle;
 volatile long loan_full_status;
 volatile unsigned loan_full_attempts;
+volatile unsigned loan_resume_after_sleep;
 
 /* Yielding to a lower-priority consumer requires blocking, even under RR. */
 static int let_reader_run(void) {
@@ -15,7 +16,17 @@ static int let_reader_run(void) {
     return clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &wake, 0) == 0;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    int concurrent = 0;
+    if (argc == 2) {
+        const char *arg = argv[1];
+        const char *mode = "concurrent";
+        while (*mode && *arg == *mode) { ++arg; ++mode; }
+        if (*arg || *mode) return 80;
+        concurrent = 1;
+    } else if (argc != 1) {
+        return 80;
+    }
     for (unsigned sequence = 1; sequence <= 8; ++sequence) {
         jnox_writer_loan w;
         do {
@@ -25,6 +36,10 @@ int main(void) {
         if (w.status != 0) return 82;
         loan_write_handles[sequence - 1] = w.handle;
         loan_write_vas[sequence - 1] = (uint64_t)w.page;
+        if (concurrent && sequence == 1) {
+            if (!let_reader_run()) return 81;
+            loan_resume_after_sleep = 1;
+        }
         size_t length = 5 + 3 * sequence;
         for (size_t i = 0; i < length; ++i) {
             if (w.page[i] != 0) return 83;
@@ -35,7 +50,8 @@ int main(void) {
         long status = jnox_loan_publish(w.handle, length);
         if (sequence == 3) {
             loan_full_status = status;
-            if (status != -EAGAIN) return 85;
+            /* An independently running reader may already have drained a slot. */
+            if (!concurrent && status != -EAGAIN) return 85;
         }
         while (status == -EAGAIN) {
             ++loan_full_attempts;

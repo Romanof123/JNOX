@@ -396,8 +396,10 @@ fn start_fixed() -> usize {
         _ => fail(9),
     };
     let now = counter();
-    #[cfg(not(jnox_native_shell))]
+    #[cfg(not(any(jnox_native_shell, jnox_native_cross_core)))]
     unsafe { FIXED = Fixed::new(&config, mode, now) };
+    #[cfg(jnox_native_cross_core)]
+    unsafe { FIXED = Fixed::new_pinned(&config, mode, now) };
     #[cfg(jnox_native_shell)]
     unsafe { FIXED = Fixed::new_shell(&config, mode, now) };
     let p = policy();
@@ -465,6 +467,8 @@ fn fixed_dispatch(now: u64, action: Action, reason: u64, f: &mut NativeFrame) {
 }
 
 fn finish_fixed() -> ! {
+    #[cfg(jnox_native_cross_core)]
+    cross_core::join();
     #[cfg(jnox_native_capability_ipc)]
     ipc::caps::report(1);
     #[cfg(jnox_native_pipe_ipc)]
@@ -524,6 +528,17 @@ fn event(kind: &[u8], pid: usize, value: Option<i64>) {
 #[unsafe(no_mangle)]
 extern "C" fn native_sleep_irq(frame: *mut NativeFrame, entry: u64) -> u64 {
     let iar = context::gic_read(context::GICC + 0x0c);
+    #[cfg(jnox_native_cross_core)]
+    {
+        if cross_core::cpu() == 1 { return cross_core::secondary_irq(iar, frame); }
+        cross_core::check_fault();
+        if cross_core::is_signal(iar) {
+            cross_core::eoi(iar);
+            let next = fixed_event(counter(), Action::Poll, 4, unsafe { frame.as_ref() });
+            if let (Some(next), Some(f)) = (next, unsafe { frame.as_mut() }) { activate(next, f); }
+            return next.is_some() as u64;
+        }
+    }
     let id = iar & 0x3ff;
     #[cfg(jnox_native_batch)]
     { return batch::irq(entry, frame, iar); }
@@ -628,7 +643,15 @@ fn unsigned(mut n: u64) {
     uart_write(&digits[i..]);
 }
 
+#[cfg(jnox_native_cross_core)]
+pub(crate) fn cross_loan_fault() -> ! {
+    if cross_core::cpu() == 1 { cross_core::fault(8); }
+    fail(34)
+}
+
 pub(super) fn fail(code: u64) -> ! {
+    #[cfg(jnox_native_cross_core)]
+    if cross_core::cpu() == 1 { cross_core::fault(0x1000 | code); }
     head(2, code);
     head(1, 4);
     unsafe { asm!("dsb sy", options(nostack, preserves_flags)) };
@@ -642,6 +665,8 @@ pub(super) fn fail(code: u64) -> ! {
 
 #[unsafe(no_mangle)]
 extern "C" fn native_el0_unexpected() -> ! {
+    #[cfg(jnox_native_cross_core)]
+    if cross_core::cpu() == 1 { cross_core::fault(4); }
     fail(1)
 }
 
@@ -656,7 +681,6 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         asm!("mrs {}, vbar_el1", "mrs {}, ttbr0_el1", "mrs {}, far_el1",
             out(reg) vbar, out(reg) ttbr, out(reg) far, options(nostack, preserves_flags));
     }
-    let count = unsafe { ptr::read_volatile(&raw const jnox_native_el0_journal.header[8]) as usize };
     #[cfg(jnox_native_proportional)]
     proportional::validate_sync(vector, f, vbar, ttbr, far, entry);
     if vector != 0x400 || vbar != (&raw const native_el0_vectors).addr() as u64
@@ -664,6 +688,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
         || f.esr & 0xffff != 0x4a01 || !native_el0_mmu::user_return_pc(f.elr as usize)
         || !(STACK_BOTTOM as u64..=STACK_TOP as u64).contains(&f.sp_el0) || f.sp_el0 % 16 != 0
     {
+        #[cfg(jnox_native_cross_core)]
+        if cross_core::cpu() == 1 { cross_core::fault(5); }
         #[cfg(jnox_native_edf)]
         if NATIVE_DEADLINE_SERVICE_MASK != 0 { edf::recurring::fault(entry, f); }
         fail(2);
@@ -675,8 +701,21 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     }
     let exit = f.x[8] == 1;
     if exit && f.x[0] as i32 as i64 as u64 != f.x[0] {
+        #[cfg(jnox_native_cross_core)]
+        if cross_core::cpu() == 1 { cross_core::fault(6); }
         fail(3);
     }
+    #[cfg(jnox_native_cross_core)]
+    if cross_core::cpu() == 1 {
+        if native_el0_mmu::active() != Some(0) { cross_core::fault(7); }
+        cross_core::syscall(f);
+        return;
+    }
+    #[cfg(jnox_native_cross_core)]
+    cross_core::check_fault();
+    #[cfg(jnox_native_cross_core)]
+    if native_el0_mmu::active() != Some(unsafe { CURRENT }) || unsafe { CURRENT } == 0 { fail(33); }
+    let count = unsafe { ptr::read_volatile(&raw const jnox_native_el0_journal.header[8]) as usize };
     #[cfg(jnox_native_batch)]
     { batch::syscall(entry, f); return; }
     #[cfg(jnox_native_extension)]
@@ -709,6 +748,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     if matches!(f.x[8], 33..=36) {
         let service = f.x[8];
         loans::service(unsafe { CURRENT }, f);
+        #[cfg(jnox_native_cross_core)]
+        cross_core::witness(unsafe { CURRENT }, f);
         fixed_dispatch(now, Action::Poll, service, f);
         return;
     }
@@ -791,6 +832,8 @@ extern "C" fn native_el0_sync(frame: *mut NativeFrame, vector: u64, entry: u64) 
     }
     if cfg!(jnox_native_fixed) {
         let service = f.x[8];
+        #[cfg(jnox_native_cross_core)]
+        if exit { cross_core::witness(pid, f); }
         let action = if exit {
             let status = f.x[0] as i32;
             head(9, f.x[0]);
@@ -864,6 +907,10 @@ fn validated_image(image: &[u8]) -> LoadPlan<'_> {
 #[cfg(jnox_native_secondary_startup)]
 #[path = "native_secondary_startup.rs"]
 mod secondary_startup;
+
+#[cfg(jnox_native_cross_core)]
+#[path = "native_cross_core.rs"]
+pub(super) mod cross_core;
 
 pub(super) fn run() -> ! {
     #[cfg(jnox_native_secondary_startup)]
@@ -990,6 +1037,8 @@ pub(super) fn run() -> ! {
     unsafe {
         if first != 0 { native_el0_mmu::switch(first).unwrap_or_else(|_| fail(9)); }
         CURRENT = first;
+        #[cfg(jnox_native_cross_core)]
+        cross_core::launch(plans[0].entry, layouts[0].sp as u64, frequency);
         #[cfg(jnox_native_batch)]
         {
             unsafe extern "C" { fn native_batch_enter(frame: *const NativeFrame) -> !; }
