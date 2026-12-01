@@ -244,6 +244,10 @@ use zcu102::UART0;
 
 #[cfg(jnox_tee_probe)]
 mod tee_probe;
+#[cfg(all(jnox_tee_probe, feature = "tee-media-bench"))]
+mod tee_media_bench;
+#[cfg(all(jnox_tee_probe, feature = "tee-media-bench"))]
+mod tee_media_block;
 
 #[cfg(target_arch = "aarch64")]
 #[path = "../../arch/aarch64/mod.rs"]

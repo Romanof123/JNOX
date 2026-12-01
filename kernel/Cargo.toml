@@ -9,6 +9,7 @@ publish = false
 tee-probe = []
 tee-probe-diagnostic = ["tee-probe"]
 tee-storage-bench = ["tee-probe"]
+tee-media-bench = ["tee-probe"]
 pi4-stream-v1 = []
 sched-bench = []
 # Cooperative FCFS takes precedence over all other benches.

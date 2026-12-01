@@ -1,0 +1,17 @@
+{
+  "kernel": {
+    "repository": "Romanof123/JNOX",
+    "commit": "eff663e787f894dcf4027c9c15fa87f318e1d555",
+    "tree": "5f74907d753ee28a1983756f80f444decc939e4d"
+  },
+  "monitor": {
+    "repository": "Romanof123/JNOX-Secure-Monitor",
+    "commit": "b9c2535448e7809383d758cef6527a5d152c5dd4",
+    "tree": "6a1274361ef363b2ba28c1d96bdbbff836af3881"
+  },
+  "tee": {
+    "repository": "Romanof123/JNOX-TEE",
+    "commit": "aefa6fb72fa89add1c0f5f8e2bc9bed2ca4c236d",
+    "tree": "720a0e8ea865057867cd99a01adfd7c27bd22dfc"
+  }
+}

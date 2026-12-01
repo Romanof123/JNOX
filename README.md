@@ -10,6 +10,8 @@ The name stands for **Just-enough Nucleus, Open eXtensions**. J-NOX keeps the tr
 
 ## Arm64 (AArch64) QEMU results
 
+- **TEE storage reads.** The kernel read a 512-byte sector from a read-only virtio disk and passed its configuration word to the TEE. The TEE accepted the expected value and retained its initial setting when the word was wrong, the device reported an I/O error, or the disk was absent. [QEMU test and replay](verification/tee-media/README.md) · [JNOX-TEE](https://github.com/Romanof123/JNOX-TEE) · [JNOX-Secure-Monitor](https://github.com/Romanof123/JNOX-Secure-Monitor)
+
 - **ZCU102 task supervision.** The Rust kernel ran native C and Rust tasks using the board's Cadence UART and timer interrupt. When a task missed its second completion, its 85 ms watchdog stopped it and its sibling and the Rust heartbeat continued. [Board sources, captures and verification](verification/zcu102/evidence/README.md)
 
 - **Native C shell on `main`.** On one QEMU `virt` CPU with FIFO scheduling, `cat sample.txt | wc -l` ran two native executables. The sample contained two newline characters, and `wc` printed `2` followed by a newline. The shell, `cat` and `wc` each exited with status 0. [Independent shell verification](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)

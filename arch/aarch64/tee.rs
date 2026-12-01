@@ -43,7 +43,7 @@ pub(crate) fn call(function: u64, reserved: u64) -> [u64; 4] {
     reply
 }
 
-#[cfg(feature = "tee-storage-bench")]
+#[cfg(any(feature = "tee-storage-bench", feature = "tee-media-bench"))]
 global_asm!(
     r#"
     .pushsection .text.jnox_tee_storage_call,"ax",%progbits
@@ -72,7 +72,7 @@ jnox_tee_storage_resume:
     options(raw)
 );
 
-#[cfg(feature = "tee-storage-bench")]
+#[cfg(any(feature = "tee-storage-bench", feature = "tee-media-bench"))]
 pub(crate) fn storage_call(function: u64, ticket: u64, word: u64) -> [u64; 4] {
     unsafe extern "C" {
         fn jnox_tee_storage_call(function: u64, ticket: u64, word: u64, reply: *mut u64);

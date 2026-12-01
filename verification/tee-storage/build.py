@@ -1,4 +1,4 @@
-"""Build two independent secure boot profiles from three explicit source checkouts."""
+"""Build the secure boot verification profiles from three explicit source checkouts."""
 import argparse
 import hashlib
 import json
@@ -91,8 +91,12 @@ def main():
     for name in ("kernel","monitor","tee"):
         p.add_argument("--"+name+"-rev",default="HEAD")
     p.add_argument("--storage-contract",choices=("backend-failure","legacy"),default="backend-failure")
+    p.add_argument("--media-profile", action="store_true",
+                   help="also build the read-only virtio disk caller with the storage firmware")
     p.add_argument("--host-tests",action="store_true",help="run both standalone firmware suites on their canonical exported inputs")
     a=p.parse_args()
+    if a.media_profile and a.storage_contract == "legacy":
+        p.error("the media profile requires the backend-failure firmware contract")
     out=a.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     roots={k:getattr(a,k).resolve(strict=True) for k in ("kernel","monitor","tee")}
@@ -124,7 +128,10 @@ def main():
                 if not summary or int(summary[1])==0:
                     raise ValueError("no successful unit tests for "+name)
                 manifest["host_tests"][name]={"argv":cmd,"passed":int(summary[1]),"sha256":sha(log_path)}
-    for kind in ("version","storage"):
+    kernel_features = {"version": "tee-probe", "storage": "tee-storage-bench"}
+    if a.media_profile:
+        kernel_features["media"] = "tee-media-bench"
+    for kind, kernel_feature in kernel_features.items():
         dest=out/kind
         dest.mkdir()
         profile={"features":{},"sha256":{}}
@@ -134,8 +141,8 @@ def main():
             if key=="kernel":
                 cwd=cwd/"kernel"
             binary="jnox-"+key
-            features=(("tee-storage-bench" if key=="kernel" else "storage-bench") if kind=="storage"
-                      else ("tee-probe" if key=="kernel" else None))
+            features = kernel_feature if key == "kernel" else (
+                None if kind == "version" else "storage-bench")
             profile["features"][key]=features
             target=out/"target"/key
             cmd=["cargo","build","--locked","--offline","--release","-j","1","--target",

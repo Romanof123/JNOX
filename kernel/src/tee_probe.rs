@@ -2,6 +2,9 @@ const VERSION: u64 = 0xc300_4a00;
 const UNKNOWN: u64 = 0xc300_4aff;
 const SUPPORTED: [u64; 4] = [0, 1, 0, 0];
 
+#[cfg(all(feature = "tee-media-bench", feature = "tee-storage-bench"))]
+compile_error!("select either tee-media-bench or tee-storage-bench for a standalone TEE boot");
+
 #[cfg(all(feature = "tee-storage-bench", not(test)))]
 #[path = "tee_storage_bench.rs"]
 mod storage;
@@ -44,10 +47,14 @@ pub(super) fn boot() {
         uart_write(b"JNOX TEE GATE SUPPORTED\n");
         #[cfg(feature = "tee-storage-bench")]
         storage::boot();
+        #[cfg(feature = "tee-media-bench")]
+        crate::tee_media_bench::boot();
     } else {
         uart_write(b"JNOX TEE GATE DISABLED\n");
         #[cfg(feature = "tee-storage-bench")]
         uart_write(b"JNOX TEE STORAGE FAIL case=version\n");
+        #[cfg(feature = "tee-media-bench")]
+        uart_write(b"JNOX TEE MEDIA FAIL case=version\n");
     }
 }
 
