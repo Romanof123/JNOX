@@ -10,6 +10,8 @@ J-NOX는 **Just-enough Nucleus, Open eXtensions**의 약자입니다. 신뢰 커
 
 ## Arm64(AArch64) QEMU 실행 결과
 
+- **TEE 저장장치 읽기.** 커널이 읽기 전용 virtio 디스크에서 512바이트를 읽어 설정값을 TEE에 전달했습니다. TEE는 기대한 값을 적용했고, 값이 다르거나 장치가 읽기 오류를 보고하거나 디스크가 없을 때는 초기 설정을 유지했습니다. [QEMU 시험과 재현 방법](verification/tee-media/README.md) · [JNOX-TEE](https://github.com/Romanof123/JNOX-TEE) · [JNOX-Secure-Monitor](https://github.com/Romanof123/JNOX-Secure-Monitor)
+
 - **ZCU102 태스크 감시.** Rust 커널이 보드의 Cadence UART와 타이머 인터럽트로 C·Rust 앱을 실행했습니다. 한 태스크가 두 번째 완료 신호를 누락하자 85 ms 감시기가 해당 태스크를 중단했고, 같은 앱의 다른 태스크와 Rust 앱은 계속 실행됐습니다. [보드 소스와 시험 원본](verification/zcu102/evidence/README.md)
 
 - **`main`의 네이티브 C 셸.** QEMU `virt` 단일 코어에서 FIFO 스케줄링으로 `cat sample.txt | wc -l`을 실행했습니다. 줄바꿈 문자가 두 개인 입력을 별도 실행 파일인 `cat`과 `wc`가 처리했고, `wc`는 숫자 `2`와 줄바꿈을 출력했습니다. 셸과 두 프로그램의 종료 상태는 모두 0이었습니다. [셸 독립 검증](https://github.com/Romanof123/JNOX/blob/c6c78d5619b0533fde44123ded132eea1e55bbca/docs/evidence/native-pipe-ipc-release.en-ko.md)
