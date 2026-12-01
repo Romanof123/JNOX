@@ -19,3 +19,17 @@ Run the host checks for exact tuple admission, call order and failure handling f
 rustc --edition=2024 --test src/tee_probe.rs -o /tmp/jnox-tee-probe-tests
 /tmp/jnox-tee-probe-tests
 ```
+
+## Split-phase storage read / 분할 단계 저장소 읽기
+
+Build the opt-in caller from `kernel/` and pair it with the storage-enabled EL3 monitor and S-EL1 payload. Select one Cortex-A72 on the secure virt machine with a 62,500,000 Hz architectural counter. / `kernel/`에서 선택 기능을 빌드한 뒤 저장소 호출을 지원하는 EL3 모니터 및 S-EL1 페이로드와 함께 실행합니다. 보안 virt 머신에서 Cortex-A72 한 코어와 62,500,000 Hz 아키텍처 카운터를 사용합니다.
+
+```sh
+cargo build --locked --release --features tee-storage-bench
+```
+
+After VERSION succeeds, the caller issues BEGIN (`0xc3004a10`), COMPLETE (`0xc3004a11`), POLL (`0xc3004a12`) and FAIL (`0xc3004a13`). While the first ticket is pending, NS-EL1 computes a 25-byte checksum in private RAM. Its counter stamps and the following busy response witness foreground execution. COMPLETE, POLL and FAIL each retire a matching request after its 1,250,000-tick deadline. A timely FAIL reports an explicit backend I/O error (`-5`). Repeating FAIL on the retired ticket returns `-116`, including while a fresh ticket is live. After the error cases, POLL still reads `0x43464731`. Only the final matching completion installs the public reference word `0x43464732`.
+
+VERSION 성공 후 커널이 BEGIN, COMPLETE, POLL, FAIL을 호출합니다. 첫 요청이 대기 중일 때 NS-EL1은 자체 RAM에서 25바이트 입력의 체크섬을 계산합니다. 카운터 기록과 이어지는 busy 응답으로 비보안 전경 작업을 확인합니다. 1,250,000틱이 지난 요청은 COMPLETE, POLL, FAIL 각각에서 만료 처리됩니다. 기한 내 FAIL은 명시적인 백엔드 I/O 오류(`-5`)를 보고합니다. 종료된 티켓으로 다시 FAIL을 호출하면 새 요청이 진행 중이어도 `-116`을 반환합니다. 오류 처리 후 POLL이 읽는 활성 값은 `0x43464731`이며, 마지막 정상 완료 후에는 공개 참조 값 `0x43464732`를 읽어야 합니다.
+
+Inspect x0–x7 at `jnox_tee_storage_smc` and x0–x3 at `jnox_tee_storage_resume`. UART prints the recorded calls after the timed sequence, followed by `JNOX TEE STORAGE PASS` or a failing case. Timing describes architectural ticks in this virtual run. / `jnox_tee_storage_smc`에서 x0–x7 입력을, `jnox_tee_storage_resume`에서 x0–x3 응답을 확인합니다. 시간 측정이 끝나면 UART가 호출별 기록과 `JNOX TEE STORAGE PASS` 또는 실패한 항목을 출력합니다. 시간 단위는 해당 가상 실행의 아키텍처 카운터 틱입니다.
