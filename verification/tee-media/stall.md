@@ -19,6 +19,12 @@ The original #527 kernel printed `FAIL case=driver` and `FAIL case=deadline` for
 
 원본과 수정 커널의 UART를 모두 보관했다. 늦게 도착한 DMA 완료와 그 이후의 버퍼 상태, 실행 중인 별도 안전 태스크의 마감 및 실보드 시간은 이 시험의 관측 범위 밖에 있다. [Original and candidate evidence / 시험 원본](stall-evidence.zip) · [Open system verification / 후속 검증](https://github.com/Romanof123/JNOX/issues/529)
 
+## Periodic application during a disk read / 디스크 읽기 중 주기 앱 실행
+
+A separate ordinary AArch64 runtime starts two EL0 applications on one virtual CPU. One app requests a read-only sector. The other runs five periodic calculations while the delayed device has the request outstanding. A synchronous diagnostic run missed one deadline on the normal disk. The follow-up records all six boots with deferred diagnostics and the first failed control. Running this workload together with the secure ticket and observing a device completion after ticket expiry remain open in #529. [Guest, timings and independent replay / 실행 코드·측정값·독립 검증](../periodic-read/README.md)
+
+단일 가상 CPU에서 디스크를 기다리는 앱과 주기 앱을 함께 실행했다. 첫 일반 디스크 시험의 마감 초과를 포함해 측정값을 보관했다. TEE 티켓 만료 후 장치가 완료되는 경우와 동일 시스템에서의 안전 앱 마감은 별도 검증 항목이다.
+
 ## Reproduce / 재현
 
 To check the published results offline, extract `stall-evidence.zip` to a fresh directory and run `python3 -B replay_packet.py` there. The replay checks 129 file hashes and the observations from 16 boots. The archive SHA-256 is `24e3fb1ffede60711e6d5495ff737b058aa6bd5d0cd2e565fb32772b42461297`.
