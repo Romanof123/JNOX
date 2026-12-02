@@ -1,0 +1,13 @@
+[package]
+name = "jnox-periodic-read"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+reader = ["jnox-native/block"]
+
+[dependencies]
+jnox-native = { path = "../../../sdk/native-aarch64/rust" }
+
+[profile.release]
+panic = "abort"
