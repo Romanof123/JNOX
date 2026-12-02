@@ -1,0 +1,30 @@
+{
+  "golden_crc": "0xe3566e70",
+  "successor_crc": "0xb0c7b703",
+  "successor_frame_hex": "01012c0001000101010000000000000003000000000000001400000000000000140000000000000003b7c7b0",
+  "single": {
+    "cases": {
+      "data_only": 320,
+      "mixed": 0,
+      "crc_only": 32
+    },
+    "undetected": {
+      "data_only": 0,
+      "mixed": 0,
+      "crc_only": 0
+    }
+  },
+  "double": {
+    "cases": {
+      "data_only": 51040,
+      "mixed": 10240,
+      "crc_only": 496
+    },
+    "undetected": {
+      "data_only": 0,
+      "mixed": 0,
+      "crc_only": 0
+    }
+  },
+  "total_cases": 62128
+}

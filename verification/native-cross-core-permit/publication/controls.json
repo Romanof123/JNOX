@@ -1,0 +1,52 @@
+[
+  {
+    "policy": "fifo",
+    "rejected": {
+      "unchanged_tail": "physical tail transition, selected descriptor and slot",
+      "wrong_cell": "physical tail transition, selected descriptor and slot",
+      "wrong_pc": "matching armed debug point at continue stop",
+      "bad_wire_crc": "valid successor wire and issue",
+      "wrong_cpu": "step selected instruction and core",
+      "forged_P_at_deadline": "guest B/A contain measured store interval",
+      "wrong_C_clock": "architectural operand and calibrated clock",
+      "changed_clock_profile": "frozen profile -icount",
+      "wrong_C_register": "architectural operand and calibrated clock",
+      "missing_fall": "one output rise and one fall",
+      "terminal_high": "terminal controls",
+      "clock_observer_digest": "hash-checked QEMU clock observer",
+      "unacknowledged_store_breakpoint": "debug point address/acknowledgement",
+      "unauthenticated_receiver": "pinned role ELF PEER ELF",
+      "opening_service_error": "opening CHECK syscall return",
+      "retained_published_page": "all loan pages free at teardown"
+    },
+    "edge_interval": [
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "rr",
+    "rejected": {
+      "unchanged_tail": "physical tail transition, selected descriptor and slot",
+      "wrong_cell": "physical tail transition, selected descriptor and slot",
+      "wrong_pc": "matching armed debug point at continue stop",
+      "bad_wire_crc": "valid successor wire and issue",
+      "wrong_cpu": "step selected instruction and core",
+      "forged_P_at_deadline": "guest B/A contain measured store interval",
+      "wrong_C_clock": "architectural operand and calibrated clock",
+      "changed_clock_profile": "frozen profile -icount",
+      "wrong_C_register": "architectural operand and calibrated clock",
+      "missing_fall": "one output rise and one fall",
+      "terminal_high": "terminal controls",
+      "clock_observer_digest": "hash-checked QEMU clock observer",
+      "unacknowledged_store_breakpoint": "debug point address/acknowledgement",
+      "unauthenticated_receiver": "pinned role ELF PEER ELF",
+      "opening_service_error": "opening CHECK syscall return",
+      "retained_published_page": "all loan pages free at teardown"
+    },
+    "edge_interval": [
+      1,
+      2
+    ]
+  }
+]

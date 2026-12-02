@@ -1,0 +1,12 @@
+{
+  "codec_git_blob": "1033de829a4584742d8a6480b1d932b2e8d39f31",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "single_data": 320,
+  "single_crc": 32,
+  "pair_data": 51040,
+  "pair_mixed": 10240,
+  "pair_crc": 496,
+  "rejected": 62128,
+  "snapshot_preserved": 62128,
+  "valid_continuation_accepted": 62128
+}

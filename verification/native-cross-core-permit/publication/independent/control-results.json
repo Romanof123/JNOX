@@ -1,0 +1,161 @@
+{
+  "scorer_sha256": "f6c868608daf481039ac3358fd303a1e44fa14a09e9076d68aa71da3d962c977",
+  "cases": {
+    "published": {
+      "fifo": {
+        "independent_controls": {
+          "unstable_clock": "rejected: repeat stable stopped virtual clock",
+          "bad_cell_bytes": "rejected: physical tail transition, selected descriptor and slot",
+          "check_command": "rejected: expected one matching opening MRS, got 0",
+          "after_pc": "rejected: step selected instruction and core",
+          "wrong_plugin_pin": "rejected: hash-checked QEMU clock observer",
+          "missing_breakpoint_ack": "rejected: debug point address/acknowledgement",
+          "wrong_role_hash": "rejected: pinned role ELF PEER ELF",
+          "wrong_open_svc_result": "rejected: opening CHECK syscall return",
+          "broken_loan_cleanup": "rejected: all loan pages free at teardown"
+        },
+        "developer_controls": {
+          "policy": "fifo",
+          "rejected": {
+            "unchanged_tail": "physical tail transition, selected descriptor and slot",
+            "wrong_cell": "physical tail transition, selected descriptor and slot",
+            "wrong_pc": "matching armed debug point at continue stop",
+            "bad_wire_crc": "valid successor wire and issue",
+            "wrong_cpu": "step selected instruction and core",
+            "forged_P_at_deadline": "guest B/A contain measured store interval",
+            "wrong_C_clock": "architectural operand and calibrated clock",
+            "changed_clock_profile": "frozen profile -icount",
+            "wrong_C_register": "architectural operand and calibrated clock",
+            "missing_fall": "one output rise and one fall",
+            "terminal_high": "terminal controls",
+            "clock_observer_digest": "hash-checked QEMU clock observer",
+            "unacknowledged_store_breakpoint": "debug point address/acknowledgement",
+            "unauthenticated_receiver": "pinned role ELF PEER ELF",
+            "opening_service_error": "opening CHECK syscall return",
+            "retained_published_page": "all loan pages free at teardown"
+          },
+          "edge_interval": [
+            1,
+            2
+          ]
+        }
+      },
+      "rr": {
+        "independent_controls": {
+          "unstable_clock": "rejected: repeat stable stopped virtual clock",
+          "bad_cell_bytes": "rejected: physical tail transition, selected descriptor and slot",
+          "check_command": "rejected: expected one matching opening MRS, got 0",
+          "after_pc": "rejected: step selected instruction and core",
+          "wrong_plugin_pin": "rejected: hash-checked QEMU clock observer",
+          "missing_breakpoint_ack": "rejected: debug point address/acknowledgement",
+          "wrong_role_hash": "rejected: pinned role ELF PEER ELF",
+          "wrong_open_svc_result": "rejected: opening CHECK syscall return",
+          "broken_loan_cleanup": "rejected: all loan pages free at teardown"
+        },
+        "developer_controls": {
+          "policy": "rr",
+          "rejected": {
+            "unchanged_tail": "physical tail transition, selected descriptor and slot",
+            "wrong_cell": "physical tail transition, selected descriptor and slot",
+            "wrong_pc": "matching armed debug point at continue stop",
+            "bad_wire_crc": "valid successor wire and issue",
+            "wrong_cpu": "step selected instruction and core",
+            "forged_P_at_deadline": "guest B/A contain measured store interval",
+            "wrong_C_clock": "architectural operand and calibrated clock",
+            "changed_clock_profile": "frozen profile -icount",
+            "wrong_C_register": "architectural operand and calibrated clock",
+            "missing_fall": "one output rise and one fall",
+            "terminal_high": "terminal controls",
+            "clock_observer_digest": "hash-checked QEMU clock observer",
+            "unacknowledged_store_breakpoint": "debug point address/acknowledgement",
+            "unauthenticated_receiver": "pinned role ELF PEER ELF",
+            "opening_service_error": "opening CHECK syscall return",
+            "retained_published_page": "all loan pages free at teardown"
+          },
+          "edge_interval": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "independent": {
+      "fifo": {
+        "independent_controls": {
+          "unstable_clock": "rejected: repeated QEMU time",
+          "bad_cell_bytes": "rejected: handle slot and cell1",
+          "check_command": "rejected: CHECK PID1 SVC60 and observed clock calibration",
+          "after_pc": "rejected: one instruction",
+          "wrong_plugin_pin": "rejected: observed plugin hash",
+          "missing_breakpoint_ack": "rejected: ack Z1,402061b8,4",
+          "wrong_role_hash": "rejected: receiver ELF",
+          "wrong_open_svc_result": "rejected: opening queue and svc",
+          "broken_loan_cleanup": "rejected: terminal loan state"
+        },
+        "developer_controls": {
+          "policy": "fifo",
+          "rejected": {
+            "unchanged_tail": "head and tail 3 -> 4",
+            "wrong_cell": "handle slot and cell1",
+            "wrong_pc": "Z1,402061b4,4",
+            "bad_wire_crc": "seq4 request wire",
+            "wrong_cpu": "stopped CPU",
+            "forged_P_at_deadline": "store inside guest window",
+            "wrong_C_clock": "CHECK PID1 SVC60 and observed clock calibration",
+            "changed_clock_profile": "clock and machine settings",
+            "wrong_C_register": "CHECK PID1 SVC60 and observed clock calibration",
+            "missing_fall": "not enough values to unpack (expected 2, got 1)",
+            "terminal_high": "terminal output",
+            "clock_observer_digest": "observed plugin hash",
+            "unacknowledged_store_breakpoint": "ack Z1,402061b8,4",
+            "unauthenticated_receiver": "receiver ELF",
+            "opening_service_error": "opening queue and svc",
+            "retained_published_page": "terminal loan state"
+          },
+          "edge_interval": [
+            1,
+            2
+          ]
+        }
+      },
+      "rr": {
+        "independent_controls": {
+          "unstable_clock": "rejected: repeated QEMU time",
+          "bad_cell_bytes": "rejected: handle slot and cell1",
+          "check_command": "rejected: CHECK PID1 SVC60 and observed clock calibration",
+          "after_pc": "rejected: one instruction",
+          "wrong_plugin_pin": "rejected: observed plugin hash",
+          "missing_breakpoint_ack": "rejected: ack Z1,402061bc,4",
+          "wrong_role_hash": "rejected: receiver ELF",
+          "wrong_open_svc_result": "rejected: opening queue and svc",
+          "broken_loan_cleanup": "rejected: terminal loan state"
+        },
+        "developer_controls": {
+          "policy": "rr",
+          "rejected": {
+            "unchanged_tail": "head and tail 3 -> 4",
+            "wrong_cell": "handle slot and cell1",
+            "wrong_pc": "Z1,402061b8,4",
+            "bad_wire_crc": "seq4 request wire",
+            "wrong_cpu": "stopped CPU",
+            "forged_P_at_deadline": "store inside guest window",
+            "wrong_C_clock": "CHECK PID1 SVC60 and observed clock calibration",
+            "changed_clock_profile": "clock and machine settings",
+            "wrong_C_register": "CHECK PID1 SVC60 and observed clock calibration",
+            "missing_fall": "not enough values to unpack (expected 2, got 1)",
+            "terminal_high": "terminal output",
+            "clock_observer_digest": "observed plugin hash",
+            "unacknowledged_store_breakpoint": "ack Z1,402061bc,4",
+            "unauthenticated_receiver": "receiver ELF",
+            "opening_service_error": "opening queue and svc",
+            "retained_published_page": "terminal loan state"
+          },
+          "edge_interval": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  }
+}
