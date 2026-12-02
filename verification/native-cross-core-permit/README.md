@@ -6,6 +6,8 @@ CPU1의 송신 앱은 44바이트 허가 프레임을 게시하고 CPU0의 제�
 
 The follow-up checks cover two parts of the safety channel. The host test compiles the pinned Rust receiver and checks its response to every one- and two-bit change in a valid successor. The two-core test records the instruction that publishes the next grant, the controller's expiry decision and the final device output. [Receiver integrity / 수신기 무결성](integrity/README.md) · [Queue publication and expiry / 실제 게시와 만료](publication/README.en-ko.md) · [Independent replay / 독립 검증](publication/independent/REPORT.md)
 
+On the ordinary multi-threaded QEMU clock, a nonstopping observer recorded the same CPU1 publication in a 50 ns interval under FIFO and a 40 ns interval under RR. On FIFO the queue was empty at expiry. On RR it already held the new permit. [Measurements, source and replay / 연속 실행 측정](ordinary-clock/README.md)
+
 ## Run the original three applications / 기존 앱 세 개 실행
 
 The tested source is commit `2e3727aae3fa417148dd12a43e902969cb3c3462`, tree `b82eb40b72076635947411fab080e08e432b4a35`. Its parent is the protected-channel revision `7c9a0d75a9d5a55d9402f1017a762793529e4212`. All three applications and their SDK retain their original source. The published commit contains the runtime, original applications and packager together. The ordinary main-branch loan example has its own workload and hashes. [Browse the tested kernel, apps and SDK](https://github.com/Romanof123/JNOX/tree/2e3727aae3fa417148dd12a43e902969cb3c3462) · [Source digests](evidence/source.json)
