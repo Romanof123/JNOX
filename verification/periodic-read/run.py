@@ -80,9 +80,7 @@ def observe(out, case):
             ["NATIVE FIXED DROPPED 0"], "complete kernel scheduler trace")
     rows = parse_rows(lines, "NATIVE FIXED EVENT", 21)
     sleeps = [row for row in rows if row[1] == 2 and row[3] == 0]
-    dispatches = [row for row in rows if row[3] != 0 and row[4] == 0 and row[8] != 0]
-    require(len(sleeps) == 5 and len(dispatches) >= 5 and
-            any(row[4] == 1 and row[8] != 0 for row in rows), "real slot sleeps and frame dispatch")
+    dispatches = [row for row in rows if row[1] != 0 and row[3] != 0 and row[4] == 0 and row[8] != 0]
     require([row[3] for row in rows if row[1] == 3] in ([0, 1], [1, 0]), "kernel process retirement")
     controller(directory)
     require((out / "trace.events").read_text().splitlines() == list(EVENTS), "controller trace settings")
@@ -125,6 +123,8 @@ def observe(out, case):
         observed.append(dict(job=i, release_ns=release, start_ns=start, finish_ns=finish,
                              response_ns=finish-release, execution_ns=finish-start,
                              slack_ns=release+deadline-finish, outstanding=overlap, result=value))
+    require(len(sleeps) == 5 and len(dispatches) == 5 and
+            any(row[4] == 1 and row[8] != 0 for row in rows), "five slot sleeps and frame redispatches")
     return dict(jobs=observed, submitted_ns=submitted, first_pending_after_ns=first_after,
                 last_pending_before_ns=last_before, completed_ns=done, pending_observations=pending,
                 read_bytes=length, read_fnv1a32=checksum, kernel_scheduler_rows=len(rows),

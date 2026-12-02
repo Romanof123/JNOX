@@ -44,7 +44,7 @@ fn run() -> Result<i32, ()> {
     const DEADLINE: u64 = 15_000_000;
     const BUDGET: u64 = 5_000_000;
     let first = now()? + PERIOD;
-    report(format_args!("RTWAIT CALENDAR {first} {PERIOD} {DEADLINE} {BUDGET} 5"))?;
+    let mut jobs = [(0u64, 0u64, 0u64, 0u32); 5];
     let mut state = 0x529u32;
     for job in 0..5u64 {
         let release = first + job * PERIOD;
@@ -55,6 +55,10 @@ fn run() -> Result<i32, ()> {
             state = core::hint::black_box(state.rotate_left(5) ^ sample).wrapping_add(0x9e37_79b9);
         }
         let finish = now()?;
+        jobs[job as usize] = (release, start, finish, state);
+    }
+    report(format_args!("RTWAIT CALENDAR {first} {PERIOD} {DEADLINE} {BUDGET} 5"))?;
+    for (job, (release, start, finish, state)) in jobs.into_iter().enumerate() {
         report(format_args!("RTWAIT JOB {job} {release} {start} {finish} {state}"))?;
     }
     Ok(71)
@@ -91,6 +95,9 @@ fn run() -> Result<i32, ()> {
     let completions = metric(Metric::Completed)?;
     let used_len = metric(Metric::LastUsedLength)?;
     let status = metric(Metric::LastStatus)?;
+    // Console output is synchronous. Defer the reader's diagnostics beyond
+    // the calendar so a fast control read cannot print inside the timed jobs.
+    sleep_to(submitted + 250_000_000)?;
     report(format_args!("RTWAIT READ {submitted} {first_after} {last_before} {finished} {pending} {length} {hash} {submits} {completions} {used_len} {status}"))?;
     Ok(72)
 }
