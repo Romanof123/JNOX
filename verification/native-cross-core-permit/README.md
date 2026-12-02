@@ -4,6 +4,8 @@ The sender runs on CPU1. The controller and supervisor run on CPU0. A 44-byte pe
 
 CPU1의 송신 앱은 44바이트 허가 프레임을 게시하고 CPU0의 제어 앱은 기존 허가의 만료를 검사한다. 정상적인 다음 프레임이 큐에 있어도 만료된 순번 3의 고장을 먼저 기록하고 가상 장치 출력을 0으로 내린다. [원래 채널과 세 앱](https://github.com/Romanof123/JNOX/pull/388) · [일반 페이지 대여의 두 코어 구현](../native-pinned-producer/README.md)
 
+The follow-up checks cover two parts of the safety channel. The host test compiles the pinned Rust receiver and checks its response to every one- and two-bit change in a valid successor. The two-core test records the instruction that publishes the next grant, the controller's expiry decision and the final device output. [Receiver integrity / 수신기 무결성](integrity/README.md) · [Queue publication and expiry / 실제 게시와 만료](publication/README.en-ko.md) · [Independent replay / 독립 검증](publication/independent/REPORT.md)
+
 ## Run the original three applications / 기존 앱 세 개 실행
 
 The tested source is commit `2e3727aae3fa417148dd12a43e902969cb3c3462`, tree `b82eb40b72076635947411fab080e08e432b4a35`. Its parent is the protected-channel revision `7c9a0d75a9d5a55d9402f1017a762793529e4212`. All three applications and their SDK retain their original source. The published commit contains the runtime, original applications and packager together. The ordinary main-branch loan example has its own workload and hashes. [Browse the tested kernel, apps and SDK](https://github.com/Romanof123/JNOX/tree/2e3727aae3fa417148dd12a43e902969cb3c3462) · [Source digests](evidence/source.json)

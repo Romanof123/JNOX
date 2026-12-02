@@ -20,3 +20,10 @@ git fetch --depth=1 origin 2e3727aae3fa417148dd12a43e902969cb3c3462
 git show 2e3727aae3fa417148dd12a43e902969cb3c3462:sdk/native-safety-channel/src/lib.rs > /tmp/jnox-permit-sdk.rs
 RUSTUP_TOOLCHAIN=1.95.0 python3 verification/native-cross-core-permit/integrity/check.py /tmp/jnox-permit-sdk.rs
 ```
+
+To repeat the independent CRC calculation without compiling the SDK, run these commands from this directory. 두 번째 검사는 Python 표준 라이브러리로 프레임을 구성해 동일한 오류 조합을 검사한다.
+
+```sh
+python3 -B permit_crc_oracle.py > /tmp/jnox-permit-oracle.json
+diff -u permit_crc_oracle.expected.json /tmp/jnox-permit-oracle.json
+```

@@ -22,6 +22,8 @@ QEMU's installed 6.2 system manual defines a counted guest instruction as advanc
 
 ## Recorded counter ticks
 
+A follow-up on the same ELFs measured the ring-tail store directly under FIFO and RR. The debugger changed the timing of those boots. The table below retains the original uninstrumented observations. 같은 ELF에서 링 꼬리 저장 시각을 직접 관측한 후속 시험과 원래 부팅의 시각을 각각 확인할 수 있다. [Store measurement and independent replay / 실제 저장 시각과 재검증](../publication/README.en-ko.md)
+
 | Policy | Arrival calendar | B − D | A − D | C − D | A − B | Opening head |
 |---|---|---:|---:|---:|---:|---|
 | FIFO | before | −61,861 | −61,727 | 146 | 134 | handle 16, 44 bytes |
