@@ -118,25 +118,25 @@ fn run() -> Result<&'static str, &'static str> {
     if stamps.windows(2).any(|pair| pair[0] > pair[1]) {
         return Err("clock");
     }
-    if terminal.after - begin.before >= DEADLINE {
-        return Err("deadline");
+    if prepared.is_err_and(|errno| read != Err(errno)) {
+        return Err("prepare");
     }
+    let lower_ticks = terminal.before - begin.after;
+    let upper_ticks = terminal.after - begin.before;
     let (outcome, status, active): (&str, i64, u64) = match read {
+        Err(-110) if prepared.is_ok() && lower_ticks >= DEADLINE => ("secure-timeout", -110, INITIAL),
+        _ if upper_ticks >= DEADLINE => return Err("deadline"),
+        Err(-110) if prepared.is_ok() => ("transport-timeout", -5, INITIAL),
         Ok(REFERENCE) => ("committed", 0, u64::from(REFERENCE)),
         Ok(_) => ("rejected", -74, INITIAL),
-        Err(_) => ("fallback", -5, INITIAL),
+        Err(-5 | -19) => ("fallback", -5, INITIAL),
+        Err(_) => return Err("driver"),
     };
     if terminal.reply != [status as u64, 0, 0, 0] {
         return Err(case);
     }
     if final_poll.reply != [0, active, 0, 0] {
         return Err("final");
-    }
-    if prepared.is_err_and(|errno| read != Err(errno)) {
-        return Err("prepare");
-    }
-    if read.is_err_and(|errno| !matches!(errno, -5 | -19)) {
-        return Err("driver");
     }
     Ok(outcome)
 }

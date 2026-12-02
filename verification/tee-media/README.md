@@ -1,5 +1,7 @@
 # Read-only media verification / 읽기 전용 매체 검증
 
+The follow-up test measures what happens when a submitted read remains outstanding through READY. [Disk wait versus secure ticket expiry / 디스크 대기와 보안 기한 만료](stall.md)
+
 Four fresh boots of the same AArch64 kernel and secure ROM reached READY on QEMU 6.2.0. The non-secure caller read LBA 1 of a read-only virtio-blk disk and reported the result through EL3. Each boot's initial secure POLL returned `0x43464731` (CFG1). [Acceptance contract](contract.md) · [Raw evidence](evidence.zip)
 
 | Disk | Controller and guest observation | Secure callback | Final POLL | BEGIN to callback¹ |
