@@ -100,3 +100,26 @@ python3 -B -m unittest discover -s tools -p test_x86_ipc_fault_trace.py
 ```
 
 서버가 응답을 보류한 동안 실제 IRQ0가 호출자를 기한 틱 3에 깨웠다. 틱 4에서 이전 토큰을 거부했고, 같은 태스크 쌍이 새 요청을 완료했다. 서버가 마지막 요청을 보유한 채 종료하자 호출자가 한 번 복귀했다. 이 시험에서 서버는 실행권을 가진 상태로 인터럽트를 허용하고 HLT에서 대기한다. 모든 태스크가 IPC로 차단된 경우의 유휴 경로, 실보드 지연 상한, AArch64 안전 채널의 동시 틱 판정은 별도로 추적한다. [All tasks blocked / 유휴 처리 #544](https://github.com/Romanof123/JNOX/issues/544) · [Physical PC / 실보드 #538](https://github.com/Romanof123/JNOX/issues/538) · [Safety permit / 안전 채널 #401](https://github.com/Romanof123/JNOX/issues/401)
+
+## Timeout while both tasks are blocked / 두 태스크가 모두 대기한 경우
+
+In `fixed/ipc-idle`, the server receives a finite call and blocks in another receive while the client waits for its reply. With both endpoints blocked and no runnable task, the dispatcher starts an interruptible halt loop on a dedicated 16 KiB stack. IRQ0 advances the IPC clock and restores either the interrupted idle frame or the selected task. Once both tasks have exited, the kernel emits its completion marker. [Issue #544](https://github.com/Romanof123/JNOX/issues/544) · [Workload](ipc_idle.rs) · [Dispatcher](schedule.rs)
+
+| Withheld request | IRQ ticks returning to idle | IRQ tick waking client 0 with `-110` | Subsequent reply |
+| --- | --- | --- | --- |
+| `0x201` | 1, 2 | 3 | `0x202` returned `0x13579bdf2428ece0` |
+| `0x203` | 4, 5 | 6 | `0x204` returned `0x13579bdf24282ce0` |
+
+Five release-image boots on one QEMU PC vCPU produced the same UART sequence and exit status 33. Each deadline woke the caller once. Both stack cookies survived, and the tasks exited in order. The live verifier compares the recorded idle stack pointer and post-HLT instruction pointer against symbols from the booted ELF. In this build all six IRQs reported RSP `0x123ff8` and RIP `0x101d2e`. Release ELF SHA-256: `72c7353eee1812227c8d4b704fa505000e44d506e48b4ce7b286bc34923c4338`. [UART](ipc-idle.qemu.txt) · [Independent replay](../../tools/x86_ipc_idle_trace.py)
+
+```sh
+outdir="$PWD/kernel/target/x86-ipc-idle"
+JNOX_PROFILE=fixed JNOX_APP=ipc-idle CARGO_TARGET_DIR="$outdir" \
+    python3 tools/build_kernel.py --arch x86_64
+elf="$outdir/x86_64-unknown-none/release/jnox-kernel-x86_64"
+python3 tools/check_x86_boot.py "$elf" --ipc-idle
+python3 tools/x86_ipc_idle_trace.py arch/x86_64/ipc-idle.qemu.txt --kernel "$elf"
+python3 -B -m unittest discover -s tools -p test_x86_ipc_idle_trace.py
+```
+
+서버가 두 번째 수신에서 차단되면 실행할 태스크가 없어 CPU가 전용 스택에서 대기한다. 실제 PIT IRQ가 틱 3과 6에 각각 호출자를 한 번 깨웠고, 이어진 두 새 요청이 서버를 깨워 정상 응답을 받았다. 두 태스크의 스택 값과 최종 종료 순서까지 확인했다. 검증 범위는 단일 가상 CPU의 커널 태스크이며 실보드 지연 시간은 [#538](https://github.com/Romanof123/JNOX/issues/538)에서 추적한다.

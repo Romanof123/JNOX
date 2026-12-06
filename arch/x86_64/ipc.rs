@@ -27,7 +27,7 @@ fn raw_trap(op: usize, mut arg: u64, mut word: u64, deadline: u64) -> (isize, u6
     (status, arg, word)
 }
 
-#[cfg(not(x86_ipc_faults))]
+#[cfg(not(any(x86_ipc_faults, x86_ipc_idle)))]
 fn trap(op: usize, arg: u64, word: u64) -> (u64, u64) {
     let (status, arg, word) = raw_trap(op, arg, word, u64::MAX);
     assert_eq!(status, 0);
@@ -53,7 +53,22 @@ pub(super) fn exchange(id: usize) {
     faults::exchange(id);
 }
 
-#[cfg(not(x86_ipc_faults))]
+#[cfg(x86_ipc_idle)]
+#[path = "ipc_idle.rs"]
+mod idle;
+
+#[cfg(x86_ipc_idle)]
+pub(super) fn exchange(id: usize) {
+    idle::exchange(id);
+}
+
+#[cfg(x86_ipc_idle)]
+pub(super) fn both_blocked() -> bool {
+    let channel = unsafe { &*(&raw const CHANNEL) };
+    channel.blocked(0) && channel.blocked(1)
+}
+
+#[cfg(not(any(x86_ipc_faults, x86_ipc_idle)))]
 pub(super) fn exchange(id: usize) {
     if id == 0 {
         for request in [0x1122_3344, 0xaabb_ccdd_0011_2233] {
@@ -74,16 +89,16 @@ pub(super) fn exchange(id: usize) {
 // Called inside the dispatcher with both contexts saved and interrupts masked.
 // A peer completion belongs to a previously blocked task. Write the result
 // into its interrupt frame before returning the task to the ready queue.
-fn complete(channel: &mut SyncIpc<2>, policy: &mut Fixed, current: usize) {
+fn complete(channel: &mut SyncIpc<2>, policy: &mut Fixed, current: Option<usize>) {
     for pid in 0..2 {
         if let Some(done) = channel.take(pid) {
             let registers = unsafe { &mut (*(FRAMES[pid] as *mut Frame)).registers };
             registers[RAX] = done.status as usize;
             registers[RDI] = done.x1 as usize;
             registers[RSI] = done.x2 as usize;
-            if pid != current {
+            if Some(pid) != current {
                 policy.ipc_wake(pid);
-                #[cfg(x86_ipc_faults)]
+                #[cfg(any(x86_ipc_faults, x86_ipc_idle))]
                 {
                     serial(b"WAKE ");
                     super::digit(pid);
@@ -97,8 +112,8 @@ fn complete(channel: &mut SyncIpc<2>, policy: &mut Fixed, current: usize) {
     policy.ipc_priorities(&channel.priorities(PRIORITIES));
 }
 
-pub(super) fn timer(policy: &mut Fixed, current: usize, now: u64) {
-    #[cfg(x86_ipc_faults)]
+pub(super) fn timer(policy: &mut Fixed, current: Option<usize>, now: u64) {
+    #[cfg(any(x86_ipc_faults, x86_ipc_idle))]
     report(b"PIT TICK ", now);
     let channel = unsafe { &mut *(&raw mut CHANNEL) };
     channel.advance(now);
@@ -120,7 +135,7 @@ pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &
     registers[RAX] = result.err().unwrap_or(0) as usize;
     registers[RDI] = 0;
     registers[RSI] = 0;
-    complete(channel, policy, current);
+    complete(channel, policy, Some(current));
     let action = if channel.blocked(current) { Action::BlockIpc } else { Action::Poll };
     (action, name)
 }
@@ -128,5 +143,5 @@ pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &
 pub(super) fn exit(policy: &mut Fixed, current: usize, now: u64) {
     let channel = unsafe { &mut *(&raw mut CHANNEL) };
     channel.exit(current, now);
-    complete(channel, policy, current);
+    complete(channel, policy, Some(current));
 }
