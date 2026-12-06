@@ -55,3 +55,24 @@ On 2026-12-06 each release image passed five consecutive boots. Both tasks repor
 동일 우선순위의 커널 태스크 두 개를 각자 16 KiB 스택에서 실행했다. FIFO에서는 명시적으로 양보할 때까지 태스크 0이 실행됐고, RR에서는 타이머만으로 두 태스크가 선점되고 복귀했다. 릴리스 이미지별로 QEMU를 다섯 번 부팅해 태스크의 실행 순서와 종료를 확인했다. 실보드의 최악 지연 시간과 기능안전 승인은 별도 검증 대상이다.
 
 [Physical PC verification / 실보드 검증 #536](https://github.com/Romanof123/JNOX/issues/536)
+
+## Two-task synchronous IPC / 두 태스크 간 동기 IPC
+
+The `fixed/ipc-sync` image runs a FIFO client (task 0) and server (task 1) on separate 16 KiB kernel stacks on one QEMU PC CPU. The compile-time route permits task 0 to call endpoint 1. A ring-0 `int 0x32` passes a 64-bit word. RAX selects CALL (21), RECEIVE (22) or REPLY (23). RDI and RSI carry the endpoint and request on call, or token and response on reply. On return RAX holds status. RECEIVE returns the token in RDI and request in RSI. CALL returns the reply in RDI. The server computes its response from the word it actually received. [Shared IPC implementation](../../kernel/src/sync_ipc.rs) · [x86 gate and tasks](ipc.rs) · [IPC-001 / REQ-024](../../docs/native-sync-ipc.en-ko.md)
+
+| Observed order | Request received by task 1 | Reply received by task 0 |
+| --- | --- | --- |
+| Client called before the server entered receive | `0000000011223344` | `135799fb62002ce0` |
+| Server blocked in receive before the next call | `aabbccdd00112233` | `6acc3bdd002ed9b7` |
+
+Task 0 stayed blocked until each reply. Once ready, it resumed when task 1 blocked or exited. The trace checker checks both task entries, dispatch order, both sides' word values, both exits and QEMU status 33. The release image passed five boots on 2026-12-06. Its SHA-256 was `3dd282515ca061bd1cc32994400bd46d6b2f239c2b80b8b399812a87f0d1164c`. [UART capture](ipc.qemu.txt) · [Host trace tests](../../tools/test_x86_ipc_trace.py)
+
+```sh
+outdir="$PWD/kernel/target/x86-ipc"
+JNOX_PROFILE=fixed JNOX_APP=ipc-sync CARGO_TARGET_DIR="$outdir" \
+    python3 tools/build_kernel.py --arch x86_64
+python3 tools/check_x86_boot.py "$outdir/x86_64-unknown-none/release/jnox-kernel-x86_64" --ipc
+python3 -B -m unittest discover -s tools -p test_x86_ipc_trace.py
+```
+
+단일 가상 CPU에서 태스크 0이 보낸 두 요청을 태스크 1이 수신하고 계산한 값을 회신했다. 태스크 0은 회신까지 대기했고, 첫 회신 뒤에는 서버의 다음 수신 대기로, 두 번째 회신 뒤에는 서버 종료로 실행권을 되찾았다. 이 시험은 같은 커널 주소 공간에서 무기한 호출과 소프트웨어 인터럽트를 사용하며 하드웨어 IRQ는 마스킹한다. 사용자 모드 격리, IRQ 경합, IPC 타임아웃·최악 지연 시간 및 실보드 검증은 별도 범위다.

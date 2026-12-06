@@ -4,7 +4,11 @@ use core::arch::{asm, global_asm};
 use core::mem::size_of;
 use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
-global_asm!(include_str!("switch.S"));
+global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as u8);
+
+#[cfg(jnox_native_sync_ipc)]
+#[path = "ipc.rs"]
+mod ipc;
 
 const STACK_BYTES: usize = 16384;
 
@@ -34,7 +38,10 @@ unsafe extern "C" {
     fn x86_yield_gate();
     fn x86_exit_gate();
     fn x86_enter(frame: usize) -> !;
+    #[cfg(not(jnox_native_sync_ipc))]
     fn x86_wait_tick(counter: *const u64, cookie: u64) -> u64;
+    #[cfg(jnox_native_sync_ipc)]
+    fn x86_ipc_gate();
 }
 
 pub(super) unsafe fn install_gates(base: *mut u128) {
@@ -43,6 +50,8 @@ pub(super) unsafe fn install_gates(base: *mut u128) {
                                  (49, x86_exit_gate as *const ())] {
             base.add(vector).write(interrupt_gate(entry));
         }
+        #[cfg(jnox_native_sync_ipc)]
+        base.add(0x32).write(interrupt_gate(x86_ipc_gate as *const ()));
     }
 }
 
@@ -61,6 +70,8 @@ pub(super) fn run() -> ! {
     };
     let policy = Fixed::new(&[Config { priority: 7, delay: 0 }; 2], mode, 0).unwrap();
     let first = policy.current().unwrap();
+    #[cfg(jnox_native_sync_ipc)]
+    serial(b"IPC SYNC\n");
     unsafe {
         for (id, entry) in [task::<0> as *const (), task::<1> as *const ()].into_iter().enumerate() {
             // Enter an extern "C" function with SysV call-entry alignment.
@@ -101,31 +112,41 @@ extern "C" fn task<const ID: usize>() -> ! {
     hex(addr);
     serial(b"\n");
 
+    #[cfg(jnox_native_sync_ipc)]
+    ipc::exchange(ID);
+    #[cfg(not(jnox_native_sync_ipc))]
+    timer_work::<ID>(cookie);
+    assert_eq!(unsafe { ptr.read_volatile() }, cookie);
+    #[cfg(not(jnox_native_sync_ipc))]
+    {
+        serial(b"RESUMED ");
+        digit(ID);
+        serial(b"\n");
+    }
+    unsafe { asm!("int 0x31", options(noreturn)) }
+}
+
+#[cfg(not(jnox_native_sync_ipc))]
+fn timer_work<const ID: usize>(cookie: u64) {
     let wait = || unsafe { assert_eq!(x86_wait_tick(INTERRUPTS[ID].as_ptr(), cookie), 1) };
     wait();
     if cfg!(x86_schedule = "fifo") && ID == 0 {
         wait();
         unsafe { asm!("int 0x30") };
     }
-    assert_eq!(unsafe { ptr.read_volatile() }, cookie);
-    serial(b"RESUMED ");
-    digit(ID);
-    serial(b"\n");
-    unsafe { asm!("int 0x31", options(noreturn)) }
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn x86_dispatch(frame: *const Frame) -> usize {
+unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     // No reference to policy or stack memory crosses the assembly restore.
     let policy = unsafe { (*(&raw mut POLICY)).as_mut().unwrap() };
     let old = policy.current().unwrap();
     let base = stack_base(old);
     let at = frame as usize;
     assert!((base..=base + STACK_BYTES - size_of::<Frame>()).contains(&at));
-    let frame = unsafe { &*frame };
-    assert!((base..base + STACK_BYTES).contains(&frame.rsp));
+    assert!((base..base + STACK_BYTES).contains(&unsafe { (*frame).rsp }));
     unsafe { FRAMES[old] = at };
-    let (action, name): (_, &[u8]) = match frame.reason {
+    let (action, name): (_, &[u8]) = match unsafe { (*frame).reason } {
         0 => {
             out(0x20, 0x20);
             x86_ticks.fetch_add(1, Relaxed);
@@ -133,7 +154,13 @@ unsafe extern "C" fn x86_dispatch(frame: *const Frame) -> usize {
             (Action::Poll, b"IRQ ")
         }
         1 => (Action::Yield, b"YIELD "),
-        2 => (Action::Exit, b"EXIT "),
+        2 => {
+            #[cfg(jnox_native_sync_ipc)]
+            ipc::exit(policy, old, x86_ticks.load(Relaxed));
+            (Action::Exit, b"EXIT ")
+        }
+        #[cfg(jnox_native_sync_ipc)]
+        3 => ipc::handle(policy, old, x86_ticks.load(Relaxed)),
         _ => panic!(),
     };
     assert_eq!(policy.event(x86_ticks.load(Relaxed), action), Some(true));

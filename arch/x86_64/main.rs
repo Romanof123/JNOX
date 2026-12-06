@@ -13,6 +13,10 @@ mod fixed_policy;
 #[allow(dead_code, unexpected_cfgs)]
 #[path = "../../kernel/src/ready_queue.rs"]
 mod ready_queue;
+#[cfg(jnox_native_sync_ipc)]
+#[allow(dead_code, unexpected_cfgs)]
+#[path = "../../kernel/src/sync_ipc.rs"]
+mod sync_ipc;
 
 #[cfg(not(any(x86_schedule = "fifo", x86_schedule = "rr")))]
 use fixed_policy::{Action, Config, Fixed, Mode};

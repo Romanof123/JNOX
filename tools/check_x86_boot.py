@@ -76,11 +76,39 @@ def check_schedule(lines, policy):
     return yields == 1 if policy == "fifo" else rotations == {(0, 1), (1, 0)}
 
 
+def check_ipc(lines):
+    """Check both receive orders and both payloads from this two-task workload."""
+    expected = [
+        EXPECTED[0], "POLICY FIFO", "IPC SYNC",
+        "ENTER 0", "REQUEST 0000000011223344", "CALL 0 1",
+        "ENTER 1", "RECV 1 1", "RECEIVED 0000000011223344", "REPLY 1 1",
+        "RECV 1 0", "RESPONSE 135799fb62002ce0",
+        "REQUEST aabbccdd00112233", "CALL 0 1", "RECEIVED aabbccdd00112233",
+        "REPLY 1 1", "EXIT 1 0", "RESPONSE 6acc3bdd002ed9b7",
+        "EXIT 0 END", EXPECTED[-1],
+    ]
+    events = []
+    stack_regions = set()
+    for line in lines:
+        entry = re.fullmatch(r"(ENTER [01]) LOCAL ([0-9a-f]{16})", line)
+        if entry:
+            address = int(entry[2], 16)
+            if not 0x100000 <= address < 0x200000:
+                return False
+            stack_regions.add(address // 16384)
+            events.append(entry[1])
+        else:
+            events.append(line)
+    return len(stack_regions) == 2 and events == expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kernel", type=Path, help="linked x86_64 kernel ELF")
     parser.add_argument("--firmware-dir", type=Path, help="QEMU firmware search directory")
-    parser.add_argument("--policy", choices=("fifo", "rr"), help="verify actual fixed-profile task execution")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--policy", choices=("fifo", "rr"), help="verify actual fixed-profile task execution")
+    mode.add_argument("--ipc", action="store_true", help="verify two synchronous request/reply exchanges")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "multiboot.elf"
@@ -93,7 +121,12 @@ def main():
             command.extend(["-L", str(args.firmware_dir)])
         run = subprocess.run(command, capture_output=True, timeout=15, text=True)
         lines = run.stdout.splitlines()
-        valid = check_schedule(lines, args.policy) if args.policy else lines == EXPECTED
+        if args.ipc:
+            valid = check_ipc(lines)
+        elif args.policy:
+            valid = check_schedule(lines, args.policy)
+        else:
+            valid = lines == EXPECTED
         if run.returncode != 33 or not valid:
             raise SystemExit(f"QEMU exit {run.returncode}\n{run.stdout}{run.stderr}")
         print(run.stdout, end="")

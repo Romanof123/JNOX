@@ -14,12 +14,17 @@ fn main() {
         println!("cargo::rerun-if-env-changed={key}");
     }
     println!("cargo::rustc-check-cfg=cfg(x86_schedule, values(\"fifo\", \"rr\"))");
+    println!("cargo::rustc-check-cfg=cfg(jnox_native_sync_ipc)");
     let profile = env::var("JNOX_PROFILE").unwrap_or_else(|_| "boot".into());
     let app = env::var("JNOX_APP").unwrap_or_else(|_| "boot".into());
     match (profile.as_str(), app.as_str()) {
         ("boot", "boot") => (),
         ("fixed", "fixed-fifo") => println!("cargo::rustc-cfg=x86_schedule=\"fifo\""),
         ("fixed", "fixed-rr") => println!("cargo::rustc-cfg=x86_schedule=\"rr\""),
+        ("fixed", "ipc-sync") => {
+            println!("cargo::rustc-cfg=x86_schedule=\"fifo\"");
+            println!("cargo::rustc-cfg=jnox_native_sync_ipc");
+        }
         _ => panic!("unsupported x86 profile/app {profile}/{app}"),
     }
     println!("cargo::rerun-if-changed=../../arch/x86_64/target");
