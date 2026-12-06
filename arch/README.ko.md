@@ -1,15 +1,15 @@
-# AArch64 커널 빌드
+# AArch64 및 x86-64 커널 빌드
 
 [English](README.md) · [시스템 아키텍처](../docs/architecture.md)
 
-현재 구현된 백엔드는 AArch64 하나다. 저장소 루트에서 Python 3으로 아키텍처 목록을 확인하거나 고정 Rust 도구 체인으로 릴리스 커널을 빌드한다.
+AArch64는 기존 커널 프로파일을 지원한다. x86-64 PC에서는 기본 부팅 프로파일로 타이머 인터럽트를 검사하고, 고정 우선순위 프로파일로 별도 스택을 가진 커널 태스크 두 개를 FIFO 또는 RR로 실행한다. [x86-64 빌드와 검증](x86_64/README.md)
 
 ```sh
 python tools/build_kernel.py --list-arches
 python tools/build_kernel.py --arch aarch64
 ```
 
-첫 명령은 Cargo를 실행하지 않고 `aarch64`를 출력한다. 둘째 명령은 `aarch64-unknown-none`용 커널을 빌드한다. 선택 우선순위는 `--arch`, `JNOX_ARCH`, 기본값 `aarch64` 순이다. 미지원 이름이나 충돌하는 `CARGO_BUILD_TARGET`을 지정하면 Cargo 시작 전에 오류로 종료한다.
+첫 명령은 Cargo를 실행하지 않고 `aarch64`와 `x86_64`를 출력한다. 둘째 명령은 `aarch64-unknown-none`용 커널을 빌드한다. 선택 우선순위는 `--arch`, `JNOX_ARCH`, 기본값 `aarch64` 순이다. 미지원 이름이나 충돌하는 `CARGO_BUILD_TARGET`을 지정하면 Cargo 시작 전에 오류로 종료한다.
 
 `JNOX_BOARD`로 머신, `JNOX_PROFILE`로 런타임 프로파일, `JNOX_APP`으로 작업을 선택한다. 실행기는 이 환경값을 Cargo에 전달한다. 다음은 POSIX 셸 예시다.
 

@@ -1,0 +1,57 @@
+# x86-64 QEMU PC kernel
+
+The Multiboot v1 loader enters a 32-bit assembly stub. The stub sets up bootstrap page tables, enters 64-bit long mode and calls the freestanding Rust kernel. The kernel configures COM1, the interrupt descriptor table, the 8259 PIC and the PIT. Three IRQ0 deliveries wake the CPU from HLT. After each interrupt the kernel passes the actual tick count to the existing JNOX FIFO and round-robin policy implementations and checks the selected task IDs. [Shared policy](../../kernel/src/fixed_policy.rs) · [Architecture requirement REQ-008](../../docs/requirements.en.md)
+
+## Build and boot
+
+Use Linux or WSL, Python 3, GNU objcopy, QEMU system x86 with PC firmware, and Rust 1.95.0. Run from the repository root with Cargo on PATH.
+
+```sh
+rustup target add --toolchain 1.95.0 x86_64-unknown-none
+python3 tools/build_kernel.py --arch x86_64
+python3 tools/check_x86_boot.py kernel/target/x86_64-unknown-none/release/jnox-kernel-x86_64
+```
+
+The launcher also accepts `JNOX_ARCH=x86_64` and `--kernel-profile speed`. The target defaults to board `pc`, profile `boot` and app `boot`. If `CARGO_TARGET_DIR` is set, use its path in the boot command. The verifier wraps the linked image in an ELF32 container for QEMU's Multiboot loader. The Rust payload runs as x86-64. A working run prints these UART lines in order and exits QEMU with status 33 through the optional ISA debug-exit device.
+
+```text
+JNOX x86_64 LONG MODE
+IRQ0 FIFO=0 RR=1
+IRQ0 FIFO=0 RR=0
+IRQ0 FIFO=0 RR=1
+JNOX x86_64 READY
+```
+
+## Verification scope / 검증 범위
+
+The initial boot-profile release and speed kernels were observed on one QEMU 6.2 TCG vCPU (`pc`, `qemu64`, 64 MiB). Each boot checked the FIFO owner and RR rotation for two equal-priority ready IDs across three interrupts. A successful boot-profile check requires both the exact serial transcript and the QEMU exit status. The bootstrap maps the first 2 MiB for supervisor access.
+
+An independent verifier launched the release ELF directly with GNU objcopy and QEMU on both `qemu64` and `max`, observed the same UART and exit status, and checked the IRQ0 handler against the ELF. The release ELF used for these checks had SHA-256 `cb34c7e72a4d5cceea4edaa3046b09918bb3c1e700740e8c03d160a4f4f63903`. The AArch64 default control also booted to `JNOX M1 READY`.
+
+기본 부팅 시험에서는 PIT 인터럽트 세 번에 걸쳐 FIFO 선택이 0을 유지하고 RR 선택이 1→0→1로 바뀌는지 검사한다.
+
+## Running FIFO and round-robin tasks / 태스크 실행 검증
+
+The fixed profile starts two equal-priority Rust tasks on separate 16 KiB supervisor stacks. Each task spins with interrupts enabled, checks two register cookies after its timer wait, checks its stack-local value and exits. The 8254 PIT drives IRQ0. The interrupt gate saves the integer context, calls the shared policy and returns to the selected task with `iretq`. The quantum for this RR test is one delivered IRQ0. [Task code](schedule.rs) · [Context switch](switch.S) · [Trace checker](../../tools/check_x86_boot.py)
+
+```sh
+for policy in fifo rr; do
+    outdir="$PWD/kernel/target/x86-$policy"
+    JNOX_PROFILE=fixed JNOX_APP="fixed-$policy" CARGO_TARGET_DIR="$outdir" \
+        python3 tools/build_kernel.py --arch x86_64 || exit 1
+    python3 tools/check_x86_boot.py "$outdir/x86_64-unknown-none/release/jnox-kernel-x86_64" \
+        --policy "$policy" || exit 1
+done
+python3 -B -m unittest discover -s tools -p test_x86_schedule_trace.py
+```
+
+| Release profile | Observed task execution on one QEMU PC vCPU | ELF SHA-256 |
+| --- | --- | --- |
+| [FIFO UART](fifo.qemu.txt) | IRQ0 retained task 0 twice. Its explicit yield selected task 1. Task 1 retained its turn across IRQ0 and exited. Task 0 resumed and exited. | `db046a85470bc8954e6c4c6775f113a07eef2b270e7a7324bee31cdf50d5c3de` |
+| [RR UART](rr.qemu.txt) | Two IRQ0 deliveries switched 0 → 1 → 0. Task 0 exited, then task 1 resumed and exited. Neither task yielded. | `5c63490b721937607b298a701aaad7187c3ad583b7a51454c8cb3154d0a1e60f` |
+
+On 2026-12-06 each release image passed five consecutive boots. Both tasks reported local addresses in their own linked stack regions. The host checker replays dispatch ownership and completion from UART and requires QEMU exit 33. These tests exercise integer kernel tasks on one virtual CPU. User-mode isolation, floating-point context, SMP, worst-case dispatch latency and physical hardware remain outside this evidence.
+
+동일 우선순위의 커널 태스크 두 개를 각자 16 KiB 스택에서 실행했다. FIFO에서는 명시적으로 양보할 때까지 태스크 0이 실행됐고, RR에서는 타이머만으로 두 태스크가 선점되고 복귀했다. 릴리스 이미지별로 QEMU를 다섯 번 부팅해 태스크의 실행 순서와 종료를 확인했다. 실보드의 최악 지연 시간과 기능안전 승인은 별도 검증 대상이다.
+
+[Physical PC verification / 실보드 검증 #536](https://github.com/Romanof123/JNOX/issues/536)
