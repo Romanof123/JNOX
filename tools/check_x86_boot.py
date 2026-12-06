@@ -5,6 +5,8 @@ import re
 import subprocess
 import tempfile
 
+from x86_ipc_fault_trace import verify_fault_trace
+
 
 EXPECTED = [
     "JNOX x86_64 LONG MODE",
@@ -109,6 +111,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--policy", choices=("fifo", "rr"), help="verify actual fixed-profile task execution")
     mode.add_argument("--ipc", action="store_true", help="verify two synchronous request/reply exchanges")
+    mode.add_argument("--ipc-faults", action="store_true",
+                      help="verify timeout, stale reply rejection, recovery and peer loss")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "multiboot.elf"
@@ -121,7 +125,13 @@ def main():
             command.extend(["-L", str(args.firmware_dir)])
         run = subprocess.run(command, capture_output=True, timeout=15, text=True)
         lines = run.stdout.splitlines()
-        if args.ipc:
+        if args.ipc_faults:
+            try:
+                verify_fault_trace(lines)
+            except ValueError as exc:
+                raise SystemExit(f"QEMU exit {run.returncode}, {exc}\n{run.stdout}{run.stderr}") from exc
+            valid = True
+        elif args.ipc:
             valid = check_ipc(lines)
         elif args.policy:
             valid = check_schedule(lines, args.policy)

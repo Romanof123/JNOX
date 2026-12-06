@@ -1,4 +1,4 @@
-use super::{hex, serial, Frame, FRAMES};
+use super::{hex, serial, Frame, FRAMES, PRIORITIES};
 use crate::fixed_policy::{Action, Fixed};
 use crate::sync_ipc::SyncIpc;
 use core::arch::asm;
@@ -6,21 +6,30 @@ use core::arch::asm;
 const CALL: usize = 21;
 const RECEIVE: usize = 22;
 const REPLY: usize = 23;
+// Keep CALL's infinite-wait ABI. Only CALL_UNTIL reads the extra RDX argument.
+const CALL_UNTIL: usize = 0x115;
 
-// switch.S saves these three registers in reverse push order.
+// switch.S saves the general-purpose registers in reverse push order.
 const RAX: usize = 14;
 const RDI: usize = 8;
 const RSI: usize = 9;
+const RDX: usize = 11;
 
 // Only task 0 can call endpoint 1. The interrupt gate serializes all access.
 static mut CHANNEL: SyncIpc<2> = SyncIpc::new([0b10, 0]);
 
-fn trap(op: usize, mut arg: u64, mut word: u64) -> (u64, u64) {
+fn raw_trap(op: usize, mut arg: u64, mut word: u64, deadline: u64) -> (isize, u64, u64) {
     let status: isize;
     unsafe {
         asm!("int 0x32", inlateout("rax") op => status,
-             inout("rdi") arg, inout("rsi") word);
+             inout("rdi") arg, inout("rsi") word, in("rdx") deadline);
     }
+    (status, arg, word)
+}
+
+#[cfg(not(x86_ipc_faults))]
+fn trap(op: usize, arg: u64, word: u64) -> (u64, u64) {
+    let (status, arg, word) = raw_trap(op, arg, word, u64::MAX);
     assert_eq!(status, 0);
     (arg, word)
 }
@@ -35,6 +44,16 @@ fn response(request: u64) -> u64 {
     request.rotate_left(13) ^ 0x1357_9bdf_2468_ace0
 }
 
+#[cfg(x86_ipc_faults)]
+#[path = "ipc_faults.rs"]
+mod faults;
+
+#[cfg(x86_ipc_faults)]
+pub(super) fn exchange(id: usize) {
+    faults::exchange(id);
+}
+
+#[cfg(not(x86_ipc_faults))]
 pub(super) fn exchange(id: usize) {
     if id == 0 {
         for request in [0x1122_3344, 0xaabb_ccdd_0011_2233] {
@@ -64,10 +83,26 @@ fn complete(channel: &mut SyncIpc<2>, policy: &mut Fixed, current: usize) {
             registers[RSI] = done.x2 as usize;
             if pid != current {
                 policy.ipc_wake(pid);
+                #[cfg(x86_ipc_faults)]
+                {
+                    serial(b"WAKE ");
+                    super::digit(pid);
+                    serial(b" STATUS ");
+                    hex(done.status as usize);
+                    report(b" TICK ", crate::x86_ticks.load(core::sync::atomic::Ordering::Relaxed));
+                }
             }
         }
     }
-    policy.ipc_priorities(&channel.priorities([7, 7]));
+    policy.ipc_priorities(&channel.priorities(PRIORITIES));
+}
+
+pub(super) fn timer(policy: &mut Fixed, current: usize, now: u64) {
+    #[cfg(x86_ipc_faults)]
+    report(b"PIT TICK ", now);
+    let channel = unsafe { &mut *(&raw mut CHANNEL) };
+    channel.advance(now);
+    complete(channel, policy, current);
 }
 
 pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &'static [u8]) {
@@ -77,6 +112,7 @@ pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &
     let word = registers[RSI] as u64;
     let (result, name): (_, &[u8]) = match registers[RAX] {
         CALL => (channel.call(current, arg, word, u64::MAX, now), b"CALL "),
+        CALL_UNTIL => (channel.call(current, arg, word, registers[RDX] as u64, now), b"CALL "),
         RECEIVE => (channel.receive(current, now), b"RECV "),
         REPLY => (channel.reply(current, arg as u64, word, now), b"REPLY "),
         _ => (Err(-38), b"UNKNOWN "),
