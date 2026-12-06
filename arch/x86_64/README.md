@@ -76,3 +76,27 @@ python3 -B -m unittest discover -s tools -p test_x86_ipc_trace.py
 ```
 
 단일 가상 CPU에서 태스크 0이 보낸 두 요청을 태스크 1이 수신하고 계산한 값을 회신했다. 태스크 0은 회신까지 대기했고, 첫 회신 뒤에는 서버의 다음 수신 대기로, 두 번째 회신 뒤에는 서버 종료로 실행권을 되찾았다. 이 시험은 같은 커널 주소 공간에서 무기한 호출과 소프트웨어 인터럽트를 사용하며 하드웨어 IRQ는 마스킹한다. 사용자 모드 격리, IRQ 경합, IPC 타임아웃·최악 지연 시간 및 실보드 검증은 별도 범위다.
+
+## Finite IPC calls and peer loss / IPC 기한과 서버 종료
+
+The `fixed/ipc-faults` workload uses two ring-0 FIFO tasks on a single QEMU PC vCPU. Client 0 has base priority 8 and server 1 has 7. At the existing IPC gate, `CALL_UNTIL` (RAX = `0x115`) takes an absolute deadline in delivered PIT ticks in RDX; RDI selects the endpoint and RSI carries the request. The original CALL (21) still waits indefinitely. IRQ0 advances the shared IPC state and delivers completions before the scheduler selects its next task. A server can therefore withhold a reply without having to poll the IPC service for the caller to wake. [Port code](ipc.rs) · [Guest workload](ipc_faults.rs) · [REQ-024 / VER-024 and issue #540](https://github.com/Romanof123/JNOX/issues/540)
+
+| Request and token | Deadline | Observed completion in the guest |
+| --- | ---: | --- |
+| Early reply, 1 | 16 | Tick 0: client returned with the computed word. |
+| Withheld reply, 2 | 3 | Tick 3: IRQ0 switched from server to client with `-110` (timeout). Tick 4: the server's late reply returned `-116` (stale token) while the fresh request was pending. |
+| Fresh request, 3 | 19 | Tick 4: client returned with `0x13579bdf2448cce0`. |
+| Server exits holding request, 4 | 20 | Tick 4: server exit dispatched the client with `-32` (peer lost). |
+
+Each transaction produced one wake and one caller return. The checked trace includes both stack addresses, request IDs, tokens, deadlines, IRQ ticks, results and dispatches. Five QEMU boots passed using the release ELF with SHA-256 `6955c6af217e7c6adc3e1a6a0652057bab83c3843119473506b34ea45b5db063`. The offline verifier checks the saved guest events; the live runner also requires QEMU exit status 33. [UART capture](ipc-faults.qemu.txt) · [Trace verifier](../../tools/x86_ipc_fault_trace.py)
+
+```sh
+outdir="$PWD/kernel/target/x86-ipc-faults"
+JNOX_PROFILE=fixed JNOX_APP=ipc-faults CARGO_TARGET_DIR="$outdir" \
+    python3 tools/build_kernel.py --arch x86_64
+python3 tools/check_x86_boot.py "$outdir/x86_64-unknown-none/release/jnox-kernel-x86_64" --ipc-faults
+python3 tools/x86_ipc_fault_trace.py arch/x86_64/ipc-faults.qemu.txt
+python3 -B -m unittest discover -s tools -p test_x86_ipc_fault_trace.py
+```
+
+서버가 응답을 보류한 동안 실제 IRQ0가 호출자를 기한 틱 3에 깨웠다. 틱 4에서 이전 토큰을 거부했고, 같은 태스크 쌍이 새 요청을 완료했다. 서버가 마지막 요청을 보유한 채 종료하자 호출자가 한 번 복귀했다. 이 시험에서 서버는 실행권을 가진 상태로 인터럽트를 허용하고 HLT에서 대기한다. 모든 태스크가 IPC로 차단된 경우의 유휴 경로, 실보드 지연 상한, AArch64 안전 채널의 동시 틱 판정은 별도로 추적한다. [All tasks blocked / 유휴 처리 #544](https://github.com/Romanof123/JNOX/issues/544) · [Physical PC / 실보드 #538](https://github.com/Romanof123/JNOX/issues/538) · [Safety permit / 안전 채널 #401](https://github.com/Romanof123/JNOX/issues/401)

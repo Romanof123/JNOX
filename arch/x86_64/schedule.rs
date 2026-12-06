@@ -11,6 +11,7 @@ global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as 
 mod ipc;
 
 const STACK_BYTES: usize = 16384;
+const PRIORITIES: [u8; 2] = if cfg!(x86_ipc_faults) { [8, 7] } else { [7, 7] };
 
 #[repr(align(16384))]
 struct Stack([u8; STACK_BYTES]);
@@ -68,10 +69,11 @@ pub(super) fn run() -> ! {
         serial(b"POLICY RR\n");
         Mode::RoundRobin(1)
     };
-    let policy = Fixed::new(&[Config { priority: 7, delay: 0 }; 2], mode, 0).unwrap();
+    let tasks = PRIORITIES.map(|priority| Config { priority, delay: 0 });
+    let policy = Fixed::new(&tasks, mode, 0).unwrap();
     let first = policy.current().unwrap();
     #[cfg(jnox_native_sync_ipc)]
-    serial(b"IPC SYNC\n");
+    serial(if cfg!(x86_ipc_faults) { b"IPC FAULTS\n" } else { b"IPC SYNC\n" });
     unsafe {
         for (id, entry) in [task::<0> as *const (), task::<1> as *const ()].into_iter().enumerate() {
             // Enter an extern "C" function with SysV call-entry alignment.
@@ -151,6 +153,8 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
             out(0x20, 0x20);
             x86_ticks.fetch_add(1, Relaxed);
             INTERRUPTS[old].fetch_add(1, Relaxed);
+            #[cfg(jnox_native_sync_ipc)]
+            ipc::timer(policy, old, x86_ticks.load(Relaxed));
             (Action::Poll, b"IRQ ")
         }
         1 => (Action::Yield, b"YIELD "),

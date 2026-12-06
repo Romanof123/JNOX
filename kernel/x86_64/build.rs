@@ -15,15 +15,19 @@ fn main() {
     }
     println!("cargo::rustc-check-cfg=cfg(x86_schedule, values(\"fifo\", \"rr\"))");
     println!("cargo::rustc-check-cfg=cfg(jnox_native_sync_ipc)");
+    println!("cargo::rustc-check-cfg=cfg(x86_ipc_faults)");
     let profile = env::var("JNOX_PROFILE").unwrap_or_else(|_| "boot".into());
     let app = env::var("JNOX_APP").unwrap_or_else(|_| "boot".into());
     match (profile.as_str(), app.as_str()) {
         ("boot", "boot") => (),
         ("fixed", "fixed-fifo") => println!("cargo::rustc-cfg=x86_schedule=\"fifo\""),
         ("fixed", "fixed-rr") => println!("cargo::rustc-cfg=x86_schedule=\"rr\""),
-        ("fixed", "ipc-sync") => {
+        ("fixed", "ipc-sync" | "ipc-faults") => {
             println!("cargo::rustc-cfg=x86_schedule=\"fifo\"");
             println!("cargo::rustc-cfg=jnox_native_sync_ipc");
+            if app == "ipc-faults" {
+                println!("cargo::rustc-cfg=x86_ipc_faults");
+            }
         }
         _ => panic!("unsupported x86 profile/app {profile}/{app}"),
     }
