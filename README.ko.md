@@ -125,6 +125,7 @@ AArch64 QEMU에서 커널에 링크한 Rust 작업을 고정 우선순위 FIFO�
 | [기능안전팀의 첫 벤치 결정](docs/safety-parameters.md) | 가상 출력의 안전 상태와 시간 예산, 제품 값 확정에 필요한 근거 |
 | [시스템 요구사항](docs/requirements.md) | 추적 ID가 붙은 요구사항과 합격 기준 |
 | [시스템 아키텍처](docs/architecture.md) | 커널, 드라이버 격리, 스케줄링, 포팅, 서비스 설계 |
+| [OS 개발 목록](https://github.com/Romanof123/JNOX/issues/542) | 다음 QEMU 개발 순서, 시스템 서비스 완료 기준과 실보드 검증 이슈 |
 | [커널 아키텍처 선택](arch/README.ko.md) | AArch64 프로파일과 x86-64 QEMU PC 부팅 타깃 |
 | [애플리케이션 추적 계약](docs/application-tracing.md) | 사건과 요청 타임라인, 수집 한계 및 단계별 검증 제안 |
 | [M1 Rust 커널 첫 부팅](docs/m1-boot.md) | AArch64 QEMU에서 부팅할 최소 커널의 범위와 UART 합격 조건 |
