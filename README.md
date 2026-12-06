@@ -125,6 +125,7 @@ On the single-core QEMU `virt` model, linked Rust jobs also run under earliest-d
 | [First bench decision by the functional safety team](docs/safety-parameters.en.md) | Safe state and timing budget for a virtual output, and the evidence needed to set product values |
 | [System requirements](docs/requirements.en.md) | Requirements, trace IDs and acceptance criteria |
 | [System architecture](docs/architecture.en.md) | Kernel, driver isolation, scheduling, ports and user services |
+| [OS development backlog](https://github.com/Romanof123/JNOX/issues/542) | Next QEMU milestones, system services and physical verification tickets |
 | [Kernel architecture selection](arch/README.md) | AArch64 profiles and the x86-64 QEMU PC boot target |
 | [Application tracing contract](docs/application-tracing.en.md) | Proposed events, request timelines, capture limits and verification stages |
 | [First boot of the M1 Rust kernel](docs/m1-boot.en.md) | Scope and UART acceptance criteria for the minimal AArch64 QEMU kernel |
