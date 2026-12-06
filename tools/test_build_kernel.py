@@ -51,6 +51,20 @@ class BuildKernelTests(unittest.TestCase):
                 self.assertEqual(raised.exception.code, 2)
         self.runner.assert_not_called()
 
+    def test_x86_manifest_and_output_directory(self):
+        descriptor = self.root / "arch" / "x86_64" / "target"
+        descriptor.parent.mkdir()
+        descriptor.write_text("x86_64-unknown-none\n", encoding="utf-8")
+        for supplied in ({}, {"CARGO_TARGET_DIR": "custom"}):
+            with self.subTest(supplied=supplied):
+                self.assertEqual(self.launch(["--arch", "x86_64"], supplied), 17)
+                self.runner.assert_called_with(
+                    ["cargo", "build", "--locked", "--release", "-j1", "--target",
+                     "x86_64-unknown-none", "--manifest-path", "x86_64/Cargo.toml"],
+                    cwd=self.root / "kernel",
+                    env={"JNOX_ARCH": "x86_64", "CARGO_TARGET_DIR":
+                         supplied.get("CARGO_TARGET_DIR", str(self.root / "kernel" / "target"))})
+
 
 if __name__ == "__main__":
     unittest.main()

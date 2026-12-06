@@ -63,6 +63,9 @@ def main(argv=None, *, root=ROOT, environ=None, run=subprocess.run):
                      f"architecture {arch!r}, which requires {target!r}")
     env["JNOX_ARCH"] = arch
     command = cargo_command(target, args.kernel_profile)
+    if arch == "x86_64":
+        command.extend(["--manifest-path", "x86_64/Cargo.toml"])
+        env.setdefault("CARGO_TARGET_DIR", str(root / "kernel" / "target"))
     try:
         result = run(command, cwd=root / "kernel", env=env)
     except OSError as exc:

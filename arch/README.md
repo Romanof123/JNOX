@@ -1,15 +1,15 @@
-# Build the kernel for AArch64
+# Build the kernel for AArch64 or x86-64
 
 [한국어](README.ko.md) · [System architecture](../docs/architecture.en.md)
 
-AArch64 is the only implemented backend. From the repository root, use Python 3 to list the available architectures or build the release kernel with the pinned Rust toolchain.
+AArch64 supports the existing kernel profiles. On x86-64 PC, the boot profile checks timer delivery and the fixed profile runs two kernel tasks on separate stacks under FIFO or round-robin scheduling. [x86-64 build and verification](x86_64/README.md)
 
 ```sh
 python tools/build_kernel.py --list-arches
 python tools/build_kernel.py --arch aarch64
 ```
 
-The first command prints `aarch64` without launching Cargo. The second builds for `aarch64-unknown-none`. Selection follows `--arch`, then `JNOX_ARCH`, then the default `aarch64`. An unknown name or a conflicting `CARGO_BUILD_TARGET` exits with an error before Cargo starts.
+The first command lists `aarch64` and `x86_64` without launching Cargo. The second builds for `aarch64-unknown-none`. Selection follows `--arch`, then `JNOX_ARCH`, then the default `aarch64`. An unknown name or a conflicting `CARGO_BUILD_TARGET` exits with an error before Cargo starts.
 
 Use `JNOX_BOARD` to select the machine, `JNOX_PROFILE` for the runtime profile and `JNOX_APP` for the workload. The launcher passes these settings to Cargo. For example, in a POSIX shell:
 

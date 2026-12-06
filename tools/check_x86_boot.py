@@ -1,0 +1,104 @@
+"""Boot the x86_64 kernel on a one-vCPU PC and check its serial/exit contract."""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+EXPECTED = [
+    "JNOX x86_64 LONG MODE",
+    "IRQ0 FIFO=0 RR=1",
+    "IRQ0 FIFO=0 RR=0",
+    "IRQ0 FIFO=0 RR=1",
+    "JNOX x86_64 READY",
+]
+
+
+def check_schedule(lines, policy):
+    """Replay serial dispatches independently of the kernel's ready queue."""
+    if lines[:2] != [EXPECTED[0], "POLICY " + policy.upper()] or lines[-1:] != [EXPECTED[-1]]:
+        return False
+    owner = 0
+    live = {0, 1}
+    stacks = {}
+    resumed = set()
+    interrupts = [0, 0]
+    rotations = set()
+    yields = 0
+    for line in lines[2:-1]:
+        enter = re.fullmatch(r"ENTER ([01]) LOCAL ([0-9a-f]{16})", line)
+        if enter:
+            task = int(enter[1])
+            stack = int(enter[2], 16) // 16384
+            if task != owner or task in stacks or not stack or stack in stacks.values():
+                return False
+            stacks[task] = stack
+            continue
+        resume = re.fullmatch(r"RESUMED ([01])", line)
+        if resume:
+            task = int(resume[1])
+            if task != owner or task not in stacks or task in resumed or interrupts[task] == 0:
+                return False
+            if policy == "fifo" and task == 0 and 1 in live:
+                return False
+            if policy == "rr" and rotations != {(0, 1), (1, 0)}:
+                return False
+            resumed.add(task)
+            continue
+        event = re.fullmatch(r"(IRQ|YIELD|EXIT) ([01]) ([01]|END)", line)
+        if not event or int(event[2]) != owner or owner not in stacks:
+            return False
+        if owner in resumed and event[1] != "EXIT":
+            return False
+        peer = 1 - owner
+        expected = owner
+        if event[1] == "IRQ":
+            interrupts[owner] += 1
+            if policy == "rr" and peer in live:
+                expected = peer
+                rotations.add((owner, peer))
+        elif event[1] == "YIELD":
+            if policy != "fifo" or owner != 0 or interrupts[0] < 2 or peer not in live:
+                return False
+            yields += 1
+            expected = peer
+        else:
+            if owner not in resumed:
+                return False
+            live.remove(owner)
+            expected = peer if peer in live else None
+        if event[3] != ("END" if expected is None else str(expected)):
+            return False
+        owner = expected
+    if live or resumed != {0, 1}:
+        return False
+    return yields == 1 if policy == "fifo" else rotations == {(0, 1), (1, 0)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kernel", type=Path, help="linked x86_64 kernel ELF")
+    parser.add_argument("--firmware-dir", type=Path, help="QEMU firmware search directory")
+    parser.add_argument("--policy", choices=("fifo", "rr"), help="verify actual fixed-profile task execution")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as directory:
+        image = Path(directory) / "multiboot.elf"
+        subprocess.run(["objcopy", "-O", "elf32-i386", args.kernel, image], check=True)
+        command = ["qemu-system-x86_64", "-machine", "pc,accel=tcg", "-cpu", "qemu64",
+                   "-smp", "1", "-m", "64M", "-nodefaults", "-display", "none", "-serial",
+                   "stdio", "-monitor", "none", "-no-reboot", "-device",
+                   "isa-debug-exit,iobase=0xf4,iosize=0x04", "-kernel", str(image)]
+        if args.firmware_dir:
+            command.extend(["-L", str(args.firmware_dir)])
+        run = subprocess.run(command, capture_output=True, timeout=15, text=True)
+        lines = run.stdout.splitlines()
+        valid = check_schedule(lines, args.policy) if args.policy else lines == EXPECTED
+        if run.returncode != 33 or not valid:
+            raise SystemExit(f"QEMU exit {run.returncode}\n{run.stdout}{run.stderr}")
+        print(run.stdout, end="")
+        print("PASS: QEMU exit 33, expected serial sequence")
+
+
+if __name__ == "__main__":
+    main()
