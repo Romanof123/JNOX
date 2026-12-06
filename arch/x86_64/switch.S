@@ -8,6 +8,12 @@ x86_timer_gate:
 x86_yield_gate:
     push 1
     jmp save_context
+.if {ipc}
+.globl x86_ipc_gate
+x86_ipc_gate:
+    push 3
+    jmp save_context
+.endif
 .globl x86_exit_gate
 x86_exit_gate:
     push 2
