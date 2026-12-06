@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 from x86_ipc_fault_trace import verify_fault_trace
+from x86_ipc_idle_trace import verify_idle_trace, idle_symbols
 
 
 EXPECTED = [
@@ -113,6 +114,8 @@ def main():
     mode.add_argument("--ipc", action="store_true", help="verify two synchronous request/reply exchanges")
     mode.add_argument("--ipc-faults", action="store_true",
                       help="verify timeout, stale reply rejection, recovery and peer loss")
+    mode.add_argument("--ipc-idle", action="store_true",
+                      help="verify idle IRQs wake a caller when both tasks block")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "multiboot.elf"
@@ -125,9 +128,12 @@ def main():
             command.extend(["-L", str(args.firmware_dir)])
         run = subprocess.run(command, capture_output=True, timeout=15, text=True)
         lines = run.stdout.splitlines()
-        if args.ipc_faults:
+        if args.ipc_faults or args.ipc_idle:
             try:
-                verify_fault_trace(lines)
+                if args.ipc_idle:
+                    verify_idle_trace(lines, idle_symbols(args.kernel))
+                else:
+                    verify_fault_trace(lines)
             except ValueError as exc:
                 raise SystemExit(f"QEMU exit {run.returncode}, {exc}\n{run.stdout}{run.stderr}") from exc
             valid = True

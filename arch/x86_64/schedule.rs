@@ -11,7 +11,7 @@ global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as 
 mod ipc;
 
 const STACK_BYTES: usize = 16384;
-const PRIORITIES: [u8; 2] = if cfg!(x86_ipc_faults) { [8, 7] } else { [7, 7] };
+const PRIORITIES: [u8; 2] = if cfg!(any(x86_ipc_faults, x86_ipc_idle)) { [8, 7] } else { [7, 7] };
 
 #[repr(align(16384))]
 struct Stack([u8; STACK_BYTES]);
@@ -29,6 +29,8 @@ struct Frame {
 }
 
 static mut STACKS: [Stack; 2] = [const { Stack([0; STACK_BYTES]) }; 2];
+#[unsafe(no_mangle)]
+static mut x86_idle_stack: Stack = Stack([0; STACK_BYTES]);
 // One CPU. Only run() and interrupt gates access these, with IF clear.
 static mut FRAMES: [usize; 2] = [0; 2];
 static mut POLICY: Option<Fixed> = None;
@@ -38,6 +40,8 @@ unsafe extern "C" {
     fn x86_timer_gate();
     fn x86_yield_gate();
     fn x86_exit_gate();
+    fn x86_idle();
+    fn x86_idle_woke();
     fn x86_enter(frame: usize) -> !;
     #[cfg(not(jnox_native_sync_ipc))]
     fn x86_wait_tick(counter: *const u64, cookie: u64) -> u64;
@@ -61,6 +65,18 @@ fn stack_base(id: usize) -> usize {
     unsafe { (&raw mut STACKS[id].0).cast::<u8>() as usize }
 }
 
+// Construct a first iretq frame only on an inactive stack. A saved idle IRQ
+// frame can be returned directly when no task wakes on this tick.
+unsafe fn initial_frame(base: usize, entry: *const ()) -> usize {
+    let rsp = base + STACK_BYTES - 8;
+    let frame = (rsp - size_of::<Frame>()) as *mut Frame;
+    unsafe {
+        frame.write(Frame { registers: [0; 15], reason: 0, rip: entry as usize,
+                            cs: 8, flags: 2, rsp, ss: 16 });
+    }
+    frame as usize
+}
+
 pub(super) fn run() -> ! {
     let mode = if cfg!(x86_schedule = "fifo") {
         serial(b"POLICY FIFO\n");
@@ -73,15 +89,12 @@ pub(super) fn run() -> ! {
     let policy = Fixed::new(&tasks, mode, 0).unwrap();
     let first = policy.current().unwrap();
     #[cfg(jnox_native_sync_ipc)]
-    serial(if cfg!(x86_ipc_faults) { b"IPC FAULTS\n" } else { b"IPC SYNC\n" });
+    serial(if cfg!(x86_ipc_idle) { b"IPC IDLE\n" } else if cfg!(x86_ipc_faults) {
+        b"IPC FAULTS\n"
+    } else { b"IPC SYNC\n" });
     unsafe {
         for (id, entry) in [task::<0> as *const (), task::<1> as *const ()].into_iter().enumerate() {
-            // Enter an extern "C" function with SysV call-entry alignment.
-            let rsp = stack_base(id) + STACK_BYTES - 8;
-            let frame = (rsp - size_of::<Frame>()) as *mut Frame;
-            frame.write(Frame { registers: [0; 15], reason: 0, rip: entry as usize,
-                                cs: 8, flags: 2, rsp, ss: 16 });
-            FRAMES[id] = frame as usize;
+            FRAMES[id] = initial_frame(stack_base(id), entry);
         }
         POLICY = Some(policy);
         start_timer();
@@ -142,17 +155,33 @@ fn timer_work<const ID: usize>(cookie: u64) {
 unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     // No reference to policy or stack memory crosses the assembly restore.
     let policy = unsafe { (*(&raw mut POLICY)).as_mut().unwrap() };
-    let old = policy.current().unwrap();
-    let base = stack_base(old);
+    let old = policy.current();
+    let idle_base = (&raw mut x86_idle_stack) as usize;
+    let base = old.map_or(idle_base, stack_base);
     let at = frame as usize;
     assert!((base..=base + STACK_BYTES - size_of::<Frame>()).contains(&at));
     assert!((base..base + STACK_BYTES).contains(&unsafe { (*frame).rsp }));
-    unsafe { FRAMES[old] = at };
+    if let Some(id) = old {
+        unsafe { FRAMES[id] = at };
+    } else {
+        assert_eq!(unsafe { (*frame).reason }, 0);
+        assert_eq!(unsafe { (*frame).rip }, x86_idle_woke as *const () as usize);
+        #[cfg(x86_ipc_idle)]
+        {
+            serial(b"IDLE RSP ");
+            hex(unsafe { (*frame).rsp });
+            serial(b" RIP ");
+            hex(unsafe { (*frame).rip });
+            serial(b"\n");
+        }
+    }
     let (action, name): (_, &[u8]) = match unsafe { (*frame).reason } {
         0 => {
             out(0x20, 0x20);
             x86_ticks.fetch_add(1, Relaxed);
-            INTERRUPTS[old].fetch_add(1, Relaxed);
+            if let Some(id) = old {
+                INTERRUPTS[id].fetch_add(1, Relaxed);
+            }
             #[cfg(jnox_native_sync_ipc)]
             ipc::timer(policy, old, x86_ticks.load(Relaxed));
             (Action::Poll, b"IRQ ")
@@ -160,23 +189,31 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
         1 => (Action::Yield, b"YIELD "),
         2 => {
             #[cfg(jnox_native_sync_ipc)]
-            ipc::exit(policy, old, x86_ticks.load(Relaxed));
+            ipc::exit(policy, old.unwrap(), x86_ticks.load(Relaxed));
             (Action::Exit, b"EXIT ")
         }
         #[cfg(jnox_native_sync_ipc)]
-        3 => ipc::handle(policy, old, x86_ticks.load(Relaxed)),
+        3 => ipc::handle(policy, old.unwrap(), x86_ticks.load(Relaxed)),
         _ => panic!(),
     };
     assert_eq!(policy.event(x86_ticks.load(Relaxed), action), Some(true));
     serial(name);
-    digit(old);
+    if let Some(id) = old { digit(id); } else { serial(b"IDLE"); }
     serial(b" ");
     if let Some(next) = policy.current() {
         digit(next);
         serial(b"\n");
         return unsafe { FRAMES[next] };
     }
-    assert!(policy.finished());
+    if !policy.finished() {
+        #[cfg(x86_ipc_idle)]
+        assert!(ipc::both_blocked());
+        serial(b"IDLE\n");
+        // Never construct a new frame on the stack we are currently using.
+        return if old.is_none() { at } else {
+            unsafe { initial_frame(idle_base, x86_idle as *const ()) }
+        };
+    }
     serial(b"END\nJNOX x86_64 READY\n");
     out(0xf4, 0x10);
     unsafe { x86_trap() }

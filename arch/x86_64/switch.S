@@ -1,5 +1,14 @@
 .section .text,"ax"
 .code64
+.globl x86_idle
+x86_idle:
+    sti
+    hlt
+.globl x86_idle_woke
+x86_idle_woke:
+    cli
+    jmp x86_idle
+
 .globl x86_timer_gate
 x86_timer_gate:
     push 0
