@@ -1,5 +1,7 @@
 # x86-64 QEMU PC kernel
 
+The PC launcher can boot separately compiled Rust and C ELF modules, collect their exit codes and reuse their process slots. 별도로 빌드한 Rust·C 앱에 인자를 전달하고, 종료 후 같은 슬롯에서 다시 실행했다. [Native app lifecycle / 앱 적재와 재실행](native-apps.en-ko.md)
+
 The fixed profiles now also run two isolated ring-3 processes on one virtual CPU. 사용자 모드 진입, 허가·거부된 IPC와 서버의 페이지 오류 이후 클라이언트 복귀를 검증했다. [User processes, IPC and fault containment / 사용자 프로세스 검증](user-processes.en-ko.md)
 
 The Multiboot v1 loader enters a 32-bit assembly stub. The stub sets up bootstrap page tables, enters 64-bit long mode and calls the freestanding Rust kernel. The kernel configures COM1, the interrupt descriptor table, the 8259 PIC and the PIT. Three IRQ0 deliveries wake the CPU from HLT. After each interrupt the kernel passes the actual tick count to the existing JNOX FIFO and round-robin policy implementations and checks the selected task IDs. [Shared policy](../../kernel/src/fixed_policy.rs) · [Architecture requirement REQ-008](../../docs/requirements.en.md)

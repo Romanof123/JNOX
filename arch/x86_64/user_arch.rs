@@ -86,8 +86,26 @@ pub fn rsp0() -> usize {
 }
 
 /// Called once at boot, at CPL0 on the bootstrap mapping with interrupts disabled.
+#[cfg(not(x86_native_apps))]
 pub unsafe fn prepare(images: [&[u8]; 2]) {
     assert!(images.iter().all(|image| !image.is_empty() && image.len() <= 4096));
+    unsafe {
+        initialize();
+        for (id, image) in images.into_iter().enumerate() {
+            let s = &mut *space(id);
+            s.code[..image.len()].copy_from_slice(image);
+            map_user_pages(s);
+        }
+    }
+}
+
+fn map_user_pages(s: &mut Space) {
+    s.pt[0] = s.code.as_ptr() as u64 | USER | PRESENT;
+    s.pt[1] = s.data.as_ptr() as u64 | USER | WRITE | PRESENT | NO_EXECUTE;
+}
+
+/// The caller owns the bootstrap CPU and executes on the supervisor mapping.
+pub unsafe fn initialize() {
     unsafe {
         // The boot shim already checked for CPUID leaf 0x80000001.
         assert_ne!(__cpuid(0x80000001).edx & (1 << 20), 0, "NX required");
@@ -96,15 +114,12 @@ pub unsafe fn prepare(images: [&[u8]; 2]) {
              options(nostack, preserves_flags));
         asm!("wrmsr", in("ecx") 0xc000_0080u32, in("eax") low | (1 << 11), in("edx") high,
              options(nostack, preserves_flags));
-        for (id, image) in images.into_iter().enumerate() {
+        for id in 0..2 {
             let s = &mut *space(id);
-            s.code[..image.len()].copy_from_slice(image);
             s.root[0] = s.pdpt.as_ptr() as u64 | TABLE_FLAGS;
             s.pdpt[0] = s.pd.as_ptr() as u64 | TABLE_FLAGS;
             s.pd[0] = LARGE | WRITE | PRESENT; // No user access to the physical identity alias.
             s.pd[USER_CODE >> 21] = s.pt.as_ptr() as u64 | TABLE_FLAGS;
-            s.pt[0] = s.code.as_ptr() as u64 | USER | PRESENT;
-            s.pt[1] = s.data.as_ptr() as u64 | USER | WRITE | PRESENT | NO_EXECUTE;
         }
         let base = (&raw const TSS) as u64;
         let limit = (size_of::<Tss>() - 1) as u64;
@@ -117,6 +132,38 @@ pub unsafe fn prepare(images: [&[u8]; 2]) {
         asm!("mov {}, cr0", out(reg) cr0, options(nomem, nostack, preserves_flags));
         asm!("mov cr0, {}", in(reg) cr0 | (1 << 16), options(nostack, preserves_flags));
     }
+}
+
+#[cfg(x86_native_apps)]
+pub unsafe fn load_app(id: usize, bytes: &[u8], name: &[u8], round: u8) -> Result<(usize, usize), crate::native_elf::Error> {
+    // Upper half of the data page is reserved by the loader for argv and stack.
+    const ARGV: usize = crate::native_elf::DATA_LIMIT;
+    const _: () = assert!(USER_CODE == crate::native_elf::CODE_BASE && USER_DATA == crate::native_elf::DATA_BASE);
+    const NAME: usize = ARGV + 3 * size_of::<usize>();
+    assert!(name.len() <= 16 && (1..=2).contains(&round));
+    let s = unsafe { &mut *space(id) };
+    assert_eq!(&s.pt[..2], &[0, 0]);
+    let entry = crate::native_elf::load(bytes, &mut s.code, &mut s.data)?;
+    let arg = NAME + name.len() + 1;
+    s.data[NAME..NAME + name.len()].copy_from_slice(name);
+    s.data[arg] = b'0' + round;
+    for (i, pointer) in [USER_DATA + NAME, USER_DATA + arg, 0].into_iter().enumerate() {
+        let start = ARGV + i * size_of::<usize>();
+        s.data[start..start + 8].copy_from_slice(&pointer.to_le_bytes());
+    }
+    map_user_pages(s);
+    Ok((entry, USER_DATA + ARGV))
+}
+
+#[cfg(x86_native_apps)]
+pub unsafe fn release_app(id: usize) {
+    assert_ne!(active_root(), root_pa(id));
+    let s = unsafe { &mut *space(id) };
+    s.pt[..2].fill(0);
+    s.code.fill(0);
+    s.data.fill(0);
+    // No PCIDs or global user mappings. Reloading CR3 flushes this slot's TLB.
+    assert!(s.code.iter().chain(&s.data).all(|&byte| byte == 0));
 }
 
 /// Select one already prepared space and its kernel stack before returning to its user frame.

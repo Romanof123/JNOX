@@ -12,10 +12,7 @@ const REPLY: usize = 23;
 // Keep CALL's infinite-wait ABI. Only CALL_UNTIL reads the extra RDX argument.
 const CALL_UNTIL: usize = 0x115;
 
-// switch.S saves the general-purpose registers in reverse push order.
-pub(super) const RAX: usize = 14;
-pub(super) const RDI: usize = 8;
-pub(super) const RSI: usize = 9;
+pub(super) use super::regs::{RAX, RDI, RSI};
 const RDX: usize = 11;
 
 // Only task 0 can call endpoint 1. The interrupt gate serializes all access.
