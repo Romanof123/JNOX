@@ -1,29 +1,44 @@
-use super::{interrupt_gate, out, serial, start_timer, x86_ticks, x86_trap};
+use super::{interrupt_gate, serial};
+#[cfg(not(x86_native_apps))]
+use super::{out, start_timer, x86_ticks, x86_trap};
+#[cfg(not(x86_native_apps))]
 use crate::fixed_policy::{Action, Config, Fixed, Mode};
 use core::arch::global_asm;
 #[cfg(not(x86_user))]
 use core::arch::asm;
 use core::mem::size_of;
+#[cfg(not(x86_native_apps))]
 use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as u8,
             user = const cfg!(x86_user) as u8);
 
-#[cfg(x86_user)]
+#[cfg(x86_native_apps)]
+#[path = "native_apps.rs"]
+pub(super) mod native;
+
+#[cfg(all(x86_user, not(x86_native_apps)))]
 #[path = "user.rs"]
 mod user;
 
-#[cfg(jnox_native_sync_ipc)]
+#[cfg(all(jnox_native_sync_ipc, not(x86_native_apps)))]
 #[path = "ipc.rs"]
 mod ipc;
 
 const STACK_BYTES: usize = 16384;
+#[cfg(not(x86_native_apps))]
 const PRIORITIES: [u8; 2] = if cfg!(any(x86_ipc_faults, x86_ipc_idle, x86_user)) { [8, 7] } else { [7, 7] };
 
 #[repr(align(16384))]
 struct Stack([u8; STACK_BYTES]);
 
 // In switch.S the software-saved registers and reason precede the CPU frame.
+#[cfg(jnox_native_sync_ipc)]
+mod regs {
+    pub const RAX: usize = 14;
+    pub const RDI: usize = 8;
+    pub const RSI: usize = 9;
+}
 #[repr(C)]
 struct Frame {
     registers: [usize; 15],
@@ -39,16 +54,22 @@ static mut STACKS: [Stack; 2] = [const { Stack([0; STACK_BYTES]) }; 2];
 #[unsafe(no_mangle)]
 static mut x86_idle_stack: Stack = Stack([0; STACK_BYTES]);
 // One CPU. Only run() and interrupt gates access these, with IF clear.
+#[cfg(not(x86_native_apps))]
 static mut FRAMES: [usize; 2] = [0; 2];
+#[cfg(not(x86_native_apps))]
 static mut POLICY: Option<Fixed> = None;
+#[cfg(not(x86_native_apps))]
 static INTERRUPTS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
 
 unsafe extern "C" {
     fn x86_timer_gate();
     fn x86_yield_gate();
     fn x86_exit_gate();
+    #[cfg(not(x86_native_apps))]
     fn x86_idle();
+    #[cfg(not(x86_native_apps))]
     fn x86_idle_woke();
+    #[cfg(not(x86_native_apps))]
     fn x86_enter(frame: usize) -> !;
     #[cfg(not(jnox_native_sync_ipc))]
     fn x86_wait_tick(counter: *const u64, cookie: u64) -> u64;
@@ -89,6 +110,7 @@ unsafe fn initial_frame(base: usize, entry: *const ()) -> usize {
     frame as usize
 }
 
+#[cfg(not(x86_native_apps))]
 pub(super) fn run() -> ! {
     let mode = if cfg!(x86_schedule = "fifo") {
         #[cfg(not(x86_user))]
@@ -169,6 +191,7 @@ fn timer_work<const ID: usize>(cookie: u64) {
 }
 
 #[unsafe(no_mangle)]
+#[cfg(not(x86_native_apps))]
 unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     // No reference to policy or stack memory crosses the assembly restore.
     let policy = unsafe { (*(&raw mut POLICY)).as_mut().unwrap() };

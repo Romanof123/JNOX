@@ -26,7 +26,10 @@ mod schedule;
 #[cfg(x86_user)]
 mod user_arch;
 
-global_asm!(include_str!("start.S"));
+#[cfg(x86_native_apps)]
+mod native_elf;
+
+global_asm!(include_str!("start.S"), native = const cfg!(x86_native_apps) as u8);
 
 #[unsafe(no_mangle)]
 static x86_ticks: AtomicU64 = AtomicU64::new(0);
@@ -92,13 +95,15 @@ fn start_timer() {
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn x86_kernel_main() -> ! {
+extern "C" fn x86_kernel_main(_boot_info: usize) -> ! {
     for (port, value) in [(0x3f9, 0), (0x3fb, 0x80), (0x3f8, 1), (0x3f9, 0),
                           (0x3fb, 3), (0x3fa, 7), (0x3fc, 3)] {
         out(port, value);
     }
     serial(b"JNOX x86_64 LONG MODE\n");
-    #[cfg(any(x86_schedule = "fifo", x86_schedule = "rr"))]
+    #[cfg(x86_native_apps)]
+    schedule::native::run(_boot_info);
+    #[cfg(all(not(x86_native_apps), any(x86_schedule = "fifo", x86_schedule = "rr")))]
     schedule::run();
     #[cfg(not(any(x86_schedule = "fifo", x86_schedule = "rr")))]
     boot_probe()

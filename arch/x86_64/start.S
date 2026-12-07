@@ -10,6 +10,9 @@ _start:
     cld
     cmp eax, 0x2badb002
     jne halt32
+    .if {native}
+    mov esi, ebx
+    .endif
     lea edi, [__bss_start]
     lea ecx, [__bss_end]
     sub ecx, edi
@@ -30,6 +33,19 @@ _start:
     or eax, 3
     mov dword ptr [pdpt], eax
     mov dword ptr [directory], 0x83
+    .if {native}
+    # The boot manager reads two Multiboot modules in the 64 MiB PC profile.
+    # User address spaces install their own supervisor identity map.
+    mov ecx, 1
+.Lboot_ram:
+    mov eax, ecx
+    shl eax, 21
+    or eax, 0x83
+    mov dword ptr [directory + ecx * 8], eax
+    inc ecx
+    cmp ecx, 32
+    jb .Lboot_ram
+    .endif
     mov eax, cr4
     or eax, 0x20
     mov cr4, eax
@@ -58,6 +74,9 @@ long_entry:
     mov ss, ax
     lea rsp, [rip + stack_top]
     xor ebp, ebp
+    .if {native}
+    mov edi, esi
+    .endif
     call x86_kernel_main
 .globl x86_trap
 x86_trap:

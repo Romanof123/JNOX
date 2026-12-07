@@ -7,6 +7,7 @@ import tempfile
 
 from x86_ipc_fault_trace import verify_fault_trace
 from x86_ipc_idle_trace import verify_idle_trace, idle_symbols
+from x86_native_trace import elf_entry, verify_native_trace
 from x86_user_trace import fault_instruction, verify_user_trace
 
 
@@ -119,6 +120,8 @@ def main():
                       help="verify idle IRQs wake a caller when both tasks block")
     mode.add_argument("--user-ipc", action="store_true", help="verify IPC between ring-3 processes")
     mode.add_argument("--user-fault", action="store_true", help="verify a user fault and surviving IPC caller")
+    mode.add_argument("--native-apps", nargs=2, type=Path, metavar=("RUST_ELF", "C_ELF"),
+                      help="boot two external Multiboot modules and check their native app lifecycles")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "multiboot.elf"
@@ -129,11 +132,23 @@ def main():
                    "isa-debug-exit,iobase=0xf4,iosize=0x04", "-kernel", str(image)]
         if args.firmware_dir:
             command.extend(["-L", str(args.firmware_dir)])
+        if args.native_apps:
+            apps = [p.resolve() for p in args.native_apps]
+            try:
+                entries = [elf_entry(app) for app in apps]
+            except (OSError, ValueError) as exc:
+                parser.error(str(exc))
+            # Multiboot uses commas between modules and spaces before module arguments.
+            if any("," in str(p) or any(ch.isspace() for ch in str(p)) for p in apps):
+                parser.error("Multiboot module paths must be free of commas and whitespace")
+            command.extend(["-initrd", ",".join(map(str, apps))])
         run = subprocess.run(command, capture_output=True, timeout=15, text=True)
         lines = run.stdout.splitlines()
-        if args.user_ipc or args.user_fault or args.ipc_faults or args.ipc_idle:
+        if args.native_apps or args.user_ipc or args.user_fault or args.ipc_faults or args.ipc_idle:
             try:
-                if args.user_ipc or args.user_fault:
+                if args.native_apps:
+                    verify_native_trace(lines, entries)
+                elif args.user_ipc or args.user_fault:
                     site = fault_instruction(args.kernel) if args.user_fault else None
                     verify_user_trace(lines, fault=args.user_fault, fault_site=site)
                 elif args.ipc_idle:
