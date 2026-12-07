@@ -13,4 +13,6 @@ sdk/native-aarch64/build.sh text eol=lf
 examples/x86-native/build.sh text eol=lf
 verification/x86-app-supervision/regress.sh text eol=lf
 verification/x86-app-supervision/**/*.uart -text
+verification/x86-policy-response/run.sh text eol=lf
+verification/x86-policy-response/**/*.uart -text
 verification/native-cross-core-permit/publication/**/*.json whitespace=cr-at-eol

@@ -146,7 +146,8 @@ pub unsafe fn load_app(id: usize, bytes: &[u8], name: &[u8], round: u8) -> Resul
     const ARGV: usize = crate::native_elf::DATA_LIMIT;
     const _: () = assert!(USER_CODE == crate::native_elf::CODE_BASE && USER_DATA == crate::native_elf::DATA_BASE);
     const NAME: usize = ARGV + 3 * size_of::<usize>();
-    assert!(name.len() <= 16 && (1..=2).contains(&round));
+    let last_argument = if cfg!(x86_supervision) { 4 } else { 2 };
+    assert!(name.len() <= 16 && (1..=last_argument).contains(&round));
     let s = unsafe { &mut *space(id) };
     assert_eq!(&s.pt[..2], &[0, 0]);
     let entry = crate::native_elf::load(bytes, &mut s.code, &mut s.data)?;
@@ -161,7 +162,7 @@ pub unsafe fn load_app(id: usize, bytes: &[u8], name: &[u8], round: u8) -> Resul
     Ok((entry, USER_DATA + ARGV))
 }
 
-#[cfg(all(x86_native_apps, not(x86_supervision)))]
+#[cfg(x86_native_apps)]
 pub unsafe fn release_app(id: usize) {
     assert_ne!(active_root(), root_pa(id));
     let s = unsafe { &mut *space(id) };
@@ -170,6 +171,12 @@ pub unsafe fn release_app(id: usize) {
     s.data.fill(0);
     // No PCIDs or global user mappings. Reloading CR3 flushes this slot's TLB.
     assert!(s.code.iter().chain(&s.data).all(|&byte| byte == 0));
+}
+
+/// Restore a known supervisor page table before detaching the current user's pages.
+#[cfg(x86_supervision)]
+pub unsafe fn switch_root(root: usize) {
+    unsafe { asm!("mov cr3, {}", in(reg) root, options(nostack, preserves_flags)) };
 }
 
 /// Select one already prepared space and its kernel stack before returning to its user frame.

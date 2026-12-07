@@ -1,5 +1,5 @@
 enum { RECEIVE = 22, REPLY = 23, WAIT = 0x110, COMPLETE = 0x111,
-       START = 0x112, WORD = 0x113 };
+       START = 0x112, WORD = 0x113, SPIN = 0x115, BLOCK = 0x116 };
 
 static volatile unsigned long last_job;
 
@@ -21,7 +21,7 @@ __attribute__((noreturn)) void _start(unsigned long argc, const char *const *arg
     if (argc != 2 || !argv || argv[2] || !argv[0] || !argv[1])
         exit_app(0xf1);
     const char *name = argv[0], *mode = argv[1];
-    if (name[0] != 'c' || name[1] || (mode[0] != '1' && mode[0] != '2') || mode[1])
+    if (name[0] != 'c' || name[1] || mode[0] < '1' || mode[0] > '4' || mode[1])
         exit_app(0xf1);
     const int omit = mode[0] == '2';
 
@@ -38,6 +38,18 @@ __attribute__((noreturn)) void _start(unsigned long argc, const char *const *arg
             exit_app(0xf4);
         if (syscall(WORD, job, request.word).status)
             exit_app(0xf5);
+        if (job == 2 && mode[0] == '3') {
+            if (syscall(SPIN, job, 0).status)
+                exit_app(0xf8);
+            for (;;)
+                __asm__ volatile("pause");
+        }
+        if (job == 2 && mode[0] == '4') {
+            if (syscall(BLOCK, job, 0).status)
+                exit_app(0xf8);
+            syscall(RECEIVE, 0, 0);
+            exit_app(0xf9); // The only peer is still awaiting the first reply.
+        }
         if (syscall(REPLY, request.token, request.word + 0x1000).status)
             exit_app(0xf6);
         if (!(omit && job == 2) && syscall(COMPLETE, job, 0).status)

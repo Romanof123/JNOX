@@ -8,6 +8,13 @@ use crate::{out, serial, start_timer, sync_ipc::SyncIpc, user_arch as arch, x86_
 mod periodic;
 use periodic::{Config, Kind, Scheduler};
 
+#[derive(Clone, Copy, PartialEq)]
+enum Monitoring {
+    Legacy,
+    Off,
+    IsolateAfter(u64),
+}
+
 const CONFIG: [Config; 2] = [
     Config {
         priority: 8,
@@ -69,6 +76,8 @@ fn fields(values: &[u64]) {
 
 struct Process {
     monitor: Scheduler<1>,
+    config: Config,
+    monitoring: Monitoring,
     frame: usize,
     job: usize,
     deadline: u64,
@@ -77,12 +86,15 @@ struct Process {
     started: bool,
     completed: bool,
     missed: bool,
+    relinquished: bool,
     exited: bool,
 }
 
 impl Process {
     const NEW: Self = Self {
         monitor: Scheduler::EMPTY,
+        config: CONFIG[0],
+        monitoring: Monitoring::Legacy,
         frame: 0,
         job: 0,
         deadline: 0,
@@ -91,6 +103,7 @@ impl Process {
         started: false,
         completed: false,
         missed: false,
+        relinquished: false,
         exited: false,
     };
 
@@ -101,32 +114,46 @@ impl Process {
         self.monitor.advance(now, |event| match event.kind {
             Kind::Release => {
                 self.job += 1;
-                self.deadline = event.at + CONFIG[id].deadline;
+                self.deadline = event.at + self.config.deadline;
                 self.delivered = false;
                 self.started = false;
                 self.completed = false;
                 self.missed = false;
+                self.relinquished = false;
                 log.push(b"RELEASE", id, self.job, now, event.at);
             }
             Kind::DeadlineMiss => {
                 self.missed = true;
-                log.push(
-                    if irq { b"MISS_IRQ" } else { b"MISS" },
-                    id,
-                    self.job,
-                    now,
-                    self.deadline,
-                );
+                if self.monitoring != Monitoring::Off {
+                    log.push(
+                        if irq { b"MISS_IRQ" } else { b"MISS" },
+                        id,
+                        self.job,
+                        now,
+                        self.deadline,
+                    );
+                }
             }
             _ => unreachable!(),
         });
         // The job monitor deliberately leaves a missed job running. In this
         // continue-on-miss profile the user's WAIT relinquishes that job.
         // Re-arm on its original phase without manufacturing a completion.
-        if self.missed && self.waiting && self.job < JOBS[id] {
-            let next = self.deadline - CONFIG[id].deadline + CONFIG[id].period;
-            assert!(self.monitor.reset(next, |_| CONFIG[id]));
-            self.missed = false;
+        let can_relinquish = match self.monitoring {
+            Monitoring::Legacy => self.missed,
+            Monitoring::Off => true,
+            Monitoring::IsolateAfter(_) => false,
+        };
+        if can_relinquish
+            && self.waiting
+            && self.delivered
+            && !self.completed
+            && !self.relinquished
+            && self.job < JOBS[id]
+        {
+            let next = self.deadline - self.config.deadline + self.config.period;
+            assert!(self.monitor.reset(next, |_| self.config));
+            self.relinquished = true;
         }
         if self.waiting && self.job > 0 && !self.delivered {
             unsafe {
@@ -136,6 +163,17 @@ impl Process {
             self.delivered = true;
         }
     }
+
+    fn expired_cutoff(&self, now: u64) -> Option<u64> {
+        let Monitoring::IsolateAfter(limit) = self.monitoring else {
+            return None;
+        };
+        if self.exited || self.job == 0 || self.completed {
+            return None;
+        }
+        let cutoff = self.deadline - self.config.deadline + limit;
+        (now > cutoff).then_some(cutoff)
+    }
 }
 
 struct Domain {
@@ -143,6 +181,8 @@ struct Domain {
     ipc: SyncIpc<2>,
     current: Option<usize>,
     epoch: u64,
+    stop_after: u64,
+    supervisor_root: usize,
     log: Log,
 }
 
@@ -151,6 +191,8 @@ static mut DOMAIN: Domain = Domain {
     ipc: SyncIpc::new([0b10, 0]),
     current: Some(0),
     epoch: 0,
+    stop_after: 2_000_000,
+    supervisor_root: 0,
     log: Log {
         rows: [Record {
             tag: b"",
@@ -164,16 +206,41 @@ static mut DOMAIN: Domain = Domain {
 };
 
 pub(crate) fn run(info: usize) -> ! {
-    let modules = multiboot::modules(info);
-    let mode = if multiboot::omission(info) { 2 } else { 1 };
+    let (modules, policy_bytes) = multiboot::workload(info);
+    let policy = policy_bytes.map(|bytes| {
+        super::super_policy::decode(bytes).expect("invalid external supervision policy")
+    });
+    let mode = multiboot::mode(info);
     serial(b"SUPERVISION\n");
-    for (id, cfg) in CONFIG.iter().enumerate() {
+    let cfgs = match policy {
+        Some(rows) => rows.map(|row| Config {
+            priority: row.priority,
+            period: row.period_us,
+            deadline: row.deadline_us,
+            watchdog: None,
+        }),
+        None => CONFIG,
+    };
+    for (id, cfg) in cfgs.iter().enumerate() {
         serial(b"CFG");
         fields(&[id as u64, cfg.period, cfg.deadline, JOBS[id] as u64]);
+    }
+    if let Some(rows) = policy {
+        for (id, row) in rows.iter().enumerate() {
+            serial(b"POL");
+            fields(&[
+                id as u64,
+                row.period_us,
+                row.deadline_us,
+                row.fault_us.unwrap_or(0),
+                row.priority as u64,
+            ]);
+        }
     }
     // Before x86_enter, interrupts are masked and the bootstrap CR3 still
     // maps the external modules. No static borrow crosses a context switch.
     unsafe {
+        DOMAIN.supervisor_root = arch::active_root();
         arch::initialize();
         for (id, name) in [b"rust".as_slice(), b"c"].into_iter().enumerate() {
             let (entry, argv) = arch::load_app(id, modules[id], name, mode).unwrap();
@@ -191,7 +258,22 @@ pub(crate) fn run(info: usize) -> ! {
         let epoch = super_clock::now() + 30_000;
         DOMAIN.epoch = epoch;
         for (id, process) in (&mut *(&raw mut DOMAIN.processes)).iter_mut().enumerate() {
-            assert!(process.monitor.reset(epoch, |_| CONFIG[id]));
+            process.config = cfgs[id];
+            if let Some(rows) = policy {
+                process.monitoring = rows[id]
+                    .fault_us
+                    .map_or(Monitoring::Off, Monitoring::IsolateAfter);
+            }
+            assert!(process.monitor.reset(epoch, |_| process.config));
+        }
+        if policy.is_some() {
+            DOMAIN.stop_after = cfgs
+                .iter()
+                .enumerate()
+                .map(|(id, cfg)| cfg.period * JOBS[id] as u64)
+                .max()
+                .unwrap()
+                + 2_000_000;
         }
         arch::activate(0, stack_base(0) + STACK_BYTES);
         super::x86_enter(DOMAIN.processes[0].frame)
@@ -199,6 +281,50 @@ pub(crate) fn run(info: usize) -> ! {
 }
 
 impl Domain {
+    fn service_time(&mut self, irq: bool) -> u64 {
+        loop {
+            let now = super_clock::now();
+            for (id, process) in self.processes.iter_mut().enumerate() {
+                process.advance(id, now, irq, &mut self.log);
+            }
+            let due = self
+                .processes
+                .iter()
+                .enumerate()
+                .find_map(|(id, p)| p.expired_cutoff(now).map(|cutoff| (id, cutoff)));
+            let Some((id, cutoff)) = due else { return now };
+            let job = self.processes[id].job;
+            if irq {
+                let owner = self.current.map_or(u64::MAX, |v| v as u64);
+                self.log.push(b"CPU_IRQ", id, job, now, owner);
+                self.log
+                    .push(b"BLOCKED_IRQ", id, job, now, self.ipc.blocked(id) as u64);
+                self.log.push(
+                    b"PEER_BLOCKED_IRQ",
+                    id,
+                    job,
+                    now,
+                    self.ipc.blocked(1 - id) as u64,
+                );
+            }
+            self.log.push(b"FAULT", id, job, now, cutoff);
+            self.processes[id].exited = true;
+            self.ipc.exit(id, now);
+            self.finish_ipc();
+            // We may still be on the victim's privileged entry stack. Keep
+            // that stack mapped until the assembly return selects a survivor.
+            unsafe {
+                if arch::active_root() == arch::root_pa(id) {
+                    arch::switch_root(self.supervisor_root);
+                }
+                arch::release_app(id);
+            }
+            self.processes[id].frame = 0;
+            self.log
+                .push(b"ISOLATED", id, job, super_clock::now(), cutoff);
+        }
+    }
+
     fn finish_ipc(&mut self) {
         for id in 0..2 {
             if let Some(done) = self.ipc.take(id) {
@@ -230,7 +356,12 @@ impl Domain {
                 self.log.push(b"START", id, p.job, now, p.deadline);
                 Ok(())
             }
-            0x111 if own_job && p.started && !p.completed && !p.missed => {
+            0x111
+                if own_job
+                    && p.started
+                    && !p.completed
+                    && (!p.missed || p.monitoring != Monitoring::Legacy) =>
+            {
                 assert!(
                     p.monitor
                         .complete(0, now, |event| assert_eq!(event.kind, Kind::Complete))
@@ -243,6 +374,15 @@ impl Domain {
                 self.log.push(b"WORD", id, p.job, now, b);
                 Ok(())
             }
+            0x114..=0x116 if own_job && p.started && !p.completed => {
+                let label: &[u8] = match op {
+                    0x114 => b"ERR",
+                    0x115 => b"SPIN",
+                    _ => b"BLOCK",
+                };
+                self.log.push(label, id, p.job, now, b);
+                Ok(())
+            }
             21 | 22 | 23 if p.started && !p.completed => match op {
                 21 => self.ipc.call(id, a, b, u64::MAX, now).inspect(|_| {
                     self.log.push(b"CALL", id, p.job, now, b);
@@ -252,7 +392,7 @@ impl Domain {
                     self.log.push(b"REPLY", id, p.job, now, b);
                 }),
             },
-            0x100 => {
+            0x100 if a != 0 || p.completed || p.monitoring == Monitoring::Off => {
                 self.log.push(b"EXIT", id, p.job, now, a as u64);
                 p.exited = true;
                 self.ipc.exit(id, now);
@@ -269,7 +409,6 @@ impl Domain {
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
-    let now = super_clock::now();
     let s = unsafe { &mut *(&raw mut DOMAIN) };
     let old = s.current;
     let irq = unsafe { (*frame).reason == 0 };
@@ -295,10 +434,8 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     if irq {
         out(0x20, 0x20);
     }
-    for (id, p) in s.processes.iter_mut().enumerate() {
-        p.advance(id, now, irq, &mut s.log);
-    }
-    if !irq {
+    let now = s.service_time(irq);
+    if !irq && !s.processes[old.unwrap()].exited {
         assert_eq!(unsafe { (*frame).reason }, 3);
         let id = old.unwrap();
         s.syscall(id, now);
@@ -310,13 +447,13 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
         out(0xf4, 0x10);
         unsafe { x86_trap() }
     }
-    if now > s.epoch + 2_000_000 {
+    if now > s.epoch + s.stop_after {
         s.log.print();
         panic!("incomplete supervision workload");
     }
     s.current = (0..2)
         .filter(|&id| !s.processes[id].exited && !s.processes[id].waiting && !s.ipc.blocked(id))
-        .max_by_key(|&id| CONFIG[id].priority);
+        .max_by_key(|&id| s.processes[id].config.priority);
     if let Some(id) = s.current {
         unsafe {
             arch::activate(id, stack_base(id) + STACK_BYTES);

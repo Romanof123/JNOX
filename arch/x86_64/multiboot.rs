@@ -15,7 +15,7 @@ fn word(bytes: &[u8], at: usize) -> usize {
 }
 
 #[cfg(x86_supervision)]
-pub(super) fn omission(info: usize) -> bool {
+pub(super) fn mode(info: usize) -> u8 {
     let header = boot_bytes(info, 20);
     assert_ne!(word(header, 0) & (1 << 2), 0);
     let cmdline = word(header, 16);
@@ -30,8 +30,10 @@ pub(super) fn omission(info: usize) -> bool {
         if let Some(value) = token.strip_prefix(b"supervision=") {
             assert!(mode.is_none());
             mode = Some(match value {
-                b"normal" => false,
-                b"omit" => true,
+                b"normal" => 1,
+                b"omit" => 2,
+                b"spin" => 3,
+                b"block" => 4,
                 _ => panic!("invalid supervision mode"),
             });
         }
@@ -39,18 +41,30 @@ pub(super) fn omission(info: usize) -> bool {
     mode.expect("missing supervision mode")
 }
 
-pub(super) fn modules(info: usize) -> [&'static [u8]; 2] {
+fn boot_modules(info: usize, allow_policy: bool) -> ([&'static [u8]; 2], Option<&'static [u8]>) {
     let header = boot_bytes(info, 28);
     assert_ne!(word(header, 0) & (1 << 3), 0);
-    assert_eq!(word(header, 20), 2);
-    let records = boot_bytes(word(header, 24), 32);
+    let count = word(header, 20);
+    assert!(count == 2 || (allow_policy && count == 3));
+    let records = boot_bytes(word(header, 24), 16 * count);
     let mut previous_end = (&raw const __bss_end) as usize;
-    [0, 16].map(|offset| {
+    let mut module = |offset| {
         let start = word(records, offset);
         let end = word(records, offset + 4);
         assert!(start >= previous_end && end > start);
         previous_end = end;
         boot_bytes(start, end - start)
-    })
+    };
+    let apps = [0, 16].map(&mut module);
+    (apps, (count == 3).then(|| module(32)))
 }
 
+#[cfg(not(x86_supervision))]
+pub(super) fn modules(info: usize) -> [&'static [u8]; 2] {
+    boot_modules(info, false).0
+}
+
+#[cfg(x86_supervision)]
+pub(super) fn workload(info: usize) -> ([&'static [u8]; 2], Option<&'static [u8]>) {
+    boot_modules(info, true)
+}

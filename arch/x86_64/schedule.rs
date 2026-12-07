@@ -19,6 +19,9 @@ pub(super) mod supervision;
 #[cfg(x86_supervision)]
 #[path = "super_clock.rs"]
 mod super_clock;
+#[cfg(x86_supervision)]
+#[path = "super_policy.rs"]
+mod super_policy;
 #[cfg(x86_native_apps)]
 #[path = "multiboot.rs"]
 mod multiboot;
