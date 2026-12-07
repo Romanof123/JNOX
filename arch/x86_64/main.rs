@@ -23,6 +23,8 @@ use fixed_policy::{Action, Config, Fixed, Mode};
 
 #[cfg(any(x86_schedule = "fifo", x86_schedule = "rr"))]
 mod schedule;
+#[cfg(x86_user)]
+mod user_arch;
 
 global_asm!(include_str!("start.S"));
 

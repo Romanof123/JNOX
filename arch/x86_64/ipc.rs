@@ -1,6 +1,9 @@
-use super::{hex, serial, Frame, FRAMES, PRIORITIES};
+use super::{Frame, FRAMES, PRIORITIES};
+#[cfg(not(x86_user))]
+use super::{hex, serial};
 use crate::fixed_policy::{Action, Fixed};
 use crate::sync_ipc::SyncIpc;
+#[cfg(not(x86_user))]
 use core::arch::asm;
 
 const CALL: usize = 21;
@@ -10,14 +13,15 @@ const REPLY: usize = 23;
 const CALL_UNTIL: usize = 0x115;
 
 // switch.S saves the general-purpose registers in reverse push order.
-const RAX: usize = 14;
-const RDI: usize = 8;
-const RSI: usize = 9;
+pub(super) const RAX: usize = 14;
+pub(super) const RDI: usize = 8;
+pub(super) const RSI: usize = 9;
 const RDX: usize = 11;
 
 // Only task 0 can call endpoint 1. The interrupt gate serializes all access.
 static mut CHANNEL: SyncIpc<2> = SyncIpc::new([0b10, 0]);
 
+#[cfg(not(x86_user))]
 fn raw_trap(op: usize, mut arg: u64, mut word: u64, deadline: u64) -> (isize, u64, u64) {
     let status: isize;
     unsafe {
@@ -27,19 +31,21 @@ fn raw_trap(op: usize, mut arg: u64, mut word: u64, deadline: u64) -> (isize, u6
     (status, arg, word)
 }
 
-#[cfg(not(any(x86_ipc_faults, x86_ipc_idle)))]
+#[cfg(not(any(x86_ipc_faults, x86_ipc_idle, x86_user)))]
 fn trap(op: usize, arg: u64, word: u64) -> (u64, u64) {
     let (status, arg, word) = raw_trap(op, arg, word, u64::MAX);
     assert_eq!(status, 0);
     (arg, word)
 }
 
+#[cfg(not(x86_user))]
 fn report(label: &[u8], word: u64) {
     serial(label);
     hex(word as usize);
     serial(b"\n");
 }
 
+#[cfg(not(x86_user))]
 fn response(request: u64) -> u64 {
     request.rotate_left(13) ^ 0x1357_9bdf_2468_ace0
 }
@@ -68,7 +74,7 @@ pub(super) fn both_blocked() -> bool {
     channel.blocked(0) && channel.blocked(1)
 }
 
-#[cfg(not(any(x86_ipc_faults, x86_ipc_idle)))]
+#[cfg(not(any(x86_ipc_faults, x86_ipc_idle, x86_user)))]
 pub(super) fn exchange(id: usize) {
     if id == 0 {
         for request in [0x1122_3344, 0xaabb_ccdd_0011_2233] {
@@ -96,6 +102,8 @@ fn complete(channel: &mut SyncIpc<2>, policy: &mut Fixed, current: Option<usize>
             registers[RAX] = done.status as usize;
             registers[RDI] = done.x1 as usize;
             registers[RSI] = done.x2 as usize;
+            #[cfg(x86_user)]
+            super::user::done(pid, registers[RAX], registers[RDI], registers[RSI]);
             if Some(pid) != current {
                 policy.ipc_wake(pid);
                 #[cfg(any(x86_ipc_faults, x86_ipc_idle))]
@@ -125,7 +133,8 @@ pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &
     let registers = unsafe { &mut (*(FRAMES[current] as *mut Frame)).registers };
     let arg = registers[RDI];
     let word = registers[RSI] as u64;
-    let (result, name): (_, &[u8]) = match registers[RAX] {
+    let op = registers[RAX];
+    let (result, name): (_, &[u8]) = match op {
         CALL => (channel.call(current, arg, word, u64::MAX, now), b"CALL "),
         CALL_UNTIL => (channel.call(current, arg, word, registers[RDX] as u64, now), b"CALL "),
         RECEIVE => (channel.receive(current, now), b"RECV "),
@@ -135,6 +144,10 @@ pub(super) fn handle(policy: &mut Fixed, current: usize, now: u64) -> (Action, &
     registers[RAX] = result.err().unwrap_or(0) as usize;
     registers[RDI] = 0;
     registers[RSI] = 0;
+    #[cfg(x86_user)]
+    if result.is_err() || op == REPLY {
+        super::user::done(current, registers[RAX], 0, 0);
+    }
     complete(channel, policy, Some(current));
     let action = if channel.blocked(current) { Action::BlockIpc } else { Action::Poll };
     (action, name)
