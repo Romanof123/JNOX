@@ -1,0 +1,33 @@
+{
+  "exit_code": 33,
+  "argv": [
+    "qemu-system-x86_64",
+    "-machine",
+    "pc,accel=tcg",
+    "-cpu",
+    "qemu64",
+    "-smp",
+    "1",
+    "-m",
+    "64M",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-device",
+    "isa-debug-exit,iobase=0xf4,iosize=0x04",
+    "-kernel",
+    "multiboot.elf",
+    "-initrd",
+    "fast.elf,slow.elf",
+    "-L",
+    "/mnt/d/codex/jnox-x86-hosttools/local/usr/share/seabios",
+    "-append",
+    "supervision=normal"
+  ],
+  "uart_sha256": "b3d62ce7f7b2dd6499392f82d149dcb28bb6f89e90517f0fc9e21d8336e8129d"
+}

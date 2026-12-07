@@ -33,6 +33,16 @@ _start:
     or eax, 3
     mov dword ptr [pdpt], eax
     mov dword ptr [directory], 0x83
+    .if {supervision}
+    # Supervisor-only 4 KiB uncached HPET mapping at virtual 1 GiB.
+    lea eax, [hpet_directory]
+    or eax, 3
+    mov dword ptr [pdpt + 8], eax
+    lea eax, [hpet_table]
+    or eax, 3
+    mov dword ptr [hpet_directory], eax
+    mov dword ptr [hpet_table], 0xfed0001b
+    .endif
     .if {native}
     # The boot manager reads two Multiboot modules in the 64 MiB PC profile.
     # User address spaces install their own supervisor identity map.
@@ -106,6 +116,11 @@ gdt_ptr:
 pml4: .skip 4096
 pdpt: .skip 4096
 directory: .skip 4096
+    .if {supervision}
+.globl hpet_directory
+hpet_directory: .skip 4096
+hpet_table: .skip 4096
+    .endif
 .balign 16
     .skip 32768
 stack_top:

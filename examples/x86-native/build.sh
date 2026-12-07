@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 set -eu
 
-if [ "$#" -ne 1 ]; then
-    echo "usage: bash examples/x86-native/build.sh OUTPUT_DIR" >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+    echo "usage: bash examples/x86-native/build.sh OUTPUT_DIR [lifecycle|supervision]" >&2
     exit 2
 fi
+workload=${2:-lifecycle}
+case "$workload" in
+    lifecycle|supervision) ;;
+    *) echo "unknown x86 app workload: $workload" >&2; exit 2 ;;
+esac
 src=$(cd "$(dirname "$0")" && pwd)
 out=$1
 mkdir -p "$out"
@@ -13,10 +18,10 @@ trap 'rm -rf -- "$stage"' EXIT
 
 rustc --edition 2021 --crate-type bin --emit=obj --target x86_64-unknown-none \
     -C panic=abort -C opt-level=s -C relocation-model=static \
-    "$src/lifecycle.rs" -o "$stage/rust.o"
+    "$src/$workload.rs" -o "$stage/rust.o"
 "${CC:-cc}" -m64 -Os -std=c11 -ffreestanding -fno-pic -fno-pie \
     -fno-stack-protector -fno-asynchronous-unwind-tables -mno-red-zone \
-    -mgeneral-regs-only -c "$src/lifecycle.c" -o "$stage/c.o"
+    -mgeneral-regs-only -c "$src/$workload.c" -o "$stage/c.o"
 for app in rust c; do
     ld -m elf_x86_64 --build-id=none -z max-page-size=4096 \
         -T "$src/app.ld" -o "$stage/$app.elf" "$stage/$app.o"

@@ -71,6 +71,7 @@ pub fn root_pa(id: usize) -> usize {
     space(id) as usize
 }
 
+#[cfg(not(x86_supervision))]
 pub fn data_pa(id: usize) -> usize {
     unsafe { (&raw const (*space(id)).data) as usize }
 }
@@ -117,6 +118,11 @@ pub unsafe fn initialize() {
         for id in 0..2 {
             let s = &mut *space(id);
             s.root[0] = s.pdpt.as_ptr() as u64 | TABLE_FLAGS;
+            #[cfg(x86_supervision)]
+            {
+                unsafe extern "C" { static hpet_directory: u8; }
+                s.pdpt[1] = (&raw const hpet_directory) as u64 | WRITE | PRESENT;
+            }
             s.pdpt[0] = s.pd.as_ptr() as u64 | TABLE_FLAGS;
             s.pd[0] = LARGE | WRITE | PRESENT; // No user access to the physical identity alias.
             s.pd[USER_CODE >> 21] = s.pt.as_ptr() as u64 | TABLE_FLAGS;
@@ -155,7 +161,7 @@ pub unsafe fn load_app(id: usize, bytes: &[u8], name: &[u8], round: u8) -> Resul
     Ok((entry, USER_DATA + ARGV))
 }
 
-#[cfg(x86_native_apps)]
+#[cfg(all(x86_native_apps, not(x86_supervision)))]
 pub unsafe fn release_app(id: usize) {
     assert_ne!(active_root(), root_pa(id));
     let s = unsafe { &mut *space(id) };

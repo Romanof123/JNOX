@@ -1,0 +1,6 @@
+JNOX x86_64 LONG MODE
+IRQ0 FIFO=0 RR=1
+IRQ0 FIFO=0 RR=0
+IRQ0 FIFO=0 RR=1
+JNOX x86_64 READY
+PASS: QEMU exit 33, expected serial sequence
