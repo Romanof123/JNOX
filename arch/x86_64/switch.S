@@ -1,5 +1,12 @@
 .section .text,"ax"
 .code64
+.if {user}
+.globl x86_page_fault_gate
+x86_page_fault_gate:
+    # The CPU pushed the page fault error where our normal gates push a reason.
+    bts qword ptr [rsp], 63
+    jmp save_context
+.endif
 .globl x86_idle
 x86_idle:
     sti

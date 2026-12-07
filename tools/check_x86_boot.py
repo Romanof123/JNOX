@@ -7,6 +7,7 @@ import tempfile
 
 from x86_ipc_fault_trace import verify_fault_trace
 from x86_ipc_idle_trace import verify_idle_trace, idle_symbols
+from x86_user_trace import fault_instruction, verify_user_trace
 
 
 EXPECTED = [
@@ -116,6 +117,8 @@ def main():
                       help="verify timeout, stale reply rejection, recovery and peer loss")
     mode.add_argument("--ipc-idle", action="store_true",
                       help="verify idle IRQs wake a caller when both tasks block")
+    mode.add_argument("--user-ipc", action="store_true", help="verify IPC between ring-3 processes")
+    mode.add_argument("--user-fault", action="store_true", help="verify a user fault and surviving IPC caller")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         image = Path(directory) / "multiboot.elf"
@@ -128,9 +131,12 @@ def main():
             command.extend(["-L", str(args.firmware_dir)])
         run = subprocess.run(command, capture_output=True, timeout=15, text=True)
         lines = run.stdout.splitlines()
-        if args.ipc_faults or args.ipc_idle:
+        if args.user_ipc or args.user_fault or args.ipc_faults or args.ipc_idle:
             try:
-                if args.ipc_idle:
+                if args.user_ipc or args.user_fault:
+                    site = fault_instruction(args.kernel) if args.user_fault else None
+                    verify_user_trace(lines, fault=args.user_fault, fault_site=site)
+                elif args.ipc_idle:
                     verify_idle_trace(lines, idle_symbols(args.kernel))
                 else:
                     verify_fault_trace(lines)

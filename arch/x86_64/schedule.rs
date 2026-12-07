@@ -1,17 +1,24 @@
 use super::{interrupt_gate, out, serial, start_timer, x86_ticks, x86_trap};
 use crate::fixed_policy::{Action, Config, Fixed, Mode};
-use core::arch::{asm, global_asm};
+use core::arch::global_asm;
+#[cfg(not(x86_user))]
+use core::arch::asm;
 use core::mem::size_of;
 use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
-global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as u8);
+global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as u8,
+            user = const cfg!(x86_user) as u8);
+
+#[cfg(x86_user)]
+#[path = "user.rs"]
+mod user;
 
 #[cfg(jnox_native_sync_ipc)]
 #[path = "ipc.rs"]
 mod ipc;
 
 const STACK_BYTES: usize = 16384;
-const PRIORITIES: [u8; 2] = if cfg!(any(x86_ipc_faults, x86_ipc_idle)) { [8, 7] } else { [7, 7] };
+const PRIORITIES: [u8; 2] = if cfg!(any(x86_ipc_faults, x86_ipc_idle, x86_user)) { [8, 7] } else { [7, 7] };
 
 #[repr(align(16384))]
 struct Stack([u8; STACK_BYTES]);
@@ -47,6 +54,8 @@ unsafe extern "C" {
     fn x86_wait_tick(counter: *const u64, cookie: u64) -> u64;
     #[cfg(jnox_native_sync_ipc)]
     fn x86_ipc_gate();
+    #[cfg(x86_user)]
+    fn x86_page_fault_gate();
 }
 
 pub(super) unsafe fn install_gates(base: *mut u128) {
@@ -56,7 +65,10 @@ pub(super) unsafe fn install_gates(base: *mut u128) {
             base.add(vector).write(interrupt_gate(entry));
         }
         #[cfg(jnox_native_sync_ipc)]
-        base.add(0x32).write(interrupt_gate(x86_ipc_gate as *const ()));
+        base.add(0x32).write(interrupt_gate(x86_ipc_gate as *const ()) |
+                             if cfg!(x86_user) { 3 << 45 } else { 0 });
+        #[cfg(x86_user)]
+        base.add(14).write(interrupt_gate(x86_page_fault_gate as *const ()));
     }
 }
 
@@ -79,6 +91,7 @@ unsafe fn initial_frame(base: usize, entry: *const ()) -> usize {
 
 pub(super) fn run() -> ! {
     let mode = if cfg!(x86_schedule = "fifo") {
+        #[cfg(not(x86_user))]
         serial(b"POLICY FIFO\n");
         Mode::Fifo
     } else {
@@ -88,14 +101,17 @@ pub(super) fn run() -> ! {
     let tasks = PRIORITIES.map(|priority| Config { priority, delay: 0 });
     let policy = Fixed::new(&tasks, mode, 0).unwrap();
     let first = policy.current().unwrap();
-    #[cfg(jnox_native_sync_ipc)]
+    #[cfg(all(jnox_native_sync_ipc, not(x86_user)))]
     serial(if cfg!(x86_ipc_idle) { b"IPC IDLE\n" } else if cfg!(x86_ipc_faults) {
         b"IPC FAULTS\n"
     } else { b"IPC SYNC\n" });
     unsafe {
+        #[cfg(not(x86_user))]
         for (id, entry) in [task::<0> as *const (), task::<1> as *const ()].into_iter().enumerate() {
             FRAMES[id] = initial_frame(stack_base(id), entry);
         }
+        #[cfg(x86_user)]
+        user::prepare(first);
         POLICY = Some(policy);
         start_timer();
         x86_enter(FRAMES[first])
@@ -114,6 +130,7 @@ fn hex(value: usize) {
     serial(&buf);
 }
 
+#[cfg(not(x86_user))]
 extern "C" fn task<const ID: usize>() -> ! {
     let cookie = 0x7654_3210_1234_5678_u64 ^ ID as u64;
     let mut local = 0;
@@ -160,7 +177,12 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     let base = old.map_or(idle_base, stack_base);
     let at = frame as usize;
     assert!((base..=base + STACK_BYTES - size_of::<Frame>()).contains(&at));
-    assert!((base..base + STACK_BYTES).contains(&unsafe { (*frame).rsp }));
+    if cfg!(x86_user) && old.is_some() {
+        #[cfg(x86_user)]
+        user::validate_entry(old.unwrap(), unsafe { &*frame });
+    } else {
+        assert!((base..base + STACK_BYTES).contains(&unsafe { (*frame).rsp }));
+    }
     if let Some(id) = old {
         unsafe { FRAMES[id] = at };
     } else {
@@ -192,8 +214,12 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
             ipc::exit(policy, old.unwrap(), x86_ticks.load(Relaxed));
             (Action::Exit, b"EXIT ")
         }
-        #[cfg(jnox_native_sync_ipc)]
+        #[cfg(all(jnox_native_sync_ipc, not(x86_user)))]
         3 => ipc::handle(policy, old.unwrap(), x86_ticks.load(Relaxed)),
+        #[cfg(x86_user)]
+        3 => (user::syscall(policy, old.unwrap(), frame), b"RUN "),
+        #[cfg(x86_user)]
+        reason if reason >> 63 != 0 => (user::page_fault(policy, old.unwrap(), unsafe { &*frame }), b"RUN "),
         _ => panic!(),
     };
     assert_eq!(policy.event(x86_ticks.load(Relaxed), action), Some(true));
@@ -203,6 +229,8 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
     if let Some(next) = policy.current() {
         digit(next);
         serial(b"\n");
+        #[cfg(x86_user)]
+        unsafe { user::activate(next) };
         return unsafe { FRAMES[next] };
     }
     if !policy.finished() {
