@@ -47,7 +47,10 @@ pub(crate) fn run(info: usize) -> ! {
     let supervisor_root = arch::active_root();
     unsafe { arch::initialize() };
     start_timer();
-    for round in 1..=2 {
+    #[cfg(x86_gpu_probe)]
+    gpu_probe::initialize();
+    let rounds = if cfg!(x86_gpu_probe) { 1 } else { 2 };
+    for round in 1..=rounds {
         for (id, name) in [b"rust".as_slice(), b"c"].into_iter().enumerate() {
             let base = stack_base(id);
             let status = unsafe {
@@ -55,6 +58,9 @@ pub(crate) fn run(info: usize) -> ! {
                     serial(b"REJECT ");
                     digit(id);
                     serial(b"\n");
+                    #[cfg(x86_gpu_probe)]
+                    panic!("invalid GPU probe executable");
+                    #[cfg(not(x86_gpu_probe))]
                     continue;
                 };
                 let frame = initial_frame(base, entry as *const ()) as *mut Frame;
@@ -83,6 +89,8 @@ pub(crate) fn run(info: usize) -> ! {
             serial(b" CODE ");
             hex(status);
             serial(b"\n");
+            #[cfg(x86_gpu_probe)]
+            assert_eq!(status, 0, "GPU probe application failed");
             unsafe {
                 arch::release_app(id);
                 core::ptr::write_bytes(base as *mut u8, 0, STACK_BYTES);
@@ -120,6 +128,60 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
         serial(b"\n");
         unsafe { native_return(status) };
     }
-    frame.registers[regs::RAX] = (-38isize) as usize;
+    #[cfg(x86_gpu_probe)]
+    {
+        frame.registers[regs::RAX] =
+            gpu_probe::io(id, frame.registers[regs::RAX], frame.registers[regs::RDI]) as usize;
+    }
+    #[cfg(not(x86_gpu_probe))]
+    {
+        frame.registers[regs::RAX] = (-38isize) as usize;
+    }
     frame as *mut Frame as usize
+}
+
+
+#[cfg(x86_gpu_probe)]
+mod gpu_probe {
+    use crate::{input, out};
+
+    const BRIDGE: u16 = 0x2f8;
+    const TRACE: u16 = 0x3f8;
+
+    pub(super) fn initialize() {
+        // QEMU 16550A, 115200 8N1, polled I/O with receive FIFO enabled.
+        for (reg, value) in [(1, 0), (3, 0x80), (0, 1), (1, 0), (3, 3), (2, 7), (4, 3)] {
+            out(BRIDGE + reg, value);
+        }
+    }
+
+    pub(super) fn io(id: usize, op: usize, byte: usize) -> isize {
+        // Fixed boot slot 1 alone can use these bench endpoints. No user
+        // addresses, port numbers, lengths or hardware waits enter this gate.
+        if !(0x120..=0x122).contains(&op) {
+            return -38;
+        }
+        if id != 1 {
+            return -1;
+        }
+        if op == 0x121 {
+            let status = input(BRIDGE + 5);
+            return if status & 0x1e != 0 {
+                -5
+            } else if status & 1 != 0 {
+                input(BRIDGE) as isize
+            } else {
+                -11
+            };
+        }
+        if byte != 10 && !(32..=126).contains(&byte) {
+            return -22;
+        }
+        let port = if op == 0x120 { BRIDGE } else { TRACE };
+        if input(port + 5) & 0x20 == 0 {
+            return -11;
+        }
+        out(port, byte as u8);
+        0
+    }
 }

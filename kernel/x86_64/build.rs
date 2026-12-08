@@ -21,13 +21,14 @@ fn main() {
     println!("cargo::rustc-check-cfg=cfg(x86_user_fault)");
     println!("cargo::rustc-check-cfg=cfg(x86_native_apps)");
     println!("cargo::rustc-check-cfg=cfg(x86_supervision)");
+    println!("cargo::rustc-check-cfg=cfg(x86_gpu_probe)");
     let profile = env::var("JNOX_PROFILE").unwrap_or_else(|_| "boot".into());
     let app = env::var("JNOX_APP").unwrap_or_else(|_| "boot".into());
     match (profile.as_str(), app.as_str()) {
         ("boot", "boot") => (),
         ("fixed", "fixed-fifo") => println!("cargo::rustc-cfg=x86_schedule=\"fifo\""),
         ("fixed", "fixed-rr") => println!("cargo::rustc-cfg=x86_schedule=\"rr\""),
-        ("fixed", "ipc-sync" | "ipc-faults" | "ipc-idle" | "user-ipc" | "user-fault" | "native-apps" | "supervision") => {
+        ("fixed", "ipc-sync" | "ipc-faults" | "ipc-idle" | "user-ipc" | "user-fault" | "native-apps" | "supervision" | "gpu-probe") => {
             println!("cargo::rustc-cfg=x86_schedule=\"fifo\"");
             println!("cargo::rustc-cfg=jnox_native_sync_ipc");
             if app == "ipc-faults" {
@@ -36,12 +37,15 @@ fn main() {
             if app == "ipc-idle" {
                 println!("cargo::rustc-cfg=x86_ipc_idle");
             }
-            if matches!(app.as_str(), "user-ipc" | "user-fault" | "native-apps" | "supervision") {
+            if matches!(app.as_str(), "user-ipc" | "user-fault" | "native-apps" | "supervision" | "gpu-probe") {
                 println!("cargo::rustc-cfg=x86_user");
+                if app == "gpu-probe" {
+                    println!("cargo::rustc-cfg=x86_gpu_probe");
+                }
                 if app == "supervision" {
                     println!("cargo::rustc-cfg=x86_supervision");
                 }
-                if matches!(app.as_str(), "native-apps" | "supervision") {
+                if matches!(app.as_str(), "native-apps" | "supervision" | "gpu-probe") {
                     println!("cargo::rustc-cfg=x86_native_apps");
                 }
                 if app == "user-fault" {

@@ -2,12 +2,12 @@
 set -eu
 
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "usage: bash examples/x86-native/build.sh OUTPUT_DIR [lifecycle|supervision]" >&2
+    echo "usage: bash examples/x86-native/build.sh OUTPUT_DIR [lifecycle|supervision|gpu-probe]" >&2
     exit 2
 fi
 workload=${2:-lifecycle}
 case "$workload" in
-    lifecycle|supervision) ;;
+    lifecycle|supervision|gpu-probe) ;;
     *) echo "unknown x86 app workload: $workload" >&2; exit 2 ;;
 esac
 src=$(cd "$(dirname "$0")" && pwd)

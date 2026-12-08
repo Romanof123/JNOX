@@ -1,0 +1,78 @@
+ACCEPT entry=0x400011
+d10429d478cce32e37bd18e06f675167cb5add7665c0fe5f213882d3890e1f27  <repo>/kernel/target/native-api-smoke-04/gl
+EGL 1.5 | 4.5 (Compatibility Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 | llvmpipe (LLVM 15.0.7, 256 bits) | viewport 3 2 11 7
+Linux client exit 0 (gl)
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000a10 0x000a10 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000625 0x000625 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x000170 0x000170 R   0x1000
+  LOAD           0x002df0 0x0000000000403df0 0x0000000000403df0 0x0002d0 0x0002e0 RW  0x1000
+  DYNAMIC        0x002e00 0x0000000000403e00 0x0000000000403e00 0x0001f0 0x0001f0 RW  0x8
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+REJECT HeaderType
+Guest loader exit 3 (gl)
+091164f6a402e868d85381c018ffd0e0776b317d2676ab9b6378e6998770d4f0  <repo>/kernel/target/native-api-smoke-04/es1
+EGL context or surface failed (0x3003)
+Linux client exit 3 (es1)
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000a18 0x000a18 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000655 0x000655 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x000170 0x000170 R   0x1000
+  LOAD           0x002df0 0x0000000000403df0 0x0000000000403df0 0x0002d0 0x0002e0 RW  0x1000
+  DYNAMIC        0x002e00 0x0000000000403e00 0x0000000000403e00 0x0001f0 0x0001f0 RW  0x8
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv1_CM.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+REJECT HeaderType
+Guest loader exit 3 (es1)
+420780e51a5d4c747241bd0e5c823f7244b302be17a5185c5028f4435656e357  <repo>/kernel/target/native-api-smoke-04/es2
+EGL 1.5 | OpenGL ES 3.2 Mesa 23.2.1-1ubuntu3.1~22.04.4 | llvmpipe (LLVM 15.0.7, 256 bits) | viewport 3 2 11 7
+Linux client exit 0 (es2)
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x000a10 0x000a10 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000645 0x000645 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x000170 0x000170 R   0x1000
+  LOAD           0x002df0 0x0000000000403df0 0x0000000000403df0 0x0002d0 0x0002e0 RW  0x1000
+  DYNAMIC        0x002e00 0x0000000000403e00 0x0000000000403e00 0x0001f0 0x0001f0 RW  0x8
+ 0x0000000000000001 (NEEDED)             Shared library: [libEGL.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libGLESv2.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+REJECT HeaderType
+Guest loader exit 3 (es2)
+70e31f78adbef49062b21cfda32bdfd2989f48ac8b01f31d0ee58ba3b66b8d3b  <repo>/kernel/target/native-api-smoke-04/vk
+Vulkan request 1.0 | device 1.3.255 | llvmpipe (LLVM 15.0.7, 256 bits) | deviceType 4
+Linux client exit 0 (vk)
+  INTERP         0x000318 0x0000000000400318 0x0000000000400318 0x00001c 0x00001c R   0x1
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x0007a0 0x0007a0 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000405 0x000405 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x000158 0x000158 R   0x1000
+  LOAD           0x002e00 0x0000000000403e00 0x0000000000403e00 0x000270 0x000290 RW  0x1000
+  DYNAMIC        0x002e10 0x0000000000403e10 0x0000000000403e10 0x0001e0 0x0001e0 RW  0x8
+ 0x0000000000000001 (NEEDED)             Shared library: [libvulkan.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+REJECT HeaderType
+Guest loader exit 3 (vk)
+69816a7062d7d624144472f5ef71f5b23732b9003df7472662920602e62805db  <repo>/kernel/target/native-api-sysroot/root/usr/lib/x86_64-linux-gnu/libEGL.so.1
+REJECT Header
+Guest loader exit 3 (libEGL.so.1)
+92e6ea9f8caa3c265f3ef141a122a18f7d2e27d6e5fd2b490cfea83262df745e  <repo>/kernel/target/native-api-sysroot/root/usr/lib/x86_64-linux-gnu/libGL.so.1
+REJECT Header
+Guest loader exit 3 (libGL.so.1)
+1a607c3b55ae48ff5d3c576ca2e6e58e2069d652ded1aee3a0123d8a2ced82ac  <repo>/kernel/target/native-api-sysroot/root/usr/lib/x86_64-linux-gnu/libGLESv1_CM.so.1
+REJECT Header
+Guest loader exit 3 (libGLESv1_CM.so.1)
+9c7d7ccc310eee7b8254651478025edf5fd382114874a95c3712ef6540fed675  <repo>/kernel/target/native-api-sysroot/root/usr/lib/x86_64-linux-gnu/libGLESv2.so.2
+REJECT Header
+Guest loader exit 3 (libGLESv2.so.2)
+f2c637267fc08e343f3d617252e1ddcaf035dc714728fbdc35ce9ebd8fc4a453  <repo>/kernel/target/native-api-sysroot/root/usr/lib/x86_64-linux-gnu/libvulkan.so.1
+REJECT Header
+Guest loader exit 3 (libvulkan.so.1)
+vtest gl | EGL 1.4 | 3.1 Mesa 23.2.1-1ubuntu3.1~22.04.4 | virgl | viewport 3 2 11 7
+EGL context or surface failed (0x3003)
+vtest exit 3 (es1)
+vtest es2 | EGL 1.4 | OpenGL ES 3.2 Mesa 23.2.1-1ubuntu3.1~22.04.4 | virgl | viewport 3 2 11 7
+MESA-VIRTIO: debug: no venus capset
+vkCreateInstance returned -9
+Venus-only ICD vtest client exit 1
