@@ -13,7 +13,19 @@ use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
 global_asm!(include_str!("switch.S"), ipc = const cfg!(jnox_native_sync_ipc) as u8,
             user = const cfg!(x86_user) as u8);
 
+#[cfg(x86_supervision)]
+#[path = "supervision.rs"]
+pub(super) mod supervision;
+#[cfg(x86_supervision)]
+#[path = "super_clock.rs"]
+mod super_clock;
+#[cfg(x86_supervision)]
+#[path = "super_policy.rs"]
+mod super_policy;
 #[cfg(x86_native_apps)]
+#[path = "multiboot.rs"]
+mod multiboot;
+#[cfg(all(x86_native_apps, not(x86_supervision)))]
 #[path = "native_apps.rs"]
 pub(super) mod native;
 
@@ -65,11 +77,11 @@ unsafe extern "C" {
     fn x86_timer_gate();
     fn x86_yield_gate();
     fn x86_exit_gate();
-    #[cfg(not(x86_native_apps))]
+    #[cfg(any(not(x86_native_apps), x86_supervision))]
     fn x86_idle();
-    #[cfg(not(x86_native_apps))]
+    #[cfg(any(not(x86_native_apps), x86_supervision))]
     fn x86_idle_woke();
-    #[cfg(not(x86_native_apps))]
+    #[cfg(any(not(x86_native_apps), x86_supervision))]
     fn x86_enter(frame: usize) -> !;
     #[cfg(not(jnox_native_sync_ipc))]
     fn x86_wait_tick(counter: *const u64, cookie: u64) -> u64;
@@ -140,6 +152,7 @@ pub(super) fn run() -> ! {
     }
 }
 
+#[cfg(not(x86_supervision))]
 fn digit(id: usize) {
     serial(&[b'0' + id as u8]);
 }

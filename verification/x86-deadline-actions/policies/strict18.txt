@@ -1,0 +1,8 @@
+version 1
+app rust rust.elf
+app c c.elf
+task rust client _start 80 8 65 off
+task c server _start 160 7 18 off
+on-missing rust client isolate 70
+on-missing c server off
+on-deadline c server isolate

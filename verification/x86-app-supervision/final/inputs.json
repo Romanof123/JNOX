@@ -1,0 +1,37 @@
+{
+  "hashes": {
+    "kernel.elf": "e0a76a26190fce4d1d330976699509e449a5b1e5bbcd2b71fc8212f9cc4ec22c",
+    "fast.elf": "ae622abf7e7fdddc427abdc2e47cc34b018980d796f1f2ec74b55ade16e59370",
+    "slow.elf": "f87b56b20f95cfc58eafeb776fc6cbe8adda6ed684938d8dfc1f18d539a826ba",
+    "multiboot.elf": "e4fbc5a5f31e6a586f870a2c4a84fe366ebaa4d6fc46410189c97257d9665763"
+  },
+  "command": [
+    "qemu-system-x86_64",
+    "-machine",
+    "pc,accel=tcg",
+    "-cpu",
+    "qemu64",
+    "-smp",
+    "1",
+    "-m",
+    "64M",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-device",
+    "isa-debug-exit,iobase=0xf4,iosize=0x04",
+    "-kernel",
+    "multiboot.elf",
+    "-initrd",
+    "fast.elf,slow.elf",
+    "-L",
+    "/mnt/d/codex/jnox-x86-hosttools/local/usr/share/seabios"
+  ],
+  "repeats_per_mode": 5,
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6)"
+}

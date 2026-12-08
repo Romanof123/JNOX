@@ -39,39 +39,11 @@ native_return:
 unsafe extern "C" {
     fn native_launch(frame: usize, supervisor_root: usize) -> usize;
     fn native_return(status: usize) -> !;
-    static __bss_end: u8;
-}
-
-// Multiboot v1 structures reside in physical RAM supplied by the bootloader.
-// Only the bootstrap map includes module storage above the kernel.
-fn boot_bytes(base: usize, size: usize) -> &'static [u8] {
-    const RAM_END: usize = 64 * 1024 * 1024;
-    assert!((0x1000..RAM_END).contains(&base) && (1..=RAM_END - base).contains(&size));
-    unsafe { core::slice::from_raw_parts(base as *const u8, size) }
-}
-
-fn word(bytes: &[u8], at: usize) -> usize {
-    u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap()) as usize
-}
-
-fn modules(info: usize) -> [&'static [u8]; 2] {
-    let header = boot_bytes(info, 28);
-    assert_ne!(word(header, 0) & (1 << 3), 0);
-    assert_eq!(word(header, 20), 2);
-    let records = boot_bytes(word(header, 24), 32);
-    let mut previous_end = (&raw const __bss_end) as usize;
-    [0, 16].map(|offset| {
-        let start = word(records, offset);
-        let end = word(records, offset + 4);
-        assert!(start >= previous_end && end > start);
-        previous_end = end;
-        boot_bytes(start, end - start)
-    })
 }
 
 pub(crate) fn run(info: usize) -> ! {
     serial(b"NATIVE APPS\n");
-    let images = modules(info);
+    let images = super::multiboot::modules(info);
     let supervisor_root = arch::active_root();
     unsafe { arch::initialize() };
     start_timer();

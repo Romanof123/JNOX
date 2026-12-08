@@ -29,7 +29,7 @@ mod user_arch;
 #[cfg(x86_native_apps)]
 mod native_elf;
 
-global_asm!(include_str!("start.S"), native = const cfg!(x86_native_apps) as u8);
+global_asm!(include_str!("start.S"), native = const cfg!(x86_native_apps) as u8, supervision = const cfg!(x86_supervision) as u8);
 
 #[unsafe(no_mangle)]
 static x86_ticks: AtomicU64 = AtomicU64::new(0);
@@ -101,7 +101,9 @@ extern "C" fn x86_kernel_main(_boot_info: usize) -> ! {
         out(port, value);
     }
     serial(b"JNOX x86_64 LONG MODE\n");
-    #[cfg(x86_native_apps)]
+    #[cfg(x86_supervision)]
+    schedule::supervision::run(_boot_info);
+    #[cfg(all(x86_native_apps, not(x86_supervision)))]
     schedule::native::run(_boot_info);
     #[cfg(all(not(x86_native_apps), any(x86_schedule = "fifo", x86_schedule = "rr")))]
     schedule::run();

@@ -1,0 +1,15 @@
+{
+  "hashes": {
+    "off.bin": "82d4a40b141958281b0e0fd357498b138f53805f9a08ff3160603bb4ceae9401",
+    "slow.elf": "c5cb3cc42df751d59217a4fbb2490354f90e55bea5810a52a4dcd6e5395cfae9",
+    "multiboot.elf": "307391aef9f7d1e93e0cfe150d66b5d2047c6f1c016405b1c38de60ec1eefd21",
+    "early.bin": "09fb6408fa8b3d7f522644467ee31b30d0ecf7a4617ae1a108792aa785b02a2f",
+    "kernel.elf": "c3f5e8182651f6c4330c10e5cdc2a1fe66b18bfefb2edd3274e62baefd82e99c",
+    "fast.elf": "83b8b302429e0f2e921d24fa4f47930dffe1cee39a8fdce1acf2b30181994bf6",
+    "late.bin": "dee8cac75072de0093b49b23bc66dd27692e8a59ac6eecb1f9defa70c5b28ee8"
+  },
+  "repeats_per_case": 1,
+  "detection_budget_us": 12000,
+  "isolation_budget_us": 15000,
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6)"
+}
