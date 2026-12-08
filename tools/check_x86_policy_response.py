@@ -16,6 +16,12 @@ SOFT = (65_000, 18_000)
 HARD = {"early": 25_000, "late": 45_000, "off": 0}
 CASES = (("early", "normal"), ("early", "omit"), ("late", "omit"), ("off", "omit"),
          ("early", "spin"), ("early", "block"))
+# For the same C workload, vary only the external deadline and its action.
+# Values are C deadline (us), encoded deadline action, missing-signal cutoff (us).
+DEADLINE_POLICIES = {"report": (18_000, 1, 0), "silent": (18_000, 0, 45_000),
+                     "strict18": (18_000, 2, 0), "strict35": (35_000, 2, 0)}
+DEADLINE_CASES = (("report", "omit"), ("silent", "omit"), ("strict18", "normal"),
+                  ("strict18", "omit"), ("strict35", "omit"))
 U64_MAX = (1 << 64) - 1
 DETECTION_BUDGET = 12_000
 ISOLATION_BUDGET = 15_000
@@ -25,12 +31,21 @@ def config_line(tag, *fields):
     return tag + " " + " ".join(f"{field:016x}" for field in fields)
 
 
+def settings(policy):
+    if policy in DEADLINE_POLICIES:
+        return DEADLINE_POLICIES[policy]
+    return SOFT[1], int(bool(HARD[policy])), HARD[policy]
+
+
 def parse(lines, policy):
+    soft, action, hard = settings(policy)
     header = ["JNOX x86_64 LONG MODE", "SUPERVISION",
               config_line("CFG", 0, PERIOD[0], SOFT[0], 8),
-              config_line("CFG", 1, PERIOD[1], SOFT[1], 4),
+              config_line("CFG", 1, PERIOD[1], soft, 4),
               config_line("POL", 0, PERIOD[0], SOFT[0], 70_000, 8),
-              config_line("POL", 1, PERIOD[1], SOFT[1], HARD[policy], 7)]
+              config_line("POL", 1, PERIOD[1], soft, hard, 7)]
+    if policy in DEADLINE_POLICIES:
+        header.extend([config_line("DLA", 0, 1), config_line("DLA", 1, action)])
     require(lines[:len(header)] == header, "observed policy configuration mismatch")
     require(lines[-1:] == ["JNOX x86_64 READY"], "missing firmware completion")
     groups = defaultdict(list)
@@ -46,9 +61,10 @@ def parse(lines, policy):
 
 
 def verify(lines, policy, mode):
-    require((policy, mode) in CASES, "unknown test case")
+    require((policy, mode) in CASES + DEADLINE_CASES, "unknown test case")
     groups = parse(lines, policy)
-    isolated = mode != "normal" and policy != "off"
+    soft, action, hard = settings(policy)
+    isolated = mode != "normal" and (hard != 0 or action == 2)
     loaded = mode in ("spin", "block")
     expected_jobs = [(pid, job) for pid, count in [(0, 8), (1, 2 if isolated else 4)]
                      for job in range(1, count + 1)]
@@ -74,7 +90,7 @@ def verify(lines, policy, mode):
             tags += ["ERR" if dead_peer or blocked_peer else "WORD"]
         if not victim:
             tags.append("COMPLETE")
-        elif isolated:
+        elif action:
             tags.append("MISS_IRQ")
         if victim and isolated:
             tags += ["CPU_IRQ", "BLOCKED_IRQ", "PEER_BLOCKED_IRQ", "FAULT", "ISOLATED"]
@@ -82,7 +98,7 @@ def verify(lines, policy, mode):
             tags.append("EXIT")
         require([ev[0] for ev in raw] == tags, f"pid {pid} job {job}: expected {tags}, saw {[ev[0] for ev in raw]}")
         nominal = epoch + (job - 1) * PERIOD[pid]
-        deadline = nominal + SOFT[pid]
+        deadline = nominal + (soft if pid else SOFT[0])
         release, target, index = row["RELEASE"]
         require(target == nominal and index > previous_end[pid], f"incorrect release phase/lifetime pid {pid} job {job}")
         start, start_due, _ = row["START"]
@@ -105,7 +121,7 @@ def verify(lines, policy, mode):
             require(row["EXIT"][1] == 0, f"application exited with error pid {pid}")
         previous_end[pid] = raw[-1][3]
         end = None
-        if not victim or isolated:
+        if not victim or action:
             terminal = "MISS_IRQ" if victim else "COMPLETE"
             end, end_due, _ = row[terminal]
             require(end_due == deadline and ((end > deadline) if victim else (end <= deadline)),
@@ -125,7 +141,7 @@ def verify(lines, policy, mode):
     fault = None
     if isolated:
         victim = by_key[1, 2]
-        cutoff = epoch + PERIOD[1] + HARD[policy]
+        cutoff = epoch + PERIOD[1] + (soft if action == 2 else hard)
         detected, due, _ = victim["FAULT"]
         revoked, iso_due, iso_index = victim["ISOLATED"]
         require(due == iso_due == cutoff and cutoff < detected <= revoked, "wrong absolute hard fault threshold")
@@ -162,7 +178,8 @@ def live(args):
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         inputs = {"kernel.elf": args.kernel, "fast.elf": args.rust, "slow.elf": args.c}
-        inputs.update({f"{p}.bin": args.policy_dir / f"{p}.bin" for p in HARD})
+        cases = DEADLINE_CASES if args.deadline_actions else CASES
+        inputs.update({f"{p}.bin": args.policy_dir / f"{p}.bin" for p, _ in cases})
         for name, src in inputs.items():
             shutil.copyfile(src, stage / name)
         subprocess.run(["objcopy", "-O", "elf32-i386", "kernel.elf", "multiboot.elf"], cwd=stage, check=True)
@@ -177,7 +194,7 @@ def live(args):
              detection_budget_us=DETECTION_BUDGET, isolation_budget_us=ISOLATION_BUDGET,
              qemu_version=subprocess.check_output([base[0], "--version"], text=True).splitlines()[0]))
         for boot in range(1, args.repeats + 1):
-            for policy, mode in CASES:
+            for policy, mode in cases:
                 stem = f"{boot:02}-{policy}-{mode}"
                 argv = base + ["-initrd", f"fast.elf,slow.elf,{policy}.bin", "-append", f"supervision={mode}"]
                 exit_code = None
@@ -217,11 +234,12 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     replay = sub.add_parser("replay")
     replay.add_argument("uart", type=Path)
-    replay.add_argument("--policy", choices=HARD, required=True)
+    replay.add_argument("--policy", choices=(*HARD, *DEADLINE_POLICIES), required=True)
     replay.add_argument("--mode", choices=("normal", "omit", "spin", "block"), required=True)
     run = sub.add_parser("run")
     for name in ("kernel", "rust", "c"):
         run.add_argument(name, type=Path)
+    run.add_argument("--deadline-actions", action="store_true")
     run.add_argument("--policy-dir", type=Path, required=True)
     run.add_argument("--firmware-dir", type=Path)
     run.add_argument("--output-dir", type=Path, required=True)

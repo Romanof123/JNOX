@@ -6,6 +6,7 @@ use crate::{out, serial, start_timer, sync_ipc::SyncIpc, user_arch as arch, x86_
 #[allow(dead_code)]
 #[path = "../../kernel/src/task_policy_scheduler.rs"]
 mod periodic;
+use super::super_policy::DeadlineAction;
 use periodic::{Config, Kind, Scheduler};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -78,6 +79,7 @@ struct Process {
     monitor: Scheduler<1>,
     config: Config,
     monitoring: Monitoring,
+    deadline_action: DeadlineAction,
     frame: usize,
     job: usize,
     deadline: u64,
@@ -95,6 +97,7 @@ impl Process {
         monitor: Scheduler::EMPTY,
         config: CONFIG[0],
         monitoring: Monitoring::Legacy,
+        deadline_action: DeadlineAction::Report,
         frame: 0,
         job: 0,
         deadline: 0,
@@ -124,7 +127,7 @@ impl Process {
             }
             Kind::DeadlineMiss => {
                 self.missed = true;
-                if self.monitoring != Monitoring::Off {
+                if self.deadline_action != DeadlineAction::Off {
                     log.push(
                         if irq { b"MISS_IRQ" } else { b"MISS" },
                         id,
@@ -141,7 +144,11 @@ impl Process {
         // Re-arm on its original phase without manufacturing a completion.
         let can_relinquish = match self.monitoring {
             Monitoring::Legacy => self.missed,
-            Monitoring::Off => true,
+            Monitoring::Off => match self.deadline_action {
+                DeadlineAction::Off => true,
+                DeadlineAction::Report => self.missed,
+                DeadlineAction::Isolate => false,
+            },
             Monitoring::IsolateAfter(_) => false,
         };
         if can_relinquish
@@ -165,13 +172,16 @@ impl Process {
     }
 
     fn expired_cutoff(&self, now: u64) -> Option<u64> {
-        let Monitoring::IsolateAfter(limit) = self.monitoring else {
-            return None;
-        };
         if self.exited || self.job == 0 || self.completed {
             return None;
         }
-        let cutoff = self.deadline - self.config.deadline + limit;
+        let cutoff = if self.deadline_action == DeadlineAction::Isolate {
+            self.deadline
+        } else if let Monitoring::IsolateAfter(limit) = self.monitoring {
+            self.deadline - self.config.deadline + limit
+        } else {
+            return None;
+        };
         (now > cutoff).then_some(cutoff)
     }
 }
@@ -237,6 +247,12 @@ pub(crate) fn run(info: usize) -> ! {
             ]);
         }
     }
+    if policy_bytes.is_some_and(|bytes| bytes.starts_with(b"XSP2")) {
+        for (id, row) in policy.unwrap().iter().enumerate() {
+            serial(b"DLA");
+            fields(&[id as u64, row.deadline_action as u64]);
+        }
+    }
     // Before x86_enter, interrupts are masked and the bootstrap CR3 still
     // maps the external modules. No static borrow crosses a context switch.
     unsafe {
@@ -260,6 +276,7 @@ pub(crate) fn run(info: usize) -> ! {
         for (id, process) in (&mut *(&raw mut DOMAIN.processes)).iter_mut().enumerate() {
             process.config = cfgs[id];
             if let Some(rows) = policy {
+                process.deadline_action = rows[id].deadline_action;
                 process.monitoring = rows[id]
                     .fault_us
                     .map_or(Monitoring::Off, Monitoring::IsolateAfter);
@@ -392,7 +409,7 @@ impl Domain {
                     self.log.push(b"REPLY", id, p.job, now, b);
                 }),
             },
-            0x100 if a != 0 || p.completed || p.monitoring == Monitoring::Off => {
+            0x100 if a != 0 || p.completed || (p.monitoring == Monitoring::Off && p.deadline_action == DeadlineAction::Off) => {
                 self.log.push(b"EXIT", id, p.job, now, a as u64);
                 p.exited = true;
                 self.ipc.exit(id, now);

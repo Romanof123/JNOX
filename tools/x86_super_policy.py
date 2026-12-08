@@ -16,16 +16,25 @@ APPS = ("rust", "c")
 def compile_policy(source, path):
     base = []
     actions = {}
+    deadlines = {}
     saw_version = False
     for line, raw in enumerate(source.splitlines(), 1):
         try:
             words = shlex.split(raw, comments=True, posix=True)
-            if words[:1] != ["on-missing"]:
+            if not words or words[0] not in ("on-missing", "on-deadline"):
                 base.append(raw)
                 if words == ["version", "1"]:
                     saw_version = True
                 continue
-            require(saw_version, "expected version 1 before on-missing")
+            require(saw_version, f"expected version 1 before {words[0]}")
+            if words[0] == "on-deadline":
+                require(len(words) == 4 and words[3] in ("off", "report", "isolate"),
+                        "expected on-deadline APP TASK off|report|isolate")
+                key = tuple(words[1:3])
+                require(key not in deadlines, "duplicate on-deadline action")
+                deadlines[key] = {"off": 0, "report": 1, "isolate": 2}[words[3]]
+                base.append("")
+                continue
             require(len(words) >= 4, "expected on-missing APP TASK ACTION")
             key = tuple(words[1:3])
             require(key not in actions, "duplicate on-missing action")
@@ -42,7 +51,9 @@ def compile_policy(source, path):
     apps = parse("\n".join(base), path)
     require(set(apps) == set(APPS), "expected the two apps rust and c")
 
-    image = bytearray(HEADER.pack(b"XSP1", 1, len(APPS)))
+    version = 2 if deadlines else 1
+    magic = b"XSP2" if deadlines else b"XSP1"
+    image = bytearray(HEADER.pack(magic, version, len(APPS)))
     for name in APPS:
         app = apps[name]
         require(app.path == f"{name}.elf", f"{name}: unexpected ELF module")
@@ -57,9 +68,12 @@ def compile_policy(source, path):
         if fault_ms is not None:
             require(deadline <= fault_ms < period,
                     f"{name}.{task_name}: require deadline <= fault < period")
+        default_action = int(fault_ms is not None) if version == 2 else 0
+        deadline_action = deadlines.pop(key, default_action)
         image.extend(ROW.pack(name.encode("ascii"), task["priority"], int(fault_ms is not None),
-                              0, period, deadline, fault_ms or 0))
+                              deadline_action, period, deadline, fault_ms or 0))
     require(not actions, "on-missing references an unknown app/task")
+    require(not deadlines, "on-deadline references an unknown app/task")
     return bytes(image)
 
 

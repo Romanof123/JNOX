@@ -24,6 +24,19 @@ class X86SuperPolicyTests(unittest.TestCase):
             self.assertEqual(compile_policy(SOURCE.replace("isolate 25", f"isolate {ms}"),
                                             "policy.txt")[-4:], ms.to_bytes(4, "little"))
 
+    def test_independent_deadline_actions(self):
+        for action, digit in (("off", 0), ("report", 1), ("isolate", 2)):
+            source = SOURCE + f"on-deadline c worker {action}\n"
+            image = compile_policy(source, "policy.txt")
+            self.assertEqual(image[:6], b"XSP2\x02\0")
+            self.assertEqual(image[34], digit)
+            self.assertEqual(image[14], 0)  # Rust retains its legacy off default.
+            self.assertEqual(image[-4:], (25).to_bytes(4, "little"))
+            for extra in ("on-deadline c worker report", "on-deadline c absent off",
+                          "on-deadline rust client ignore"):
+                with self.assertRaises(ValueError):
+                    compile_policy(source + extra, "policy.txt")
+
     def test_bad_source_cannot_create_partial_policy(self):
         for before, after in (
                 ("version 1", "on-missing c worker isolate 25\nversion 1"),

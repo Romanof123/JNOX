@@ -1,3 +1,4 @@
+from pathlib import Path
 import unittest
 
 from check_x86_policy_response import CASES, HARD, U64_MAX, config_line, verify
@@ -64,6 +65,17 @@ class ResponseTest(unittest.TestCase):
             with self.subTest(policy=policy, mode=mode):
                 report = verify(fixture(policy, mode), policy, mode)
                 self.assertEqual(sum(j["pid"] == 0 for j in report["jobs"]), 8)
+
+    def test_rejects_wrong_deadline_action_or_threshold_in_guest_evidence(self):
+        root = Path(__file__).resolve().parents[1] / "verification/x86-deadline-actions/final"
+        for profile, tag in (("strict35", "FAULT"), ("report", "MISS_IRQ"), ("silent", "DLA")):
+            rows = (root / f"01-{profile}-omit.uart").read_text().splitlines()
+            prefix = "DLA " if tag == "DLA" else f"EV {tag} "
+            idx = next(i for i, row in enumerate(rows) if row.startswith(prefix))
+            body, val = rows[idx].rsplit(" ", 1)
+            rows[idx] = f"{body} {int(val, 16) ^ 1:016x}"
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                verify(rows, profile, "omit")
 
     def test_isolation_witnesses(self):
         for tag in ("CPU_IRQ", "BLOCKED_IRQ", "PEER_BLOCKED_IRQ", "ISOLATED", "ERR"):
