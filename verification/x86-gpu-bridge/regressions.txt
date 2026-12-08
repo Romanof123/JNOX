@@ -1,0 +1,9 @@
+boot PASS: QEMU exit 33, expected serial sequence
+fixed-fifo PASS: QEMU exit 33, expected serial sequence
+fixed-rr PASS: QEMU exit 33, expected serial sequence
+ipc-sync PASS: QEMU exit 33, expected serial sequence
+ipc-faults PASS: QEMU exit 33, expected serial sequence
+ipc-idle PASS: QEMU exit 33, expected serial sequence
+user-ipc PASS: QEMU exit 33, expected serial sequence
+user-fault PASS: QEMU exit 33, expected serial sequence
+native-apps PASS: QEMU exit 33, expected serial sequence

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "injected_corruption": true,
+  "image_sha256": {
+    "gpu-probe.multiboot.elf": "619b5060fc483954882d2d1daec6a1da2079ff4fcd106ab5499a292ddc7b2a0f",
+    "rust.elf": "915c4379ccd1323d4bb7ad39fce4137ee059ce0d8d320e4eb4c4d9aa57f503c4",
+    "c.elf": "03fdaf5fb23ce9a048ac45a623e5616a6612be4aedf537f8c1534ba1acc17bdc"
+  },
+  "exit_code": 35,
+  "observed": 1,
+  "rendered": 0,
+  "outcomes": {
+    "MISMATCH": 1
+  }
+}

@@ -15,4 +15,7 @@ verification/x86-app-supervision/regress.sh text eol=lf
 verification/x86-app-supervision/**/*.uart -text
 verification/x86-policy-response/run.sh text eol=lf
 verification/x86-policy-response/**/*.uart -text
+verification/x86-gpu-bridge/**/*.uart -text
+tools/gpu_bridge/native_api/preflight.sh text eol=lf
+tools/gpu_bridge/*.spv binary
 verification/native-cross-core-permit/publication/**/*.json whitespace=cr-at-eol
