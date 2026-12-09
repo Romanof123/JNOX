@@ -1,0 +1,70 @@
+{
+  "spin_pc": "0x410020",
+  "inputs": {
+    "host": "ed27203069fc87fdbedfa27709d74fa841f06d8501a7e9c2cdedef97d394bcb7",
+    "idle.cpio": "a28e67d17159d2ccb7523267f3416f5486e146a9e75e3ec10c2de7e2f9fcf3bc",
+    "late": "9a90509d5395298eeff49ed637369425b880a8c76e2254fabfb88f2bbfabf8a4",
+    "idle": "6a7d374ea27b8234611d07dabe420604849bbb40b827b8e1c5bd10a4f616fb94",
+    "control": "167ef0329f7eaffddf9ec1fb78b67974dd8756f356cbf60fc93aebc9afbf84a9",
+    "idle.dtb": "3568c69ca74447cbc08740d94473f05ee169044d57e81f942c2fcf68fa907561",
+    "spin.cpio": "1e91a093e216fe795ddeafb8b83e0e6cd4342017707d8694b15b60b3bee811a2",
+    "Image": "4eb5c87867473f20f5ce5084c23f3dff587c84327f3fbba0cfe3157133c20c29",
+    "spin": "8afbff8a9a79844464c5f75d88d1ed3194b35082c49cdce5755d4eae806c73b9",
+    "spin.dtb": "c3b127dd208877203139f145ee0ac4b9da5e55fd733e3e97a412cf6be13af8de",
+    "control.bin": "c0883b213af465ef91040d6c6e7cd4ed37bec4f57a25b89523b9840c9d36df63",
+    "late.bin": "dda3d45f473c843af0b819db8429dcb1b2e5d0e206c1d252cd75629717ec2125"
+  },
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.31)",
+  "runs": [
+    {
+      "mode": "idle",
+      "frequency": 62500000,
+      "jobs": 50,
+      "misses": 0,
+      "spin_samples": 0,
+      "max_start_delay_us": 658.56,
+      "max_response_us": 712.112,
+      "min_margin_us": 9287.888
+    },
+    {
+      "mode": "spin",
+      "frequency": 62500000,
+      "jobs": 50,
+      "misses": 0,
+      "spin_samples": 50,
+      "max_start_delay_us": 415.36,
+      "max_response_us": 459.28,
+      "min_margin_us": 9540.72
+    },
+    {
+      "mode": "spin",
+      "frequency": 62500000,
+      "jobs": 50,
+      "misses": 0,
+      "spin_samples": 50,
+      "max_start_delay_us": 438.464,
+      "max_response_us": 480.32,
+      "min_margin_us": 9519.68
+    },
+    {
+      "mode": "spin",
+      "frequency": 62500000,
+      "jobs": 50,
+      "misses": 0,
+      "spin_samples": 50,
+      "max_start_delay_us": 492.336,
+      "max_response_us": 533.152,
+      "min_margin_us": 9466.848
+    },
+    {
+      "mode": "late",
+      "frequency": 62500000,
+      "jobs": 5,
+      "misses": 1,
+      "spin_samples": 5,
+      "max_start_delay_us": 408.672,
+      "max_response_us": 14066.368,
+      "min_margin_us": -4066.368
+    }
+  ]
+}

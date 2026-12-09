@@ -19,3 +19,4 @@ verification/x86-gpu-bridge/**/*.uart -text
 tools/gpu_bridge/native_api/preflight.sh text eol=lf
 tools/gpu_bridge/*.spv binary
 verification/native-cross-core-permit/publication/**/*.json whitespace=cr-at-eol
+verification/arm-guest-deadline/evidence/*.uart -text whitespace=cr-at-eol,-blank-at-eol
