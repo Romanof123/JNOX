@@ -8,6 +8,7 @@ import queue
 import re
 import subprocess
 import threading
+import time
 
 
 def version_matrix():
@@ -58,12 +59,40 @@ def read_requests(pipe, stream):
         stream.put(b"")
 
 
+def verify_screen(frame, rgb, result):
+    from PIL import Image
+
+    deadline = time.monotonic() + 10
+    while not frame.exists():
+        if time.monotonic() > deadline:
+            raise TimeoutError("QMP did not publish the captured frame")
+        time.sleep(.05)
+    with Image.open(frame) as image:
+        if image.mode != "RGB" or image.size != (768, 432):
+            raise ValueError(f"unexpected framebuffer {image.mode} {image.size}")
+        actual = image.tobytes()
+        result["scanout_sha256"] = hashlib.sha256(actual).hexdigest()
+        if actual != rgb:
+            raise ValueError("captured VGA pixels differ from physical GPU readback")
+        png = frame.with_suffix(".png")
+        image.save(png)
+    with Image.open(png) as saved:
+        if saved.tobytes() != rgb:
+            raise ValueError("PNG roundtrip failed")
+    result["matched_pixels"] = len(rgb) // 3
+    result["png_sha256"] = hashlib.sha256(png.read_bytes()).hexdigest()
+
+
 def run(args, result):
     console = args.output / "guest.uart"
     artifacts = [args.kernel, args.apps / "rust.elf", args.apps / "c.elf"]
     result["image_sha256"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in artifacts}
     command = ["wsl.exe", "--exec", "python3", "-B", wsl_path(Path(__file__).with_name("qemu_guest.py")),
                *map(wsl_path, artifacts), wsl_path(console), args.qemu_root]
+    frame = args.output / "frame.ppm"
+    scene = None
+    if args.screen:
+        command.extend(["--screen", wsl_path(frame)])
     seen = {}
     palette = set()
     injected = False
@@ -77,6 +106,23 @@ def run(args, result):
                 line = stream.get(timeout=30 if seen else 100)
                 if not line:
                     break
+                if args.screen and line == b"SCENE gl 4 6 core 768 432\n":
+                    if scene is not None or set(seen) != set(version_matrix()):
+                        raise ValueError("unexpected scene request")
+                    from gl_host import draw_scene
+                    version, renderer, scene = draw_scene()
+                    result.update(scene_renderer=renderer, scene_version=version,
+                                  scene_sha256=hashlib.sha256(scene).hexdigest())
+                    proc.stdin.write(scene.hex().encode() + b"\n")
+                    proc.stdin.flush()
+                    continue
+                if args.screen and line == b"PRESENT\n":
+                    if scene is None or "matched_pixels" in result:
+                        raise ValueError("unexpected present request")
+                    verify_screen(frame, scene, result)
+                    proc.stdin.write(b"Y")
+                    proc.stdin.flush()
+                    continue
                 key, colors = request(line)
                 if key in seen or colors in palette:
                     raise ValueError("repeated version/profile request or repeated color challenge")
@@ -128,6 +174,8 @@ def run(args, result):
         if not injected or code != 35 or "MISMATCH" not in seen.values() or "GPU END" in uart or "JNOX x86_64 READY" in uart:
             raise ValueError("guest failed to reject deliberate pixel corruption")
     else:
+        if args.screen and ("matched_pixels" not in result or uart.count("GPU FRAME READY") != 1):
+            raise ValueError("missing guest scanout")
         if set(seen) != set(version_matrix()) or code != 33 or "GPU END" not in uart or uart[-1:] != ["JNOX x86_64 READY"]:
             raise ValueError("incomplete guest matrix or unsuccessful guest exit")
         for api in ("gl", "gles", "vk"):
@@ -144,7 +192,9 @@ def main():
     parser.add_argument("--apps", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--qemu-root", required=True, help="WSL path to extracted QEMU usr directory")
-    parser.add_argument("--corrupt", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--corrupt", action="store_true")
+    modes.add_argument("--screen", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     result = dict(passed=False, injected_corruption=args.corrupt)

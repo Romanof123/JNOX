@@ -18,7 +18,7 @@ static mut CHECKS: u8 = 0;
 
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
-    for op in [0x120usize, 0x121, 0x122] {
+    for op in [0x120usize, 0x121, 0x122, 0x123] {
         let result: isize;
         unsafe {
             asm!("int 0x32", inlateout("rax") op => result, in("rdi") 65usize);

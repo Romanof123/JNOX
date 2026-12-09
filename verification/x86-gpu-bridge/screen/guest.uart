@@ -1,0 +1,52 @@
+JNOX x86_64 LONG MODE
+NATIVE APPS
+LOAD 0 ROUND 0000000000000001 ENTRY 0000000000400011 CR3 000000000011d000 DATA 0000000000122000
+EXIT 0 CS 0000000000000023 CODE 0000000000000000
+WAIT 0 CODE 0000000000000000
+FREE 0
+LOAD 1 ROUND 0000000000000001 ENTRY 0000000000400351 CR3 0000000000123000 DATA 0000000000128000
+GPU gl 1 0 default OK
+GPU gl 1 1 default OK
+GPU gl 1 2 default OK
+GPU gl 1 3 default OK
+GPU gl 1 4 default OK
+GPU gl 1 5 default OK
+GPU gl 2 0 default OK
+GPU gl 2 1 default OK
+GPU gl 3 0 default OK
+GPU gl 3 1 default OK
+GPU gl 3 2 core OK
+GPU gl 3 2 compat OK
+GPU gl 3 3 core OK
+GPU gl 3 3 compat OK
+GPU gl 4 0 core OK
+GPU gl 4 0 compat OK
+GPU gl 4 1 core OK
+GPU gl 4 1 compat OK
+GPU gl 4 2 core OK
+GPU gl 4 2 compat OK
+GPU gl 4 3 core OK
+GPU gl 4 3 compat OK
+GPU gl 4 4 core OK
+GPU gl 4 4 compat OK
+GPU gl 4 5 core OK
+GPU gl 4 5 compat OK
+GPU gl 4 6 core OK
+GPU gl 4 6 compat OK
+GPU gles 1 0 default OK
+GPU gles 1 1 default OK
+GPU gles 2 0 default OK
+GPU gles 3 0 default OK
+GPU gles 3 1 default OK
+GPU gles 3 2 default OK
+GPU vk 1 0 default OK
+GPU vk 1 1 default OK
+GPU vk 1 2 default OK
+GPU vk 1 3 default OK
+GPU vk 1 4 default OK
+GPU FRAME READY
+GPU END
+EXIT 1 CS 0000000000000023 CODE 0000000000000000
+WAIT 1 CODE 0000000000000000
+FREE 1
+JNOX x86_64 READY

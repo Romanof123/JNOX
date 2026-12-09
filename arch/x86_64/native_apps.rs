@@ -144,9 +144,54 @@ unsafe extern "C" fn x86_dispatch(frame: *mut Frame) -> usize {
 #[cfg(x86_gpu_probe)]
 mod gpu_probe {
     use crate::{input, out};
+    use core::arch::asm;
 
     const BRIDGE: u16 = 0x2f8;
     const TRACE: u16 = 0x3f8;
+    const WIDTH: u16 = 768;
+    const HEIGHT: u16 = 432;
+
+    fn vbe(index: u16, value: u16) {
+        unsafe {
+            asm!("out dx, ax", in("dx") 0x1ceu16, in("ax") index, options(nostack, preserves_flags));
+            asm!("out dx, ax", in("dx") 0x1cfu16, in("ax") value, options(nostack, preserves_flags));
+        }
+    }
+
+    // QEMU Standard VGA exposes a banked 64 KiB window under the supervisor's
+    // identity mapping. Keep its registers and memory inaccessible from CPL3.
+    fn scanout(rgb: usize) -> isize {
+        // One non-reentrant launcher, one authorized caller, one frame per boot.
+        static mut NEXT: usize = 0;
+        let index = unsafe { NEXT };
+        if rgb > 0xff_ffff || index >= WIDTH as usize * HEIGHT as usize {
+            return -22;
+        }
+        if index == 0 {
+            let id: u16;
+            unsafe {
+                asm!("out dx, ax", in("dx") 0x1ceu16, in("ax") 0u16, options(nostack, preserves_flags));
+                asm!("in ax, dx", in("dx") 0x1cfu16, out("ax") id, options(nostack, preserves_flags));
+            }
+            if !(0xb0c0..=0xb0c5).contains(&id) {
+                return -19;
+            }
+            vbe(4, 0); // Disable while programming geometry.
+            vbe(1, WIDTH);
+            vbe(2, HEIGHT);
+            vbe(3, 32);
+            vbe(4, 1); // Banked XRGB8888.
+        }
+        let offset = index * 4;
+        if offset % 65536 == 0 {
+            vbe(5, (offset >> 16) as u16);
+        }
+        unsafe {
+            ((0xa0000 + (offset & 0xffff)) as *mut u32).write_volatile(rgb as u32);
+            NEXT = index + 1;
+        }
+        0
+    }
 
     pub(super) fn initialize() {
         // QEMU 16550A, 115200 8N1, polled I/O with receive FIFO enabled.
@@ -158,11 +203,14 @@ mod gpu_probe {
     pub(super) fn io(id: usize, op: usize, byte: usize) -> isize {
         // Fixed boot slot 1 alone can use these bench endpoints. No user
         // addresses, port numbers, lengths or hardware waits enter this gate.
-        if !(0x120..=0x122).contains(&op) {
+        if !(0x120..=0x123).contains(&op) {
             return -38;
         }
         if id != 1 {
             return -1;
+        }
+        if op == 0x123 {
+            return scanout(byte);
         }
         if op == 0x121 {
             let status = input(BRIDGE + 5);
