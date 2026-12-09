@@ -1,0 +1,13 @@
+[package]
+name = "jnox-hypervisor"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+linux-guest = []
+control-bench = ["linux-guest"]
+
+[profile.release]
+opt-level = "s"
+panic = "abort"
