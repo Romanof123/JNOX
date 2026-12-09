@@ -115,6 +115,30 @@ static void draw(const char *api, unsigned major, unsigned minor, const char *pr
     emit(TRACE, " OK\n");
 }
 
+#ifdef JNOX_GPU_SCREEN
+static void present(void) {
+    enum { SCANOUT = 0x123, WIDTH = 768, HEIGHT = 432 };
+    emit(TX, "SCENE gl 4 6 core 768 432\n");
+    for (unsigned i = 0; i < WIDTH * HEIGHT; ++i) {
+        unsigned rgb = 0;
+        for (unsigned digit = 0; digit < 6; ++digit) {
+            unsigned value = nibble((char)io(RX, 0));
+            if (value > 15)
+                finish(17);
+            rgb = (rgb << 4) | value;
+        }
+        io(SCANOUT, rgb);
+    }
+    if (io(RX, 0) != '\n' || gate(SCANOUT, 0) != -22)
+        finish(18);
+    emit(TRACE, "GPU FRAME READY\n");
+    emit(TX, "PRESENT\n");
+    // Hold the exact framebuffer until the QMP capture has been compared.
+    if (io(RX, 0) != 'Y')
+        finish(19);
+}
+#endif
+
 __attribute__((noreturn)) void _start(void) {
     const unsigned gl_last_minor[] = {0, 5, 1, 3, 6};
     for (unsigned major = 1; major <= 4; ++major) {
@@ -136,6 +160,9 @@ __attribute__((noreturn)) void _start(void) {
         draw("vk", 1, minor, "default");
     if (!passed)
         finish(16);
+#ifdef JNOX_GPU_SCREEN
+    present();
+#endif
     emit(TRACE, "GPU END\n");
     finish(0);
 }

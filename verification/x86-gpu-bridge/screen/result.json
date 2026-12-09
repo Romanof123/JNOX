@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "injected_corruption": false,
+  "image_sha256": {
+    "screen.multiboot.elf": "417136ee474520ff301eab76a8d513c042baa0922aee9a634c820704311b6425",
+    "rust.elf": "408a78829630d5c533e5d7b17a74e7101daca6097a7c620d82312212b8e25380",
+    "c.elf": "c5fb1963364e6e4447f6ba0a40747de83ee2986c1d2cbd25d0dedfe1d7a557d9"
+  },
+  "scene_renderer": "NVIDIA GeForce RTX 3070/PCIe/SSE2",
+  "scene_version": "4.6.0 NVIDIA 616.64",
+  "scene_sha256": "65c76a126a7e7b2c67aa4b58d317eda76d642d2d6f718a342753b5d61504efdf",
+  "scanout_sha256": "65c76a126a7e7b2c67aa4b58d317eda76d642d2d6f718a342753b5d61504efdf",
+  "matched_pixels": 331776,
+  "png_sha256": "e4dd2fdaf7e3538e130701ac95b7e8236ce5fada16fede3099091ad22c2dcb45",
+  "exit_code": 33,
+  "observed": 39,
+  "rendered": 39,
+  "outcomes": {
+    "OK": 39
+  }
+}

@@ -1,7 +1,8 @@
-"""Draw an 8x8 offscreen image through a requested Windows GPU context."""
+"""Draw an offscreen image through a requested Windows GPU context."""
 import ctypes as C
 from contextlib import ExitStack, contextmanager
 import os
+from pathlib import Path
 import re
 
 U = C.c_uint
@@ -96,7 +97,7 @@ def _wgl(api, version, profile):
         yield funcs
 
 
-def _program(gl, api, core):
+def _program(gl, api, core, scene=False):
     shader_source = gl.fn('glShaderSource', None, U, I, OUT(S), OUT(I))
     shaders = []
     if api == 'gles':
@@ -112,6 +113,8 @@ def _program(gl, api, core):
         fragment += 'out vec4 pixel;\nvoid main(){pixel=paint;}'
     else:
         fragment += 'void main(){gl_FragColor=paint;}'
+    if scene:
+        fragment = Path(__file__).with_name('lake.frag').read_text(encoding='ascii')
     for kind, source in ((0x8b31, vertex), (0x8b30, fragment)):
         shader = gl.fn('glCreateShader', U, U)(kind)
         shaders.append(shader)
@@ -139,7 +142,8 @@ def _program(gl, api, core):
     return color
 
 
-def _render(gl, api, version, profile, left, right):
+def _render(gl, api, version, profile, left, right, *, scene=False):
+    width, height = (768, 432) if scene else (8, 8)
     get_string = gl.fn('glGetString', S, U)
     actual = (get_string(0x1f02) or b'').decode()
     renderer = (get_string(0x1f01) or b'').decode()
@@ -169,19 +173,19 @@ def _render(gl, api, version, profile, left, right):
     gl.fn('glBindTexture', None, U, U)(0x0de1, tex)
     gl.fn('glTexParameteri', None, U, U, I)(0x0de1, 0x2801, 0x2600)
     gl.fn('glTexImage2D', None, U, I, I, I, I, I, U, U, P)(
-        0x0de1, 0, 0x1908, 8, 8, 0, 0x1908, 0x1401, None)
+        0x0de1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, None)
     gl.fn('glFramebufferTexture2D' + suffix, None, U, U, U, U, I)(
         0x8d40, 0x8ce0, 0x0de1, tex, 0)
     if gl.fn('glCheckFramebufferStatus' + suffix, U, U)(0x8d40) != 0x8cd5:
         raise RuntimeError('offscreen RGBA framebuffer incomplete')
-    gl.fn('glViewport', None, I, I, I, I)(0, 0, 8, 8)
+    gl.fn('glViewport', None, I, I, I, I)(0, 0, width, height)
     gl.fn('glDisable', None, U)(0x0bd0)  # DITHER
     gl.fn('glClearColor', None, F, F, F, F)(0, 0, 1, 1)
     gl.fn('glClear', None, U)(0x4000)
     gl.fn('glEnable', None, U)(0x0c11)  # SCISSOR_TEST
     vertices = (F * 6)(-1, -1, 3, -1, -1, 3)
     if version >= (2, 0):
-        slot = _program(gl, api, core)
+        slot = _program(gl, api, core, scene)
         if core:
             vao = U()
             gl.fn('glGenVertexArrays', None, I, OUT(U))(1, C.byref(vao))
@@ -195,8 +199,9 @@ def _render(gl, api, version, profile, left, right):
     elif api == 'gles':
         gl.fn('glVertexPointer', None, I, U, I, P)(2, 0x1406, 0, vertices)
         gl.fn('glEnableClientState', None, U)(0x8074)
-    for x, color in ((0, left), (4, right)):
-        gl.fn('glScissor', None, I, I, I, I)(x, 0, 4, 8)
+    regions = [(0, width, left)] if scene else [(0, 4, left), (4, 4, right)]
+    for x, span, color in regions:
+        gl.fn('glScissor', None, I, I, I, I)(x, 0, span, height)
         rgba = (*(n / 255 for n in color), 1)
         if version >= (2, 0):
             gl.fn('glUniform4f', None, I, F, F, F, F)(slot, *rgba)
@@ -212,12 +217,23 @@ def _render(gl, api, version, profile, left, right):
             end()
         else:
             gl.fn('glDrawArrays', None, U, I, I)(4, 0, 3)
-    pixels = (B * 256)()
-    gl.fn('glReadPixels', None, I, I, I, I, U, U, P)(0, 0, 8, 8, 0x1908, 0x1401, pixels)
+    pixels = (B * (width * height * 4))()
+    gl.fn('glReadPixels', None, I, I, I, I, U, U, P)(0, 0, width, height, 0x1908, 0x1401, pixels)
     error = gl.fn('glGetError', U)()
     if error:
         raise RuntimeError(f'OpenGL readback failed: {error:#x}')
     return actual, renderer, bytes(pixels)
+
+
+def draw_scene():
+    """Return top-down RGB8. The scene shader uses row zero as the top edge."""
+    with _wgl('gl', (4, 6), 'core') as context:
+        version, renderer, rgba = _render(context, 'gl', (4, 6), 'core',
+                                          (255, 239, 172), None, scene=True)
+    rgb = bytearray(768 * 432 * 3)
+    for channel in range(3):
+        rgb[channel::3] = rgba[channel::4]
+    return version, renderer, bytes(rgb)
 
 
 def draw(api, major, minor, profile, left, right):
